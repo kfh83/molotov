@@ -6,9 +6,11 @@
 #include "nsIContentPolicy.idl"
 
 interface nsIProtocolHandler;
+interface nsIProtocolHandler153;
 interface nsIChannel;
 interface nsIURI;
 interface nsIFile;
+interface nsIDOMNode;
 interface nsIPrincipal;
 interface nsILoadInfo;
 interface nsIWebTransport;
@@ -39,7 +41,7 @@ class ServiceWorkerDescriptor;
  * as a convenience to the programmer and in some cases to improve performance
  * by eliminating intermediate data structures and interfaces.
  */
-[scriptable, builtinclass, uuid(4286de5a-b2ea-446f-8f70-e2a461f42694)]
+[scriptable, uuid(4286de5a-b2ea-446f-8f70-e2a461f42694)]
 interface nsIIOService : nsISupports
 {
     /**
@@ -54,9 +56,173 @@ interface nsIIOService : nsISupports
      * Returns the protocol flags for a given scheme.
      *
      * @param aScheme the URI scheme
-     * @return protocol flags for the corresponding protocol
+     * @return value of corresponding nsIProtocolHandler::protocolFlags
      */
     unsigned long getProtocolFlags(in string aScheme);
+
+    /**
+     * This method constructs a new URI by determining the scheme of the
+     * URI spec, and then delegating the construction of the URI to the
+     * protocol handler for that scheme. QueryInterface can be used on
+     * the resulting URI object to obtain a more specific type of URI.
+     *
+     * @see nsIProtocolHandler::newURI
+     */
+    nsIURI newURI(in AUTF8String aSpec,
+                  [optional] in string aOriginCharset,
+                  [optional] in nsIURI aBaseURI);
+
+    /**
+     * This method constructs a new URI from a nsIFile.
+     *
+     * @param aFile specifies the file path
+     * @return reference to a new nsIURI object
+     *
+     * Note: in the future, for perf reasons we should allow 
+     * callers to specify whether this is a file or directory by
+     * splitting this  into newDirURI() and newActualFileURI().
+     */
+    nsIURI newFileURI(in nsIFile aFile);
+
+    /**
+     * Creates a channel for a given URI.
+     *
+     * @param aURI
+     *        nsIURI from which to make a channel
+     * @param aLoadingNode
+     * @param aLoadingPrincipal
+     * @param aTriggeringPrincipal
+     * @param aSecurityFlags
+     * @param aContentPolicyType
+     *        These will be used as values for the nsILoadInfo object on the
+     *        created channel. For details, see nsILoadInfo in nsILoadInfo.idl
+     * @return reference to the new nsIChannel object
+     *
+     * Please note, if you provide both a loadingNode and a loadingPrincipal,
+     * then loadingPrincipal must be equal to loadingNode->NodePrincipal().
+     * But less error prone is to just supply a loadingNode.
+     *
+     * Keep in mind that URIs coming from a webpage should *never* use the
+     * systemPrincipal as the loadingPrincipal.
+     */
+    nsIChannel newChannelFromURI2(in nsIURI aURI,
+                                  in nsIDOMNode aLoadingNode,
+                                  in nsIPrincipal aLoadingPrincipal,
+                                  in nsIPrincipal aTriggeringPrincipal,
+                                  in unsigned long aSecurityFlags,
+                                  in unsigned long aContentPolicyType);
+
+    /**
+     * Equivalent to newChannelFromURI2(aURI, aLoadingNode, ...)
+     */
+    nsIChannel newChannelFromURIWithLoadInfo(in nsIURI aURI,
+                                             in nsILoadInfo aLoadInfo);
+
+    /**
+     * Equivalent to newChannelFromURI2(newURI(...))
+     */
+    nsIChannel newChannel2(in AUTF8String aSpec,
+                           in string aOriginCharset,
+                           in nsIURI aBaseURI,
+                           in nsIDOMNode aLoadingNode,
+                           in nsIPrincipal aLoadingPrincipal,
+                           in nsIPrincipal aTriggeringPrincipal,
+                           in unsigned long aSecurityFlags,
+                           in unsigned long aContentPolicyType);
+
+    /**
+     * ***** DEPRECATED *****
+     * Please use NewChannelFromURI2()
+     *
+     * Creates a channel for a given URI.
+     *
+     * @param aURI nsIURI from which to make a channel
+     * @return reference to the new nsIChannel object
+     */
+    nsIChannel newChannelFromURI(in nsIURI aURI);
+
+    /**
+     * ***** DEPRECATED *****
+     * Please use newChannel2().
+     *
+     * Equivalent to newChannelFromURI(newURI(...))
+     */
+    nsIChannel newChannel(in AUTF8String aSpec,
+                          in string aOriginCharset,
+                          in nsIURI aBaseURI);
+
+
+    /**
+     * Returns true if networking is in "offline" mode. When in offline mode, 
+     * attempts to access the network will fail (although this does not 
+     * necessarily correlate with whether there is actually a network 
+     * available -- that's hard to detect without causing the dialer to 
+     * come up).
+     *
+     * Changing this fires observer notifications ... see below.
+     */
+    attribute boolean offline;
+
+    /**
+     * Returns false if there are no interfaces for a network request
+     */
+    readonly attribute boolean connectivity;
+
+    /**
+     * Checks if a port number is banned. This involves consulting a list of
+     * unsafe ports, corresponding to network services that may be easily
+     * exploitable. If the given port is considered unsafe, then the protocol
+     * handler (corresponding to aScheme) will be asked whether it wishes to
+     * override the IO service's decision to block the port. This gives the
+     * protocol handler ultimate control over its own security policy while
+     * ensuring reasonable, default protection.
+     *
+     * @see nsIProtocolHandler::allowPort
+     */
+    boolean allowPort(in long aPort, in string aScheme);
+
+    /**
+     * Utility to extract the scheme from a URL string, consistently and
+     * according to spec (see RFC 2396).
+     *
+     * NOTE: Most URL parsing is done via nsIURI, and in fact the scheme
+     * can also be extracted from a URL string via nsIURI.  This method
+     * is provided purely as an optimization.
+     *
+     * @param aSpec the URL string to parse
+     * @return URL scheme
+     *
+     * @throws NS_ERROR_MALFORMED_URI if URL string is not of the right form.
+     */
+    ACString extractScheme(in AUTF8String urlString);
+};
+
+/**
+ * nsIIOService as later versions declare it: channel creation takes a
+ * loadInfo's worth of arguments (newChannel153, newChannelFromURI153),
+ * getProtocolFlags153 returns nsIProtocolHandler153 flags, and handlers are
+ * nsIProtocolHandler153.
+ */
+[scriptable, builtinclass, uuid(7f6fb007-48a5-4c15-88bf-cd5795ffef7c)]
+interface nsIIOService153 : nsISupports
+{
+    /**
+     * Returns a protocol handler for a given URI scheme.
+     *
+     * @param aScheme the URI scheme
+     * @return reference to corresponding nsIProtocolHandler
+     */
+    [binaryname(GetProtocolHandler)]
+    nsIProtocolHandler153 getProtocolHandler153(in string aScheme);
+
+    /**
+     * Returns the protocol flags for a given scheme.
+     *
+     * @param aScheme the URI scheme
+     * @return protocol flags for the corresponding protocol
+     */
+    [binaryname(GetProtocolFlags153)]
+    unsigned long getProtocolFlags153(in string aScheme);
 
     /**
      * Returns the dynamic protocol flags for a given URI.
@@ -125,7 +291,8 @@ interface nsIIOService : nsISupports
      * Keep in mind that URIs coming from a webpage should *never* use the
      * systemPrincipal as the loadingPrincipal.
      */
-    nsIChannel newChannelFromURI(in nsIURI aURI,
+    [binaryname(NewChannelFromURI)]
+    nsIChannel newChannelFromURI153(in nsIURI aURI,
                                  in Node aLoadingNode,
                                  in nsIPrincipal aLoadingPrincipal,
                                  in nsIPrincipal aTriggeringPrincipal,
@@ -153,7 +320,8 @@ interface nsIIOService : nsISupports
     /**
      * Equivalent to newChannelFromURI(newURI(...))
      */
-    nsIChannel newChannel(in AUTF8String aSpec,
+    [binaryname(NewChannel)]
+    nsIChannel newChannel153(in AUTF8String aSpec,
                           in string aOriginCharset,
                           in nsIURI aBaseURI,
                           in Node aLoadingNode,
@@ -340,7 +508,7 @@ interface nsIIOService : nsISupports
      * @param aDefaultPort default port for this scheme, or -1.
      */
     void registerProtocolHandler(in ACString aScheme,
-                                 in nsIProtocolHandler aHandler,
+                                 in nsIProtocolHandler153 aHandler,
                                  in unsigned long aProtocolFlags,
                                  in long aDefaultPort);
 
@@ -418,7 +586,7 @@ interface nsIIOService : nsISupports
 
 %}
 
-[uuid(6633c0bf-d97a-428f-8ece-cb6a655fb95a)]
+[builtinclass, uuid(6633c0bf-d97a-428f-8ece-cb6a655fb95a)]
 interface nsIIOServiceInternal : nsISupports
 {
     /**

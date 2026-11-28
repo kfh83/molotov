@@ -142,7 +142,7 @@ async function setup_trr_server() {
   });
 
   let { inStatus } = await new TRRDNSListener("alt1.example.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
   Assert.ok(Components.isSuccessCode(inStatus), `${inStatus} should work`);
 }

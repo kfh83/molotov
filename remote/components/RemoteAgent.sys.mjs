@@ -365,9 +365,9 @@ class RemoteAgentParentProcess {
       };
 
       try {
-        originalRequest = Services.dns.asyncResolve(
+        originalRequest = Services.dns.asyncResolve153(
           hostname,
-          Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+          Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
           Ci.nsIDNSService.RESOLVE_BYPASS_CACHE,
           null,
           onLookupCompleteListener,

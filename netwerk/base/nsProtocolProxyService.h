@@ -35,16 +35,45 @@ struct nsProtocolInfo;
   {0x091eedd8, 0x8bae, 0x4fe3, {0xad, 0x62, 0x0c, 0x87, 0x35, 0x1e, 0x64, 0x0d}}
 
 class nsProtocolProxyService final : public nsIProtocolProxyService2,
+                                     public nsIProtocolProxyService2153,
                                      public nsIObserver,
                                      public nsITimerCallback,
                                      public nsINamed {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIPROTOCOLPROXYSERVICE2
-  NS_DECL_NSIPROTOCOLPROXYSERVICE
+  NS_DECL_NSIPROTOCOLPROXYSERVICE2153
+  NS_DECL_NSIPROTOCOLPROXYSERVICE153
   NS_DECL_NSIOBSERVER
   NS_DECL_NSITIMERCALLBACK
   NS_DECL_NSINAMED
+
+  // The 52 nsIProtocolProxyService2/nsIProtocolProxyService members whose
+  // signatures differ from the 153 ones.
+  NS_IMETHOD AsyncResolve2(nsIChannel* aChannel, uint32_t aFlags,
+                           nsIProtocolProxyCallback* aCallback,
+                           nsICancelable** aResult) override;
+  NS_IMETHOD AsyncResolve(nsISupports* aChannelOrURI, uint32_t aFlags,
+                          nsIProtocolProxyCallback* aCallback,
+                          nsICancelable** aResult) override;
+  NS_IMETHOD NewProxyInfo(const nsACString& aType, const nsACString& aHost,
+                          int32_t aPort, uint32_t aFlags,
+                          uint32_t aFailoverTimeout,
+                          nsIProxyInfo* aFailoverProxy,
+                          nsIProxyInfo** aResult) override;
+  NS_IMETHOD NewProxyInfoWithAuth(const nsACString& aType,
+                                  const nsACString& aHost, int32_t aPort,
+                                  const nsACString& aUsername,
+                                  const nsACString& aPassword, uint32_t aFlags,
+                                  uint32_t aFailoverTimeout,
+                                  nsIProxyInfo* aFailoverProxy,
+                                  nsIProxyInfo** aResult) override;
+  NS_IMETHOD RegisterFilter(nsIProtocolProxyFilter* aFilter,
+                            uint32_t aPosition) override;
+  NS_IMETHOD RegisterChannelFilter(nsIProtocolProxyChannelFilter* aFilter,
+                                   uint32_t aPosition) override;
+  NS_IMETHOD UnregisterFilter(nsIProtocolProxyFilter* aFilter) override;
+  NS_IMETHOD UnregisterChannelFilter(
+      nsIProtocolProxyChannelFilter* aFilter) override;
 
   NS_INLINE_DECL_STATIC_IID(NS_PROTOCOL_PROXY_SERVICE_IMPL_CID)
 
@@ -60,11 +89,16 @@ class nsProtocolProxyService final : public nsIProtocolProxyService2,
     NS_INLINE_DECL_REFCOUNTING(FilterLink)
 
     uint32_t position;
-    nsCOMPtr<nsIProtocolProxyFilter> filter;
-    nsCOMPtr<nsIProtocolProxyChannelFilter> channelFilter;
+    nsCOMPtr<nsIProtocolProxyFilter153> filter;
+    nsCOMPtr<nsIProtocolProxyChannelFilter153> channelFilter;
+    // The registered object; a 52 filter is called through an adapter held
+    // in filter/channelFilter.
+    nsCOMPtr<nsISupports> identity;
 
-    FilterLink(uint32_t p, nsIProtocolProxyFilter* f);
-    FilterLink(uint32_t p, nsIProtocolProxyChannelFilter* cf);
+    FilterLink(uint32_t p, nsIProtocolProxyFilter153* f,
+               nsISupports* aIdentity);
+    FilterLink(uint32_t p, nsIProtocolProxyChannelFilter153* cf,
+               nsISupports* aIdentity);
 
    private:
     ~FilterLink();
@@ -386,7 +420,7 @@ class nsProtocolProxyService final : public nsIProtocolProxyService2,
   nsTArray<nsCOMPtr<nsIProxyConfigChangedCallback>>
       mProxyConfigChangedCallbacks;
 
-  uint32_t mProxyConfig{PROXYCONFIG_DIRECT};
+  uint32_t mProxyConfig{nsIProtocolProxyService153::PROXYCONFIG_DIRECT};
 
   nsCString mHTTPProxyHost;
   int32_t mHTTPProxyPort{-1};
@@ -398,7 +432,7 @@ class nsProtocolProxyService final : public nsIProtocolProxyService2,
   // or a named-pipe name.
   nsCString mSOCKSProxyTarget;
   int32_t mSOCKSProxyPort{-1};
-  int32_t mSOCKSProxyVersion{nsIProxyInfo::SOCKS_V4};
+  int32_t mSOCKSProxyVersion{nsIProxyInfo153::SOCKS_V4};
   bool mSOCKS4ProxyRemoteDNS{false};
   bool mSOCKS5ProxyRemoteDNS{false};
   bool mProxyOverTLS{true};

@@ -99,7 +99,7 @@ add_setup(async function setup() {
     await TestUtils.waitForCondition(() => Services.io.socketProcessLaunched);
   }
 
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRONLY);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRONLY);
 
   let ohttp = Cc["@mozilla.org/network/oblivious-http;1"].getService(
     Ci.nsIObliviousHttp

@@ -14,7 +14,7 @@
 /* import-globals-from head_trr.js */
 
 const pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
-  Ci.nsIProtocolProxyService
+  Ci.nsIProtocolProxyService153
 );
 
 trr_test_setup();
@@ -29,11 +29,11 @@ class RecordingChannelFilter {
   constructor() {
     this.seen = new Map();
     this.QueryInterface = ChromeUtils.generateQI([
-      "nsIProtocolProxyChannelFilter",
+      "nsIProtocolProxyChannelFilter153",
     ]);
   }
 
-  applyFilter(channel, proxyInfo, callback) {
+  applyFilter153(channel, proxyInfo, callback) {
     let isTRR = false;
     try {
       isTRR = channel.QueryInterface(
@@ -54,7 +54,7 @@ async function doTest(asyncConnInfo, hostname) {
   await trrServer.start();
 
   let filter = new RecordingChannelFilter();
-  pps.registerChannelFilter(filter, 10);
+  pps.registerChannelFilter153(filter, 10);
 
   try {
     Services.dns.clearCache(true);
@@ -95,7 +95,7 @@ async function doTest(asyncConnInfo, hostname) {
         `filter for the DoH URI should report isTRRServiceChannel`
     );
   } finally {
-    pps.unregisterChannelFilter(filter);
+    pps.unregisterChannelFilter153(filter);
     await trrServer.stop();
   }
 }

@@ -517,40 +517,40 @@ nsresult HappyEyeballsConnectionAttempt::ProcessHappyEyeballsOutput() {
   return NS_OK;
 }
 
-Result<nsIDNSService::DNSFlags, nsresult>
+Result<nsIDNSService153::DNSFlags, nsresult>
 HappyEyeballsConnectionAttempt::SetupDnsFlags(
     happy_eyeballs::DnsRecordType aType) {
   LOG(("HappyEyeballsConnectionAttempt::SetupDnsFlags [this=%p aType=%d] ",
        this, static_cast<uint32_t>(aType)));
 
-  nsIDNSService::DNSFlags dnsFlags = nsIDNSService::RESOLVE_DEFAULT_FLAGS;
+  nsIDNSService153::DNSFlags dnsFlags = nsIDNSService153::RESOLVE_DEFAULT_FLAGS;
 
   if (mCaps & NS_HTTP_REFRESH_DNS) {
-    dnsFlags = nsIDNSService::RESOLVE_BYPASS_CACHE;
+    dnsFlags = nsIDNSService153::RESOLVE_BYPASS_CACHE;
   }
 
   switch (aType) {
     case happy_eyeballs::DnsRecordType::Https:
-      dnsFlags |= nsIDNSService::GetFlagsFromTRRMode(mConnInfo->GetTRRMode());
+      dnsFlags |= nsIDNSService153::GetFlagsFromTRRMode(mConnInfo->GetTRRMode());
       return dnsFlags;
     case happy_eyeballs::DnsRecordType::Aaaa:
       if (mCaps & NS_HTTP_DISABLE_IPV6) {
         return Err(NS_ERROR_NOT_AVAILABLE);
       }
-      dnsFlags |= nsIDNSService::RESOLVE_DISABLE_IPV4;
+      dnsFlags |= nsIDNSService153::RESOLVE_DISABLE_IPV4;
       break;
     case happy_eyeballs::DnsRecordType::A:
       if (mCaps & NS_HTTP_DISABLE_IPV4) {
         return Err(NS_ERROR_NOT_AVAILABLE);
       }
-      dnsFlags |= nsIDNSService::RESOLVE_DISABLE_IPV6;
+      dnsFlags |= nsIDNSService153::RESOLVE_DISABLE_IPV6;
       break;
   }
 
   // Deal with IP hints later
   /*if (ent->mConnInfo->HasIPHintAddress()) {
     nsresult rv;
-    nsCOMPtr<nsIDNSService> dns;
+    nsCOMPtr<nsIDNSService153> dns;
     dns = mozilla::components::DNS::Service(&rv);
     if (NS_FAILED(rv)) {
       return rv;
@@ -561,25 +561,25 @@ HappyEyeballsConnectionAttempt::SetupDnsFlags(
     // record is in cache before setting USE_IP_HINT_ADDRESS.
     nsCOMPtr<nsIDNSRecord> record;
     rv = dns->ResolveNative(
-        mPrimaryTransport.mHost, nsIDNSService::RESOLVE_OFFLINE,
+        mPrimaryTransport.mHost, nsIDNSService153::RESOLVE_OFFLINE,
         mConnInfo->GetOriginAttributes(), getter_AddRefs(record));
     if (NS_FAILED(rv) || !record) {
       LOG(("Setting Socket to use IP hint address"));
-      dnsFlags |= nsIDNSService::RESOLVE_IP_HINT;
+      dnsFlags |= nsIDNSService153::RESOLVE_IP_HINT;
     }
   }*/
 
   dnsFlags |=
-      nsIDNSService::GetFlagsFromTRRMode(NS_HTTP_TRR_MODE_FROM_FLAGS(mCaps));
+      nsIDNSService153::GetFlagsFromTRRMode(NS_HTTP_TRR_MODE_FROM_FLAGS(mCaps));
 
   // When we get here, we are not resolving using any configured proxy likely
   // because of individual proxy setting on the request or because the host is
   // excluded from proxying.  Hence, force resolution despite global proxy-DNS
   // configuration.
-  dnsFlags |= nsIDNSService::RESOLVE_IGNORE_SOCKS_DNS;
+  dnsFlags |= nsIDNSService153::RESOLVE_IGNORE_SOCKS_DNS;
 
-  NS_ASSERTION(!(dnsFlags & nsIDNSService::RESOLVE_DISABLE_IPV6) ||
-                   !(dnsFlags & nsIDNSService::RESOLVE_DISABLE_IPV4),
+  NS_ASSERTION(!(dnsFlags & nsIDNSService153::RESOLVE_DISABLE_IPV6) ||
+                   !(dnsFlags & nsIDNSService153::RESOLVE_DISABLE_IPV4),
                "Setting both RESOLVE_DISABLE_IPV6 and RESOLVE_DISABLE_IPV4");
 
   LOG(("dnsFlags=%u", dnsFlags));
@@ -659,9 +659,9 @@ nsresult HappyEyeballsConnectionAttempt::CheckLNAForAddr(const NetAddr& aAddr) {
 
 void HappyEyeballsConnectionAttempt::DNSLookup(
     happy_eyeballs::DnsRecordType aType,
-    Result<nsIDNSService::DNSFlags, nsresult> aFlags, uint64_t aId,
+    Result<nsIDNSService153::DNSFlags, nsresult> aFlags, uint64_t aId,
     const nsACString& aHostname) {
-  nsCOMPtr<nsIDNSService> dns = aFlags.isOk() ? GetOrInitDNSService() : nullptr;
+  nsCOMPtr<nsIDNSService153> dns = aFlags.isOk() ? GetOrInitDNSService() : nullptr;
 
   if (dns) {
     if (mFirstDnsLookupStart.IsNull()) {
@@ -674,7 +674,7 @@ void HappyEyeballsConnectionAttempt::DNSLookup(
   nsCOMPtr<nsICancelable> request;
   nsresult rv = NS_ERROR_UNEXPECTED;
   if (dns) {
-    nsIDNSService::DNSFlags flags = aFlags.unwrap();
+    nsIDNSService153::DNSFlags flags = aFlags.unwrap();
     switch (aType) {
       case happy_eyeballs::DnsRecordType::Https: {
         // Skip the HTTPS RR lookup in two cases:
@@ -696,8 +696,8 @@ void HappyEyeballsConnectionAttempt::DNSLookup(
                                    getter_AddRefs(info));
           }
           rv = dns->AsyncResolveNative(
-              aHostname, nsIDNSService::RESOLVE_TYPE_HTTPSSVC,
-              flags | nsIDNSService::RESOLVE_WANT_RECORD_ON_ERROR, info, this,
+              aHostname, nsIDNSService153::RESOLVE_TYPE_HTTPSSVC,
+              flags | nsIDNSService153::RESOLVE_WANT_RECORD_ON_ERROR, info, this,
               gSocketTransportService, mConnInfo->GetOriginAttributes(),
               getter_AddRefs(request));
         }
@@ -705,15 +705,15 @@ void HappyEyeballsConnectionAttempt::DNSLookup(
       }
       case happy_eyeballs::DnsRecordType::Aaaa:
         rv = dns->AsyncResolveNative(
-            aHostname, nsIDNSService::RESOLVE_TYPE_DEFAULT,
-            flags | nsIDNSService::RESOLVE_WANT_RECORD_ON_ERROR, nullptr, this,
+            aHostname, nsIDNSService153::RESOLVE_TYPE_DEFAULT,
+            flags | nsIDNSService153::RESOLVE_WANT_RECORD_ON_ERROR, nullptr, this,
             gSocketTransportService, mConnInfo->GetOriginAttributes(),
             getter_AddRefs(request));
         break;
       case happy_eyeballs::DnsRecordType::A:
         rv = dns->AsyncResolveNative(
-            aHostname, nsIDNSService::RESOLVE_TYPE_DEFAULT,
-            flags | nsIDNSService::RESOLVE_WANT_RECORD_ON_ERROR, nullptr, this,
+            aHostname, nsIDNSService153::RESOLVE_TYPE_DEFAULT,
+            flags | nsIDNSService153::RESOLVE_WANT_RECORD_ON_ERROR, nullptr, this,
             gSocketTransportService, mConnInfo->GetOriginAttributes(),
             getter_AddRefs(request));
         break;

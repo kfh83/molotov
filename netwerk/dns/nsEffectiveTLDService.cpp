@@ -31,7 +31,7 @@ namespace etld_dafsa {
 using namespace mozilla;
 
 NS_IMPL_ISUPPORTS(nsEffectiveTLDService, nsIEffectiveTLDService,
-                  nsIMemoryReporter)
+                  nsIEffectiveTLDService153, nsIMemoryReporter)
 
 // ----------------------------------------------------------------------
 
@@ -197,7 +197,7 @@ nsEffectiveTLDService::GetSite(nsIURI* aURI, nsACString& aSite) {
   }
 
   // Reject any URIs without a host that aren't file:// URIs.
-  if (schemeless.IsEmpty() && !aURI->SchemeIs("file")) {
+  if (schemeless.IsEmpty() && !NS_URISchemeIs(aURI, "file")) {
     return NS_ERROR_INVALID_ARG;
   }
 

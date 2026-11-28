@@ -10,7 +10,7 @@ const dnssFlags = {
   canonical_name: Ci.nsIDNSService.RESOLVE_CANONICAL_NAME,
   disable_ipv4: Ci.nsIDNSService.RESOLVE_DISABLE_IPV4,
   disable_ipv6: Ci.nsIDNSService.RESOLVE_DISABLE_IPV6,
-  disable_trr: Ci.nsIDNSService.RESOLVE_DISABLE_TRR,
+  disable_trr: Ci.nsIDNSService153.RESOLVE_DISABLE_TRR,
   offline: Ci.nsIDNSService.RESOLVE_OFFLINE,
   priority_low: Ci.nsIDNSService.RESOLVE_PRIORITY_LOW,
   priority_medium: Ci.nsIDNSService.RESOLVE_PRIORITY_MEDIUM,
@@ -64,9 +64,9 @@ this.dns = class extends ExtensionAPI {
               },
             };
             try {
-              request = Services.dns.asyncResolve(
+              request = Services.dns.asyncResolve153(
                 hostname,
-                Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+                Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
                 dnsFlags,
                 null, // AdditionalInfo
                 listener,

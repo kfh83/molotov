@@ -1024,17 +1024,17 @@ static bool canUseHTTPSRRonNetwork(bool& aTRREnabled) {
 
   aTRREnabled = false;
 
-  if (nsCOMPtr<nsIDNSService> dns = mozilla::components::DNS::Service()) {
-    nsIDNSService::ResolverMode mode;
+  if (nsCOMPtr<nsIDNSService153> dns = mozilla::components::DNS::Service()) {
+    nsIDNSService153::ResolverMode mode;
     // If the browser is currently using TRR/DoH, then it can
     // definitely resolve HTTPS records.
     if (NS_SUCCEEDED(dns->GetCurrentTrrMode(&mode))) {
-      if (mode == nsIDNSService::MODE_TRRFIRST) {
+      if (mode == nsIDNSService153::MODE_TRRFIRST) {
         RefPtr<TRRService> trr = TRRService::Get();
         if (trr && trr->IsConfirmed()) {
           aTRREnabled = true;
         }
-      } else if (mode == nsIDNSService::MODE_TRRONLY) {
+      } else if (mode == nsIDNSService153::MODE_TRRONLY) {
         aTRREnabled = true;
       }
       if (aTRREnabled) {
@@ -8359,9 +8359,9 @@ void nsHttpChannel::MaybeStartDNSPrefetch() {
 
     mDNSPrefetch = new nsDNSPrefetch(mURI, originAttributes,
                                      nsIRequest::GetTRRMode(), this, true);
-    nsIDNSService::DNSFlags dnsFlags = nsIDNSService::RESOLVE_DEFAULT_FLAGS;
+    nsIDNSService153::DNSFlags dnsFlags = nsIDNSService153::RESOLVE_DEFAULT_FLAGS;
     if (mCaps & NS_HTTP_REFRESH_DNS) {
-      dnsFlags |= nsIDNSService::RESOLVE_BYPASS_CACHE;
+      dnsFlags |= nsIDNSService153::RESOLVE_BYPASS_CACHE;
     }
 
     bool unused;
@@ -8393,9 +8393,9 @@ void nsHttpChannel::MaybeStartDNSPrefetch() {
       (void)mDNSPrefetch->PrefetchHighPerFamily(dnsFlags, skipIPv4, skipIPv6);
     } else {
       if (mCaps & NS_HTTP_DISABLE_IPV4) {
-        dnsFlags |= nsIDNSService::RESOLVE_DISABLE_IPV4;
+        dnsFlags |= nsIDNSService153::RESOLVE_DISABLE_IPV4;
       } else if (mCaps & NS_HTTP_DISABLE_IPV6) {
-        dnsFlags |= nsIDNSService::RESOLVE_DISABLE_IPV6;
+        dnsFlags |= nsIDNSService153::RESOLVE_DISABLE_IPV6;
       }
       (void)mDNSPrefetch->PrefetchHigh(dnsFlags);
     }

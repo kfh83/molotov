@@ -90,7 +90,7 @@ ActivityObserver.prototype = {
 // Test in TRRFIRST mode, channel only wait for HTTPS RR when TRR is confirmed.
 add_task(async function test_caps_in_trr_first() {
   Services.prefs.setCharPref("network.trr.confirmationNS", "skip");
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRFIRST);
   equal(Services.dns.currentTrrConfirmationState, CONFIRM_DISABLED);
 
   let observerService = Cc[
@@ -126,7 +126,7 @@ add_task(async function test_caps_in_trr_first() {
     "network.trr.uri",
     `https://foo.example.com:${trrServer.port()}/dns-query`
   );
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRFIRST);
   await waitForConfirmationState(CONFIRM_OK, 1000);
 
   observer.caps = 0;
@@ -142,7 +142,7 @@ add_task(async function test_caps_in_trr_only() {
     "network.trr.confirmationNS",
     "confirm.example.com"
   );
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRONLY);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRONLY);
   equal(Services.dns.currentTrrConfirmationState, CONFIRM_DISABLED);
 
   let observerService = Cc[

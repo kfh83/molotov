@@ -919,7 +919,9 @@ bool BlobURLProtocolHandler::GetDataEntry(
 }
 
 NS_IMPL_ISUPPORTS(BlobURLProtocolHandler, nsIProtocolHandler,
-                  nsISupportsWeakReference)
+                  nsIProtocolHandler153, nsISupportsWeakReference)
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS(BlobURLProtocolHandler)
 
 /* static */ nsresult BlobURLProtocolHandler::CreateNewURI(
     const nsACString& aSpec, const char* aCharset, nsIURI* aBaseURI,

@@ -26,7 +26,7 @@ bool GleanWebidlEnabled(JSContext* aCx, JSObject* aObj) {
     return false;
   }
 
-  return flags & nsIAboutModule::IS_SECURE_CHROME_UI;
+  return flags & nsIAboutModule153::IS_SECURE_CHROME_UI;
 }
 
 }  // namespace mozilla::dom

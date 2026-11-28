@@ -104,7 +104,7 @@ nsresult nsAuthSSPI::MakeSN(const nsACString& principal, nsCString& result) {
   int32_t index = buf.FindChar('@');
   if (index == kNotFound) return NS_ERROR_UNEXPECTED;
 
-  nsCOMPtr<nsIDNSService> dnsService =
+  nsCOMPtr<nsIDNSService153> dnsService =
       do_GetService(NS_DNSSERVICE_CONTRACTID, &rv);
   if (NS_FAILED(rv)) return rv;
 
@@ -121,7 +121,7 @@ nsresult nsAuthSSPI::MakeSN(const nsACString& principal, nsCString& result) {
   nsCOMPtr<nsIDNSRecord> record;
   mozilla::OriginAttributes attrs;
   rv = dns->DeprecatedSyncResolve(Substring(buf, index + 1),
-                                  nsIDNSService::RESOLVE_CANONICAL_NAME, attrs,
+                                  nsIDNSService153::RESOLVE_CANONICAL_NAME, attrs,
                                   getter_AddRefs(record));
   if (NS_FAILED(rv)) return rv;
   nsCOMPtr<nsIDNSAddrRecord> rec = do_QueryInterface(record);

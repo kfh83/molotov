@@ -19,12 +19,12 @@
   ((_f) &                                           \
    ((StaticPrefs::network_dns_always_ai_canonname() \
          ? 0                                        \
-         : nsIDNSService::RESOLVE_CANONICAL_NAME) | \
-    nsIDNSService::RESOLVE_DISABLE_TRR |            \
-    nsIDNSService::RESOLVE_TRR_MODE_MASK | nsIDNSService::RESOLVE_IP_HINT))
+         : nsIDNSService153::RESOLVE_CANONICAL_NAME) | \
+    nsIDNSService153::RESOLVE_DISABLE_TRR |            \
+    nsIDNSService153::RESOLVE_TRR_MODE_MASK | nsIDNSService153::RESOLVE_IP_HINT))
 
-#define IS_ADDR_TYPE(_type) ((_type) == nsIDNSService::RESOLVE_TYPE_DEFAULT)
-#define IS_OTHER_TYPE(_type) ((_type) != nsIDNSService::RESOLVE_TYPE_DEFAULT)
+#define IS_ADDR_TYPE(_type) ((_type) == nsIDNSService153::RESOLVE_TYPE_DEFAULT)
+#define IS_OTHER_TYPE(_type) ((_type) != nsIDNSService153::RESOLVE_TYPE_DEFAULT)
 
 //----------------------------------------------------------------------------
 
@@ -58,7 +58,7 @@ struct HostResolverMarker {
 };
 
 nsHostKey::nsHostKey(const nsACString& aHost, const nsACString& aTrrServer,
-                     uint16_t aType, nsIDNSService::DNSFlags aFlags,
+                     uint16_t aType, nsIDNSService153::DNSFlags aFlags,
                      uint16_t aAf, bool aPb, const nsACString& aOriginsuffix)
     : host(aHost),
       mTrrServer(aTrrServer),
@@ -158,7 +158,7 @@ void nsHostRecord::CopyExpirationTimesAndFlagsFrom(
 }
 
 bool nsHostRecord::HasUsableResult(const mozilla::TimeStamp& now,
-                                   nsIDNSService::DNSFlags queryFlags) const {
+                                   nsIDNSService153::DNSFlags queryFlags) const {
   if (mDoomed) {
     return false;
   }
@@ -258,7 +258,7 @@ size_t AddrHostRecord::SizeOfIncludingThis(MallocSizeOf mallocSizeOf) const {
 }
 
 bool AddrHostRecord::HasUsableResultInternal(
-    const mozilla::TimeStamp& now, nsIDNSService::DNSFlags queryFlags) const {
+    const mozilla::TimeStamp& now, nsIDNSService153::DNSFlags queryFlags) const {
   // don't use cached negative results for high priority queries.
   if (negative && IsHighPriority(queryFlags)) {
     return false;
@@ -343,8 +343,8 @@ void AddrHostRecord::ResolveComplete() {
         .Add();
   }
 
-  if (nsHostResolver::Mode() == nsIDNSService::MODE_TRRFIRST ||
-      nsHostResolver::Mode() == nsIDNSService::MODE_TRRONLY) {
+  if (nsHostResolver::Mode() == nsIDNSService153::MODE_TRRFIRST ||
+      nsHostResolver::Mode() == nsIDNSService153::MODE_TRRONLY) {
     MOZ_ASSERT(mTRRSkippedReason != mozilla::net::TRRSkippedReason::TRR_UNSET);
 
     glean::dns::trr_skip_reason_trr_first.Get(TRRService::ProviderKey())
@@ -379,7 +379,7 @@ void AddrHostRecord::ResolveComplete() {
     }
 
     if (StaticPrefs::network_trr_retry_on_recoverable_errors() &&
-        nsHostResolver::Mode() == nsIDNSService::MODE_TRRFIRST) {
+        nsHostResolver::Mode() == nsIDNSService153::MODE_TRRFIRST) {
       nsAutoCString telemetryKey(TRRService::ProviderKey());
 
       if (mFirstTRRSkippedReason != mozilla::net::TRRSkippedReason::TRR_UNSET) {
@@ -409,8 +409,8 @@ void AddrHostRecord::ResolveComplete() {
     }
   }
 
-  if (mEffectiveTRRMode == nsIRequest::TRR_FIRST_MODE) {
-    if (flags & nsIDNSService::RESOLVE_DISABLE_TRR) {
+  if (mEffectiveTRRMode == nsIRequest153::TRR_FIRST_MODE) {
+    if (flags & nsIDNSService153::RESOLVE_DISABLE_TRR) {
       // TRR is disabled on request, which is a next-level back-off method.
       glean::dns::trr_disabled
           .Get(TRRService::ProviderKey(),
@@ -436,22 +436,22 @@ void AddrHostRecord::ResolveComplete() {
   }
 
   switch (mEffectiveTRRMode) {
-    case nsIRequest::TRR_DISABLED_MODE:
+    case nsIRequest153::TRR_DISABLED_MODE:
       glean::dns::lookup_algorithm
           .EnumGet(glean::dns::LookupAlgorithmLabel::eNativeonly)
           .Add();
       break;
-    case nsIRequest::TRR_FIRST_MODE:
+    case nsIRequest153::TRR_FIRST_MODE:
       glean::dns::lookup_algorithm
           .EnumGet(glean::dns::LookupAlgorithmLabel::eTrrfirst)
           .Add();
       break;
-    case nsIRequest::TRR_ONLY_MODE:
+    case nsIRequest153::TRR_ONLY_MODE:
       glean::dns::lookup_algorithm
           .EnumGet(glean::dns::LookupAlgorithmLabel::eTrronly)
           .Add();
       break;
-    case nsIRequest::TRR_DEFAULT_MODE:
+    case nsIRequest153::TRR_DEFAULT_MODE:
       MOZ_ASSERT_UNREACHABLE("We should not have a default value here");
       break;
   }
@@ -463,7 +463,7 @@ void AddrHostRecord::ResolveComplete() {
 }
 
 AddrHostRecord::DnsPriority AddrHostRecord::GetPriority(
-    nsIDNSService::DNSFlags aFlags) {
+    nsIDNSService153::DNSFlags aFlags) {
   if (IsHighPriority(aFlags)) {
     return AddrHostRecord::DNS_PRIORITY_HIGH;
   }
@@ -499,7 +499,7 @@ TypeHostRecord::TypeHostRecord(const nsHostKey& key)
 TypeHostRecord::~TypeHostRecord() { mCallbacks.clear(); }
 
 bool TypeHostRecord::HasUsableResultInternal(
-    const mozilla::TimeStamp& now, nsIDNSService::DNSFlags queryFlags) const {
+    const mozilla::TimeStamp& now, nsIDNSService153::DNSFlags queryFlags) const {
   if (CheckExpiration(now) == EXP_EXPIRED) {
     return false;
   }
@@ -554,10 +554,10 @@ uint32_t TypeHostRecord::GetType() {
   return mResults.match(
       [](TypeRecordEmpty&) {
         MOZ_ASSERT(false, "This should never be the case");
-        return nsIDNSService::RESOLVE_TYPE_DEFAULT;
+        return nsIDNSService153::RESOLVE_TYPE_DEFAULT;
       },
-      [](TypeRecordTxt&) { return nsIDNSService::RESOLVE_TYPE_TXT; },
-      [](TypeRecordHTTPSSVC&) { return nsIDNSService::RESOLVE_TYPE_HTTPSSVC; });
+      [](TypeRecordTxt&) { return nsIDNSService153::RESOLVE_TYPE_TXT; },
+      [](TypeRecordHTTPSSVC&) { return nsIDNSService153::RESOLVE_TYPE_HTTPSSVC; });
 }
 
 TypeRecordResultType TypeHostRecord::GetResults() {

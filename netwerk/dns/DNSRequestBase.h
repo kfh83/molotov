@@ -33,7 +33,7 @@ class DNSRequestBase : public nsISupports {
                                       const nsCString& trrServer,
                                       const int32_t& port, const uint16_t& type,
                                       const OriginAttributes& originAttributes,
-                                      const nsIDNSService::DNSFlags& flags,
+                                      const nsIDNSService153::DNSFlags& flags,
                                       const nsresult& reason) = 0;
   virtual bool OnRecvLookupCompleted(const DNSRequestResponse& reply) = 0;
   virtual void OnIPCActorDestroy() = 0;
@@ -58,14 +58,14 @@ class DNSRequestSender final : public DNSRequestBase, public nsICancelable {
   DNSRequestSender(const nsACString& aHost, const nsACString& aTrrServer,
                    int32_t aPort, const uint16_t& aType,
                    const OriginAttributes& aOriginAttributes,
-                   const nsIDNSService::DNSFlags& aFlags,
+                   const nsIDNSService153::DNSFlags& aFlags,
                    nsIDNSListener* aListener, nsIEventTarget* target);
 
   void OnRecvCancelDNSRequest(const nsCString& hostName,
                               const nsCString& trrServer, const int32_t& port,
                               const uint16_t& type,
                               const OriginAttributes& originAttributes,
-                              const nsIDNSService::DNSFlags& flags,
+                              const nsIDNSService153::DNSFlags& flags,
                               const nsresult& reason) override;
   bool OnRecvLookupCompleted(const DNSRequestResponse& reply) override;
   void OnIPCActorDestroy() override;
@@ -90,7 +90,7 @@ class DNSRequestSender final : public DNSRequestBase, public nsICancelable {
   int32_t mPort;
   uint16_t mType = 0;
   const OriginAttributes mOriginAttributes;
-  nsIDNSService::DNSFlags mFlags = nsIDNSService::RESOLVE_DEFAULT_FLAGS;
+  nsIDNSService153::DNSFlags mFlags = nsIDNSService153::RESOLVE_DEFAULT_FLAGS;
 };
 
 // DNSRequestHandler handles the dns request and sends the result back via IPC.
@@ -105,13 +105,13 @@ class DNSRequestHandler final : public DNSRequestBase, public nsIDNSListener {
   void DoAsyncResolve(const nsACString& hostname, const nsACString& trrServer,
                       int32_t port, uint16_t type,
                       const OriginAttributes& originAttributes,
-                      nsIDNSService::DNSFlags flags);
+                      nsIDNSService153::DNSFlags flags);
 
   void OnRecvCancelDNSRequest(const nsCString& hostName,
                               const nsCString& trrServer, const int32_t& port,
                               const uint16_t& type,
                               const OriginAttributes& originAttributes,
-                              const nsIDNSService::DNSFlags& flags,
+                              const nsIDNSService153::DNSFlags& flags,
                               const nsresult& reason) override;
   bool OnRecvLookupCompleted(const DNSRequestResponse& reply) override;
   void OnIPCActorDestroy() override;
@@ -122,7 +122,7 @@ class DNSRequestHandler final : public DNSRequestBase, public nsIDNSListener {
  private:
   virtual ~DNSRequestHandler() = default;
 
-  nsIDNSService::DNSFlags mFlags = nsIDNSService::RESOLVE_DEFAULT_FLAGS;
+  nsIDNSService153::DNSFlags mFlags = nsIDNSService153::RESOLVE_DEFAULT_FLAGS;
 };
 
 // Provides some common methods for DNSRequestChild and DNSRequestParent.

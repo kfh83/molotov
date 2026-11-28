@@ -19,7 +19,9 @@
 "use strict";
 
 var ios = Services.io;
-var pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService();
+var pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
+  Ci.nsIProtocolProxyService153
+);
 var prefs = Services.prefs;
 var again = true;
 
@@ -93,9 +95,9 @@ TestFilter.prototype = {
   _port: -1,
   _flags: 0,
   _timeout: 0,
-  QueryInterface: ChromeUtils.generateQI(["nsIProtocolProxyFilter"]),
-  applyFilter(uri, pi, cb) {
-    var pi_tail = pps.newProxyInfo(
+  QueryInterface: ChromeUtils.generateQI(["nsIProtocolProxyFilter153"]),
+  applyFilter153(uri, pi, cb) {
+    var pi_tail = pps.newProxyInfo153(
       this._type,
       this._host,
       this._port,
@@ -116,10 +118,10 @@ TestFilter.prototype = {
 
 function BasicFilter() {}
 BasicFilter.prototype = {
-  QueryInterface: ChromeUtils.generateQI(["nsIProtocolProxyFilter"]),
-  applyFilter(uri, pi, cb) {
+  QueryInterface: ChromeUtils.generateQI(["nsIProtocolProxyFilter153"]),
+  applyFilter153(uri, pi, cb) {
     cb.onProxyFilterResult(
-      pps.newProxyInfo(
+      pps.newProxyInfo153(
         "http",
         "localhost",
         8080,
@@ -127,7 +129,7 @@ BasicFilter.prototype = {
         "",
         0,
         10,
-        pps.newProxyInfo("direct", "", -1, "", "", 0, 0, null)
+        pps.newProxyInfo153("direct", "", -1, "", "", 0, 0, null)
       )
     );
   },
@@ -135,10 +137,12 @@ BasicFilter.prototype = {
 
 function BasicChannelFilter() {}
 BasicChannelFilter.prototype = {
-  QueryInterface: ChromeUtils.generateQI(["nsIProtocolProxyChannelFilter"]),
-  applyFilter(channel, pi, cb) {
+  QueryInterface: ChromeUtils.generateQI([
+    "nsIProtocolProxyChannelFilter153",
+  ]),
+  applyFilter153(channel, pi, cb) {
     cb.onProxyFilterResult(
-      pps.newProxyInfo(
+      pps.newProxyInfo153(
         "http",
         channel.URI.host,
         7777,
@@ -146,7 +150,7 @@ BasicChannelFilter.prototype = {
         "",
         0,
         10,
-        pps.newProxyInfo("direct", "", -1, "", "", 0, 0, null)
+        pps.newProxyInfo153("direct", "", -1, "", "", 0, 0, null)
       )
     );
   },
@@ -185,8 +189,8 @@ function filter_test0_1(pi) {
 
   filter01 = new BasicFilter();
   filter02 = new BasicFilter();
-  pps.registerFilter(filter01, 10);
-  pps.registerFilter(filter02, 20);
+  pps.registerFilter153(filter01, 10);
+  pps.registerFilter153(filter02, 20);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test0_2;
@@ -201,7 +205,7 @@ function filter_test0_2(pi) {
   check_proxy(pi, "http", "localhost", 8080, 0, 10, true);
   check_proxy(pi.failoverProxy, "direct", "", -1, 0, 0, false);
 
-  pps.unregisterFilter(filter02);
+  pps.unregisterFilter153(filter02);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test0_3;
@@ -218,7 +222,7 @@ function filter_test0_3(pi) {
 
   // Remove filter and verify that we return to the initial state
 
-  pps.unregisterFilter(filter01);
+  pps.unregisterFilter153(filter01);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test0_4;
@@ -234,7 +238,7 @@ var filter03;
 function filter_test0_4(pi) {
   Assert.equal(pi, null);
   filter03 = new BasicChannelFilter();
-  pps.registerChannelFilter(filter03, 10);
+  pps.registerChannelFilter153(filter03, 10);
   var cb = new resolveCallback();
   cb.nextFunction = filter_test0_5;
   var channel = NetUtil.newChannel({
@@ -245,7 +249,7 @@ function filter_test0_4(pi) {
 }
 
 function filter_test0_5(pi) {
-  pps.unregisterChannelFilter(filter03);
+  pps.unregisterChannelFilter153(filter03);
   check_proxy(pi, "http", "www.mozilla.org", 7777, 0, 10, true);
   check_proxy(pi.failoverProxy, "direct", "", -1, 0, 0, false);
   run_filter_test_uri();
@@ -265,8 +269,8 @@ function filter_test_uri0_1(pi) {
 
   filter01 = new BasicFilter();
   filter02 = new BasicFilter();
-  pps.registerFilter(filter01, 10);
-  pps.registerFilter(filter02, 20);
+  pps.registerFilter153(filter01, 10);
+  pps.registerFilter153(filter02, 20);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test_uri0_2;
@@ -278,7 +282,7 @@ function filter_test_uri0_2(pi) {
   check_proxy(pi, "http", "localhost", 8080, 0, 10, true);
   check_proxy(pi.failoverProxy, "direct", "", -1, 0, 0, false);
 
-  pps.unregisterFilter(filter02);
+  pps.unregisterFilter153(filter02);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test_uri0_3;
@@ -292,7 +296,7 @@ function filter_test_uri0_3(pi) {
 
   // Remove filter and verify that we return to the initial state
 
-  pps.unregisterFilter(filter01);
+  pps.unregisterFilter153(filter01);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test_uri0_4;
@@ -313,8 +317,8 @@ function run_filter_test2() {
 
   filter11 = new TestFilter("http", "foo", 8080, 0, 10);
   filter12 = new TestFilter("http", "bar", 8090, 0, 10);
-  pps.registerFilter(filter11, 20);
-  pps.registerFilter(filter12, 10);
+  pps.registerFilter153(filter11, 20);
+  pps.registerFilter153(filter12, 10);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test1_1;
@@ -329,7 +333,7 @@ function filter_test1_1(pi) {
   check_proxy(pi, "http", "bar", 8090, 0, 10, true);
   check_proxy(pi.failoverProxy, "http", "foo", 8080, 0, 10, false);
 
-  pps.unregisterFilter(filter12);
+  pps.unregisterFilter153(filter12);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test1_2;
@@ -345,7 +349,7 @@ function filter_test1_2(pi) {
 
   // Remove filter and verify that we return to the initial state
 
-  pps.unregisterFilter(filter11);
+  pps.unregisterFilter153(filter11);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test1_3;
@@ -371,7 +375,7 @@ function run_filter_test3() {
   // Push a filter and verify the results asynchronously
 
   filter_3_1 = new TestFilter("http", "foo", 8080, 0, 10);
-  pps.registerFilter(filter_3_1, 20);
+  pps.registerFilter153(filter_3_1, 20);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test3_1;
@@ -380,7 +384,7 @@ function run_filter_test3() {
 
 function filter_test3_1(pi) {
   check_proxy(pi, "http", "foo", 8080, 0, 10, false);
-  pps.unregisterFilter(filter_3_1);
+  pps.unregisterFilter153(filter_3_1);
   run_pref_test();
 }
 
@@ -919,7 +923,7 @@ function failed_script_callback(pi) {
   // test that we honor filters when configured to go direct
   prefs.setIntPref("network.proxy.type", 0);
   directFilter = new TestFilter("http", "127.0.0.1", 7246, 0, 0);
-  pps.registerFilter(directFilter, 10);
+  pps.registerFilter153(directFilter, 10);
 
   // test that on-modify-request contains the proxy info too
   var obs = Cc["@mozilla.org/observer-service;1"].getService();
@@ -948,7 +952,7 @@ var directFilterListener = {
     // check on the PI from the channel itself
     request.QueryInterface(Ci.nsIProxiedChannel153);
     check_proxy(request.proxyInfo, "http", "127.0.0.1", 7246, 0, 0, false);
-    pps.unregisterFilter(directFilter);
+    pps.unregisterFilter153(directFilter);
 
     // check on the PI from on-modify-request
     Assert.ok(this.onModifyRequestCalled);

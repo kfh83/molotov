@@ -406,7 +406,7 @@ PRStatus nsSOCKSSocketInfo::StartDNS(PRFileDesc* fd) {
   MOZ_ASSERT(!mDnsRec && mState == SOCKS_INITIAL,
              "Must be in initial state to make DNS Lookup");
 
-  nsCOMPtr<nsIDNSService> dns;
+  nsCOMPtr<nsIDNSService153> dns;
   dns = mozilla::components::DNS::Service();
   if (!dns) return PR_FAILURE;
 
@@ -417,8 +417,8 @@ PRStatus nsSOCKSSocketInfo::StartDNS(PRFileDesc* fd) {
 
   mFD = fd;
   nsresult rv = dns->AsyncResolveNative(
-      proxyHost, nsIDNSService::RESOLVE_TYPE_DEFAULT,
-      nsIDNSService::RESOLVE_IGNORE_SOCKS_DNS, nullptr, this,
+      proxyHost, nsIDNSService153::RESOLVE_TYPE_DEFAULT,
+      nsIDNSService153::RESOLVE_IGNORE_SOCKS_DNS, nullptr, this,
       mozilla::GetCurrentSerialEventTarget(), attrs, getter_AddRefs(mLookup));
 
   if (NS_FAILED(rv)) {
@@ -630,7 +630,7 @@ PRStatus nsSOCKSSocketInfo::WriteV4ConnectRequest() {
 
   MOZ_ASSERT(mState == SOCKS_CONNECTING_TO_PROXY, "Invalid state!");
 
-  proxy_resolve = mFlags & nsISocketProvider::PROXY_RESOLVES_HOST;
+  proxy_resolve = mFlags & nsISocketProvider153::PROXY_RESOLVES_HOST;
 
   mDataLength = 0;
   mState = SOCKS4_WRITE_CONNECT_REQUEST;
@@ -816,7 +816,7 @@ PRStatus nsSOCKSSocketInfo::WriteV5ConnectRequest() {
   // Send SOCKS 5 connect request
   NetAddr* addr = &mDestinationAddr;
   int32_t proxy_resolve;
-  proxy_resolve = mFlags & nsISocketProvider::PROXY_RESOLVES_HOST;
+  proxy_resolve = mFlags & nsISocketProvider153::PROXY_RESOLVES_HOST;
 
   LOGDEBUG(("socks5: sending connection request (socks5 resolve? %s)",
             proxy_resolve ? "yes" : "no"));

@@ -58,7 +58,7 @@ class MockWifiScanner : public mozilla::WifiScanner {
   bool mExpectOnChange;
 };
 
-class MockWifiListener : public nsIWifiListener {
+class MockWifiListener : public nsIWifiListener, public nsIWifiListener153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   MockWifiListener(nsWifiMonitor* aWifiMonitor, bool aExpectOnChange)
@@ -66,6 +66,12 @@ class MockWifiListener : public nsIWifiListener {
 
   MOCKCALLTYPE nsresult
   OnChange(const nsTArray<RefPtr<nsIWifiAccessPoint>>& accessPoints) override {
+    return Check(true);
+  }
+
+  // nsIWifiListener (52) form; the monitor prefers nsIWifiListener153.
+  MOCKCALLTYPE nsresult OnChange(nsIWifiAccessPoint** accessPoints,
+                                 uint32_t aLen) override {
     return Check(true);
   }
 
@@ -94,7 +100,7 @@ class MockWifiListener : public nsIWifiListener {
   bool mExpectOnChange;
 };
 
-NS_IMPL_ISUPPORTS(MockWifiListener, nsIWifiListener)
+NS_IMPL_ISUPPORTS(MockWifiListener, nsIWifiListener, nsIWifiListener153)
 
 // This class has friend privileges with nsWifiMonitor.
 class TestWifiMonitor {

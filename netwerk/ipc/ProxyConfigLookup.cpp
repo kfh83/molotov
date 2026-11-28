@@ -84,10 +84,10 @@ nsresult ProxyConfigLookup::DoProxyResolve(nsICancelable** aLookupCancellable) {
   nsCOMPtr<nsICancelable> proxyRequest;
   nsCOMPtr<nsIProtocolProxyService2> pps2 = do_QueryInterface(pps);
   if (pps2) {
-    rv = pps2->AsyncResolve2(channel, mProxyResolveFlags, this, nullptr,
+    rv = pps2->AsyncResolve2(channel, mProxyResolveFlags, this,
                              getter_AddRefs(proxyRequest));
   } else {
-    rv = pps->AsyncResolve(channel, mProxyResolveFlags, this, nullptr,
+    rv = pps->AsyncResolve(channel, mProxyResolveFlags, this,
                            getter_AddRefs(proxyRequest));
   }
 

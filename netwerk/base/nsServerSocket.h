@@ -18,10 +18,12 @@ namespace mozilla {
 namespace net {
 union NetAddr;
 
-class nsServerSocket : public nsASocketHandler, public nsIServerSocket {
+class nsServerSocket : public nsASocketHandler,
+                       public nsIServerSocket,
+                       public nsIServerSocket153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSISERVERSOCKET
+  NS_DECL_NSISERVERSOCKET153
 
   // nsASocketHandler methods:
   virtual void OnSocketReady(PRFileDesc* fd, int16_t outFlags) override;

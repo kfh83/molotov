@@ -42,7 +42,7 @@ class GeckoNetworkManager final
   static void OnProxyChanged(jni::String::Param aHost, int32_t aPort,
                              jni::String::Param aPacFileUrl,
                              jni::ObjectArray::Param aExclusionList) {
-    nsCOMPtr<nsISystemProxySettings> sp =
+    nsCOMPtr<nsISystemProxySettings153> sp =
         do_GetService(NS_SYSTEMPROXYSETTINGS_CONTRACTID);
     if (!sp) {
       return;

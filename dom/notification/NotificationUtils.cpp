@@ -127,7 +127,7 @@ NotificationPermission GetRawNotificationPermission(nsIPrincipal* aPrincipal) {
 
   uint32_t permission = nsIPermissionManager::UNKNOWN_ACTION;
 
-  nsCOMPtr<nsIPermissionManager> permissionManager =
+  nsCOMPtr<nsIPermissionManager153> permissionManager =
       components::PermissionManager::Service();
   if (!permissionManager) {
     return NotificationPermission::Default;
@@ -328,7 +328,7 @@ nsresult ShowAlertWithCleanup(nsIAlertNotification* aAlert,
 
 nsresult RemovePermission(nsIPrincipal* aPrincipal) {
   MOZ_ASSERT(XRE_IsParentProcess());
-  nsCOMPtr<nsIPermissionManager> permissionManager =
+  nsCOMPtr<nsIPermissionManager153> permissionManager =
       mozilla::components::PermissionManager::Service();
   if (!permissionManager) {
     return NS_ERROR_FAILURE;

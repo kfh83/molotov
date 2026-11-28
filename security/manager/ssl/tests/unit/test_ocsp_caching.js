@@ -256,7 +256,7 @@ function add_tests() {
   let gObservedCnt = 0;
   let protocolProxyService = Cc[
     "@mozilla.org/network/protocol-proxy-service;1"
-  ].getService(Ci.nsIProtocolProxyService);
+  ].getService(Ci.nsIProtocolProxyService153);
 
   // Observe all channels and make sure the firstPartyDomain in their loadInfo's
   // origin attributes are aFirstPartyDomain.
@@ -264,7 +264,7 @@ function add_tests() {
     // We use a dummy proxy filter to catch all channels, even those that do not
     // generate an "http-on-modify-request" notification.
     let proxyFilter = {
-      applyFilter(aChannel, aProxy, aCallback) {
+      applyFilter153(aChannel, aProxy, aCallback) {
         // We have the channel; provide it to the callback.
         if (aChannel.originalURI.spec == "http://localhost:8888/") {
           gObservedCnt++;
@@ -278,9 +278,9 @@ function add_tests() {
         aCallback.onProxyFilterResult(aProxy);
       },
     };
-    protocolProxyService.registerChannelFilter(proxyFilter, 0);
+    protocolProxyService.registerChannelFilter153(proxyFilter, 0);
     // Return the stop() function:
-    return () => protocolProxyService.unregisterChannelFilter(proxyFilter);
+    return () => protocolProxyService.unregisterChannelFilter153(proxyFilter);
   }
 
   let stopObservingChannels;

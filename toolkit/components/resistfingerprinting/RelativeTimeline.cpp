@@ -13,7 +13,7 @@ namespace mozilla {
 int64_t RelativeTimeline::GetRandomTimelineSeed() {
   if (mRandomTimelineSeed == 0) {
     nsresult rv;
-    nsCOMPtr<nsIRandomGenerator> randomGenerator =
+    nsCOMPtr<nsIRandomGenerator153> randomGenerator =
         do_GetService("@mozilla.org/security/random-generator;1", &rv);
     if (NS_WARN_IF(NS_FAILED(rv))) {
       mRandomTimelineSeed = rand();

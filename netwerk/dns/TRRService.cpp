@@ -81,13 +81,13 @@ constexpr nsLiteralCString kTRRDomains[3][7] = {
 };
 
 // static
-void TRRService::SetCurrentTRRMode(nsIDNSService::ResolverMode aMode) {
+void TRRService::SetCurrentTRRMode(nsIDNSService153::ResolverMode aMode) {
   // A table to map ResolverMode to the row of kTRRDomains.
   // When the aMode is 2, we use kTRRDomains[1] as provider keys. When aMode is
   // 3, we use kTRRDomains[2]. Otherwise, we kTRRDomains[0] is used.
   static const uint32_t index[] = {0, 0, 1, 2, 0, 0};
-  if (aMode > nsIDNSService::MODE_TRROFF) {
-    aMode = nsIDNSService::MODE_TRROFF;
+  if (aMode > nsIDNSService153::MODE_TRROFF) {
+    aMode = nsIDNSService153::MODE_TRROFF;
   }
   sCurrentTRRModeIndex = index[static_cast<size_t>(aMode)];
 }
@@ -248,24 +248,24 @@ void TRRService::SetDetectedTrrURI(const nsACString& aURI) {
   mURISetByDetection = MaybeSetPrivateURI(aURI);
 }
 
-bool TRRService::Enabled(nsIRequest::TRRMode aRequestMode) {
-  if (mMode == nsIDNSService::MODE_TRROFF ||
-      aRequestMode == nsIRequest::TRR_DISABLED_MODE) {
+bool TRRService::Enabled(nsIRequest153::TRRMode aRequestMode) {
+  if (mMode == nsIDNSService153::MODE_TRROFF ||
+      aRequestMode == nsIRequest153::TRR_DISABLED_MODE) {
     LOG(("TRR service not enabled - off or disabled"));
     return false;
   }
 
   // If already confirmed, service is enabled.
   if (mConfirmation.State() == CONFIRM_OK ||
-      aRequestMode == nsIRequest::TRR_ONLY_MODE) {
+      aRequestMode == nsIRequest153::TRR_ONLY_MODE) {
     LOG(("TRR service enabled - confirmed or trr_only request"));
     return true;
   }
 
   // If this is a TRR_FIRST request but the resolver has a different mode,
   // just go ahead and let it try to use TRR.
-  if (aRequestMode == nsIRequest::TRR_FIRST_MODE &&
-      mMode != nsIDNSService::MODE_TRRFIRST) {
+  if (aRequestMode == nsIRequest153::TRR_FIRST_MODE &&
+      mMode != nsIDNSService153::MODE_TRRFIRST) {
     LOG(("TRR service enabled - trr_first request"));
     return true;
   }
@@ -372,7 +372,7 @@ nsresult TRRService::ReadPrefs(const char* name) {
 
   if (!name || !strcmp(name, TRR_PREF("mode")) ||
       !strcmp(name, kRolloutModePref)) {
-    nsIDNSService::ResolverMode prevMode = Mode();
+    nsIDNSService153::ResolverMode prevMode = Mode();
 
     OnTRRModeChange();
     // When the TRR service gets disabled we should purge the TRR cache to
@@ -450,7 +450,7 @@ void TRRService::ClearEntireCache() {
   if (!StaticPrefs::network_trr_clear_cache_on_pref_change()) {
     return;
   }
-  nsCOMPtr<nsIDNSService> dns = do_GetService(NS_DNSSERVICE_CONTRACTID);
+  nsCOMPtr<nsIDNSService153> dns = do_GetService(NS_DNSSERVICE_CONTRACTID);
   if (!dns) {
     return;
   }
@@ -492,7 +492,7 @@ nsresult TRRService::GetCredentials(nsCString& result) {
 }
 
 uint32_t TRRService::GetRequestTimeout() {
-  if (mMode == nsIDNSService::MODE_TRRONLY) {
+  if (mMode == nsIDNSService153::MODE_TRRONLY) {
     return StaticPrefs::network_trr_request_timeout_mode_trronly_ms();
   }
 
@@ -629,7 +629,7 @@ TRRService::Observe(nsISupports* aSubject, const char* aTopic,
              !strcmp(aTopic, NS_NETWORK_LINK_TOPIC)) {
     // nsINetworkLinkService is only available on parent process.
     if (XRE_IsParentProcess()) {
-      nsCOMPtr<nsINetworkLinkService> link = do_QueryInterface(aSubject);
+      nsCOMPtr<nsINetworkLinkService153> link = do_QueryInterface(aSubject);
       // The network link service notification normally passes itself as the
       // subject, but some unit tests will sometimes pass a null subject.
       if (link) {
@@ -770,7 +770,7 @@ bool TRRService::ConfirmationContext::HandleEvent(ConfirmationEvent aEvent,
   auto prevAddr = TaskAddr();
   TRRService* service = OwningObject();
   service->mLock.AssertCurrentThreadOwns();
-  nsIDNSService::ResolverMode mode = service->Mode();
+  nsIDNSService153::ResolverMode mode = service->Mode();
 
   auto resetConfirmation = [&]() {
     service->mLock.AssertCurrentThreadOwns();
@@ -789,7 +789,7 @@ bool TRRService::ConfirmationContext::HandleEvent(ConfirmationEvent aEvent,
       return;
     }
 
-    if (mode == nsIDNSService::MODE_TRRONLY) {
+    if (mode == nsIDNSService153::MODE_TRRONLY) {
       LOG(("TRR_ONLY_MODE. mConfirmation.mState -> CONFIRM_DISABLED"));
       SetState(CONFIRM_DISABLED);
       return;
@@ -827,7 +827,7 @@ bool TRRService::ConfirmationContext::HandleEvent(ConfirmationEvent aEvent,
       return;
     }
 
-    MOZ_ASSERT(mode != nsIDNSService::MODE_TRRONLY,
+    MOZ_ASSERT(mode != nsIDNSService153::MODE_TRRONLY,
                "Confirmation should be disabled");
     MOZ_ASSERT(!service->mConfirmationNS.Equals("skip"),
                "Confirmation should be disabled");
@@ -850,7 +850,7 @@ bool TRRService::ConfirmationContext::HandleEvent(ConfirmationEvent aEvent,
       timer->Cancel();
     }
 
-    MOZ_ASSERT(mode == nsIDNSService::MODE_TRRFIRST,
+    MOZ_ASSERT(mode == nsIDNSService153::MODE_TRRFIRST,
                "Should only confirm in TRR first mode");
     // Set aUseFreshConnection if TRR lookups are retried
     // or if confirmation already failed.
@@ -954,7 +954,7 @@ bool TRRService::ConfirmationContext::HandleEvent(ConfirmationEvent aEvent,
 bool TRRService::MaybeBootstrap(const nsACString& aPossible,
                                 nsACString& aResult) {
   MutexAutoLock lock(mLock);
-  if (mMode == nsIDNSService::MODE_TRROFF || mBootstrapAddr.IsEmpty()) {
+  if (mMode == nsIDNSService153::MODE_TRROFF || mBootstrapAddr.IsEmpty()) {
     return false;
   }
 
@@ -1017,7 +1017,7 @@ bool TRRService::IsTemporarilyBlocked(const nsACString& aHost,
     return false;
   }
 
-  if (mMode == nsIDNSService::MODE_TRRONLY) {
+  if (mMode == nsIDNSService153::MODE_TRRONLY) {
     return false;  // might as well try
   }
 
@@ -1051,7 +1051,7 @@ bool TRRService::IsTemporarilyBlocked(const nsACString& aHost,
 }
 
 bool TRRService::IsExcludedFromTRR(const nsACString& aHost,
-                                   nsIRequest::TRRMode aRequestMode) {
+                                   nsIRequest153::TRRMode aRequestMode) {
   // This method may be called off the main thread. We need to lock so
   // mExcludedDomains and mDNSSuffixDomains don't change while this code
   // is running.
@@ -1061,13 +1061,13 @@ bool TRRService::IsExcludedFromTRR(const nsACString& aHost,
 }
 
 bool TRRService::IsExcludedFromTRR_unlocked(const nsACString& aHost,
-                                            nsIRequest::TRRMode aRequestMode) {
+                                            nsIRequest153::TRRMode aRequestMode) {
   // The effective resolver mode for this lookup is TRR-only when either the
   // request explicitly asked for TRR_ONLY_MODE, or the request doesn't
   // override the mode and the global mode is MODE_TRRONLY.
-  const bool trrOnly = aRequestMode == nsIRequest::TRR_ONLY_MODE ||
-                       (aRequestMode == nsIRequest::TRR_DEFAULT_MODE &&
-                        mMode == nsIDNSService::MODE_TRRONLY);
+  const bool trrOnly = aRequestMode == nsIRequest153::TRR_ONLY_MODE ||
+                       (aRequestMode == nsIRequest153::TRR_DEFAULT_MODE &&
+                        mMode == nsIDNSService153::MODE_TRRONLY);
   const bool checkDNSSuffix =
       !trrOnly || StaticPrefs::network_trr_exclude_dns_suffix_in_mode_trronly();
 
@@ -1234,7 +1234,7 @@ void TRRService::RecordTRRStatus(TRR* aTrrRequest) {
 void TRRService::ConfirmationContext::RecordTRRStatus(TRR* aTrrRequest) {
   nsresult channelStatus = aTrrRequest->ChannelStatus();
 
-  if (OwningObject()->Mode() == nsIDNSService::MODE_TRRONLY) {
+  if (OwningObject()->Mode() == nsIDNSService153::MODE_TRRONLY) {
     mLastConfirmationSkipReason = aTrrRequest->SkipReason();
     mLastConfirmationStatus = channelStatus;
   }
@@ -1245,7 +1245,7 @@ void TRRService::ConfirmationContext::RecordTRRStatus(TRR* aTrrRequest) {
     return;
   }
 
-  if (OwningObject()->Mode() != nsIDNSService::MODE_TRRFIRST) {
+  if (OwningObject()->Mode() != nsIDNSService153::MODE_TRRFIRST) {
     return;
   }
 

@@ -47,7 +47,7 @@
 using namespace mozilla;
 using namespace mozilla::dom;
 
-NS_IMPL_ISUPPORTS(ThirdPartyUtil, mozIThirdPartyUtil)
+NS_IMPL_ISUPPORTS(ThirdPartyUtil, mozIThirdPartyUtil, mozIThirdPartyUtil153)
 
 //
 // MOZ_LOG=thirdPartyUtil:5
@@ -105,7 +105,7 @@ nsresult ThirdPartyUtil::IsThirdPartyInternal(const nsCString& aFirstDomain,
   }
 
   // BlobURLs are always first-party.
-  if (aSecondURI->SchemeIs("blob")) {
+  if (NS_URISchemeIs(aSecondURI, "blob")) {
     *aResult = false;
     return NS_OK;
   }
@@ -313,7 +313,6 @@ ThirdPartyUtil::IsThirdPartyChannel(nsIChannel* aChannel, nsIURI* aURI,
   }
 
   BasePrincipal* loadingPrincipal = nullptr;
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
   nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   if (!doForce) {
@@ -375,6 +374,13 @@ ThirdPartyUtil::IsThirdPartyChannel(nsIChannel* aChannel, nsIURI* aURI,
   return IsThirdPartyInternal(channelDomain, aURI, aResult);
 }
 
+// mozIThirdPartyUtil (52) form, without the URI being loaded.
+NS_IMETHODIMP
+ThirdPartyUtil::GetTopWindowForChannel(nsIChannel* aChannel,
+                                       mozIDOMWindowProxy** aWin) {
+  return GetTopWindowForChannel(aChannel, nullptr, aWin);
+}
+
 NS_IMETHODIMP
 ThirdPartyUtil::GetTopWindowForChannel(nsIChannel* aChannel,
                                        nsIURI* aURIBeingLoaded,
@@ -419,7 +425,7 @@ ThirdPartyUtil::GetBaseDomain(nsIURI* aHostURI, nsACString& aBaseDomain) {
   // direct. For blob URLs we get this from the blob url's entry in the blob url
   // store.
   nsresult rv;
-  if (aHostURI->SchemeIs("blob")) {
+  if (NS_URISchemeIs(aHostURI, "blob")) {
     // NOTE: OriginAttributes will be discarded by GetBaseDomain, so it's OK to
     // pass in a default-constructed value here.
     nsCOMPtr<nsIPrincipal> blobPrincipal;
@@ -436,8 +442,10 @@ ThirdPartyUtil::GetBaseDomain(nsIURI* aHostURI, nsACString& aBaseDomain) {
 
   // If the URI is a null principal, we get the UUID portion instead of the base
   // domain because a null principal uri doesn't have a base domain.
-  if (aHostURI->SchemeIs(NS_NULLPRINCIPAL_SCHEME)) {
-    rv = aHostURI->GetFilePath(aBaseDomain);
+  if (NS_URISchemeIs(aHostURI, NS_NULLPRINCIPAL_SCHEME)) {
+    nsCOMPtr<nsIURI153> hostURI153 = do_QueryInterface(aHostURI);
+    rv = hostURI153 ? hostURI153->GetFilePath(aBaseDomain)
+                    : NS_ERROR_UNEXPECTED;
   }
 
   // Get the base domain. this will fail if the host contains a leading dot,
@@ -450,7 +458,7 @@ ThirdPartyUtil::GetBaseDomain(nsIURI* aHostURI, nsACString& aBaseDomain) {
 
     // The aHostURI can be a view-source URI, in which case we need to get the
     // base domain from the inner most URI.
-    if (aHostURI->SchemeIs("view-source")) {
+    if (NS_URISchemeIs(aHostURI, "view-source")) {
       rv = NS_GetInnermostURIHost(aHostURI, aBaseDomain);
     } else {
       // Apply IPV6 fixup to work around Bug 1603199.
@@ -472,7 +480,7 @@ ThirdPartyUtil::GetBaseDomain(nsIURI* aHostURI, nsACString& aBaseDomain) {
   // only way we can get a base domain consisting of the empty string, which
   // means we can safely perform foreign tests on such URIs where "not foreign"
   // means "the involved URIs are all file://".
-  if (aBaseDomain.IsEmpty() && !aHostURI->SchemeIs("file")) {
+  if (aBaseDomain.IsEmpty() && !NS_URISchemeIs(aHostURI, "file")) {
     return NS_ERROR_INVALID_ARG;
   }
 

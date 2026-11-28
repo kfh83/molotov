@@ -778,7 +778,7 @@ bool nsHTMLDocument::WillIgnoreCharsetOverride() {
     }
     bool isResource;
     nsresult rv = NS_URIChainHasFlags(
-        uri, nsIProtocolHandler::URI_IS_UI_RESOURCE, &isResource);
+        uri, nsIProtocolHandler153::URI_IS_UI_RESOURCE, &isResource);
     if (NS_FAILED(rv) || isResource) {
       return true;
     }

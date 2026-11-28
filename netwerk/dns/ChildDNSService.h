@@ -19,12 +19,15 @@ namespace net {
 
 class TRRServiceParent;
 
-class ChildDNSService final : public DNSServiceBase, public nsPIDNSService {
+class ChildDNSService final : public DNSServiceBase,
+                              public nsPIDNSService,
+                              public nsIDNSService153 {
  public:
   // AsyncResolve (and CancelAsyncResolve) can be called off-main
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_NSPIDNSSERVICE
-  NS_DECL_NSIDNSSERVICE
+  NS_DECL_NSIDNSSERVICE153
+  NS_DECL_NSIDNSSERVICE52_ADAPTERS
   NS_DECL_NSIOBSERVER
 
   ChildDNSService();
@@ -34,8 +37,8 @@ class ChildDNSService final : public DNSServiceBase, public nsPIDNSService {
   void NotifyRequestDone(DNSRequestSender* aDnsRequest);
 
   void SetTRRDomain(const nsACString& aTRRDomain);
-  void SetTRRModeInChild(nsIDNSService::ResolverMode mode,
-                         nsIDNSService::ResolverMode modeFromPref);
+  void SetTRRModeInChild(nsIDNSService153::ResolverMode mode,
+                         nsIDNSService153::ResolverMode modeFromPref);
 
  private:
   virtual ~ChildDNSService() = default;
@@ -43,10 +46,10 @@ class ChildDNSService final : public DNSServiceBase, public nsPIDNSService {
   void MOZ_ALWAYS_INLINE GetDNSRecordHashKey(
       const nsACString& aHost, const nsACString& aTrrServer, int32_t aPort,
       uint16_t aType, const OriginAttributes& aOriginAttributes,
-      nsIDNSService::DNSFlags aFlags, uintptr_t aListenerAddr,
+      nsIDNSService153::DNSFlags aFlags, uintptr_t aListenerAddr,
       nsACString& aHashKey);
   nsresult AsyncResolveInternal(const nsACString& hostname, uint16_t type,
-                                nsIDNSService::DNSFlags flags,
+                                nsIDNSService153::DNSFlags flags,
                                 nsIDNSAdditionalInfo* aInfo,
                                 nsIDNSListener* listener,
                                 nsIEventTarget* target_,
@@ -54,7 +57,7 @@ class ChildDNSService final : public DNSServiceBase, public nsPIDNSService {
                                 nsICancelable** result);
   nsresult CancelAsyncResolveInternal(
       const nsACString& aHostname, uint16_t aType,
-      nsIDNSService::DNSFlags aFlags, nsIDNSAdditionalInfo* aInfo,
+      nsIDNSService153::DNSFlags aFlags, nsIDNSAdditionalInfo* aInfo,
       nsIDNSListener* aListener, nsresult aReason,
       const OriginAttributes& aOriginAttributes);
 
@@ -66,8 +69,8 @@ class ChildDNSService final : public DNSServiceBase, public nsPIDNSService {
 
   nsCString mTRRDomain;
   // Only set in the content process.
-  nsIDNSService::ResolverMode mTRRMode =
-      nsIDNSService::ResolverMode::MODE_NATIVEONLY;
+  nsIDNSService153::ResolverMode mTRRMode =
+      nsIDNSService153::ResolverMode::MODE_NATIVEONLY;
 };
 
 }  // namespace net

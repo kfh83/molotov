@@ -6,6 +6,7 @@
 #include "nsCOMPtr.h"
 #include "nsITransport.h"
 #include "nsProxyRelease.h"
+#include "nsIXPConnect.h"
 #include "nsSocketTransportService2.h"
 #include "nsThreadUtils.h"
 #include "nsTransportUtils.h"
@@ -130,4 +131,68 @@ nsresult net_NewTransportEventSinkProxy(nsITransportEventSink** result,
       new nsTransportEventSinkProxy(sink, target);
   res.forget(result);
   return NS_OK;
+}
+
+bool NS_NetStatusTo52(nsresult aStatus, nsresult* a52Status) {
+  switch (aStatus) {
+    case NS_NET_STATUS_TLS_HANDSHAKE_STARTING:
+    case NS_NET_STATUS_TLS_HANDSHAKE_ENDED:
+      return false;
+    case NS_NET_STATUS_RESOLVING_HOST:
+    case NS_NET_STATUS_RESOLVED_HOST:
+    case NS_NET_STATUS_CONNECTING_TO:
+    case NS_NET_STATUS_CONNECTED_TO:
+    case NS_NET_STATUS_SENDING_TO:
+    case NS_NET_STATUS_WAITING_FOR:
+    case NS_NET_STATUS_RECEIVING_FROM:
+    case NS_NET_STATUS_READING:
+    case NS_NET_STATUS_WRITING:
+      *a52Status = NS_ERROR_GENERATE_FAILURE(NS_ERROR_MODULE_NETWORK,
+                                             NS_ERROR_GET_CODE(aStatus));
+      return true;
+    default:
+      *a52Status = aStatus;
+      return true;
+  }
+}
+
+namespace {
+
+class nsTransportEventSink52 final : public nsITransportEventSink {
+ public:
+  NS_DECL_THREADSAFE_ISUPPORTS
+
+  explicit nsTransportEventSink52(nsITransportEventSink* aSink)
+      : mSink(aSink) {}
+
+  NS_IMETHOD OnTransportStatus(nsITransport* aTransport, nsresult aStatus,
+                               int64_t aProgress,
+                               int64_t aProgressMax) override {
+    nsresult status;
+    if (!NS_NetStatusTo52(aStatus, &status)) {
+      return NS_OK;
+    }
+    return mSink->OnTransportStatus(aTransport, status, aProgress,
+                                    aProgressMax);
+  }
+
+ private:
+  ~nsTransportEventSink52() {
+    NS_ReleaseOnMainThread("nsTransportEventSink52::mSink", mSink.forget());
+  }
+
+  nsCOMPtr<nsITransportEventSink> mSink;
+};
+
+NS_IMPL_ISUPPORTS(nsTransportEventSink52, nsITransportEventSink)
+
+}  // namespace
+
+already_AddRefed<nsITransportEventSink> net_TransportEventSinkFor52(
+    nsITransportEventSink* aSink) {
+  nsCOMPtr<nsITransportEventSink> sink = aSink;
+  if (nsCOMPtr<nsIXPConnectWrappedJS> wrapped = do_QueryInterface(aSink)) {
+    sink = new nsTransportEventSink52(aSink);
+  }
+  return sink.forget();
 }

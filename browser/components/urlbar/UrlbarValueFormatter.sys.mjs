@@ -486,7 +486,7 @@ export class UrlbarValueFormatter {
         // punycode/unicode) than the ACE baseDomain from origin. Get the
         // baseDomain in the same encoding as the displayed domain.
         let IDNService = Cc["@mozilla.org/network/idn-service;1"].getService(
-          Ci.nsIIDNService
+          Ci.nsIIDNService153
         );
         baseDomain = IDNService.domainToDisplay(baseDomain);
       }

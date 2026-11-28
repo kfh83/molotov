@@ -11,13 +11,17 @@
 class nsIURIMutator;
 
 class nsFileProtocolHandler : public nsIFileProtocolHandler,
+                              public nsIFileProtocolHandler153,
                               public nsSupportsWeakReference {
   virtual ~nsFileProtocolHandler() = default;
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIPROTOCOLHANDLER
-  NS_DECL_NSIFILEPROTOCOLHANDLER
+  NS_DECL_NSIPROTOCOLHANDLER153
+  NS_DECL_NSIPROTOCOLHANDLER_52ADAPTERS
+  // Serves nsIFileProtocolHandler too: its members have the same C++
+  // signatures.
+  NS_DECL_NSIFILEPROTOCOLHANDLER153
 
   nsFileProtocolHandler() = default;
 

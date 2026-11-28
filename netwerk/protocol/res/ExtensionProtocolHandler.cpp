@@ -383,10 +383,20 @@ void ExtensionStreamGetter::OnFD(const FileDescriptor& aFD) {
 }
 
 NS_IMPL_QUERY_INTERFACE(ExtensionProtocolHandler,
-                        nsISubstitutingProtocolHandler, nsIProtocolHandler,
-                        nsISupportsWeakReference)
+                        nsISubstitutingProtocolHandler,
+                        nsISubstitutingProtocolHandler153, nsIProtocolHandler,
+                        nsIProtocolHandler153, nsISupportsWeakReference)
 NS_IMPL_ADDREF_INHERITED(ExtensionProtocolHandler, SubstitutingProtocolHandler)
 NS_IMPL_RELEASE_INHERITED(ExtensionProtocolHandler, SubstitutingProtocolHandler)
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS_EXCEPT_NEWURI(ExtensionProtocolHandler)
+
+NS_IMETHODIMP
+ExtensionProtocolHandler::NewURI(const nsACString& aSpec, const char* aCharset,
+                                 nsIURI* aBaseURI, nsIURI** aResult) {
+  return SubstitutingProtocolHandler::NewURI(aSpec, aCharset, aBaseURI,
+                                             aResult);
+}
 
 already_AddRefed<ExtensionProtocolHandler>
 ExtensionProtocolHandler::GetSingleton() {
@@ -532,7 +542,7 @@ nsresult ExtensionProtocolHandler::SubstituteChannel(nsIURI* aURI,
                                    nsIChannel* channel,
                                    nsIChannel* origChannel) -> nsresult {
       nsresult rv;
-      nsCOMPtr<nsIStreamConverterService> convService;
+      nsCOMPtr<nsIStreamConverterService153> convService;
       convService = mozilla::components::StreamConverter::Service(&rv);
       MOZ_TRY(rv);
 
@@ -542,7 +552,7 @@ nsresult ExtensionProtocolHandler::SubstituteChannel(nsIURI* aURI,
       const char* kFromType = "application/vnd.mozilla.webext.unlocalized";
       const char* kToType = "text/css";
 
-      nsCOMPtr<nsIStreamListener> converter;
+      nsCOMPtr<nsIStreamListener153> converter;
       MOZ_TRY(convService->AsyncConvertData(kFromType, kToType, listener, uri,
                                             getter_AddRefs(converter)));
 

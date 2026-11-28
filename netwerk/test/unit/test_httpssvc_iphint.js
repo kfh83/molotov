@@ -74,7 +74,7 @@ add_task(async function testStoreiphint() {
   });
 
   let { inRecord } = await new TRRDNSListener("test.iphint.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   let answer = inRecord.QueryInterface(Ci.nsIDNSHTTPSSVCRecord).records;
@@ -133,7 +133,7 @@ add_task(async function testStoreiphint() {
     Assert.equal(inRecord.ttl, 999);
   }
 
-  await verifyAnswer("test.iphint.com", Ci.nsIDNSService.RESOLVE_IP_HINT, [
+  await verifyAnswer("test.iphint.com", Ci.nsIDNSService153.RESOLVE_IP_HINT, [
     "1.2.3.4",
     "5.6.7.8",
     "::1",
@@ -142,13 +142,13 @@ add_task(async function testStoreiphint() {
 
   await verifyAnswer(
     "test.iphint.com",
-    Ci.nsIDNSService.RESOLVE_IP_HINT | Ci.nsIDNSService.RESOLVE_DISABLE_IPV4,
+    Ci.nsIDNSService153.RESOLVE_IP_HINT | Ci.nsIDNSService.RESOLVE_DISABLE_IPV4,
     ["::1", "2001:db8::1"]
   );
 
   await verifyAnswer(
     "test.iphint.com",
-    Ci.nsIDNSService.RESOLVE_IP_HINT | Ci.nsIDNSService.RESOLVE_DISABLE_IPV6,
+    Ci.nsIDNSService153.RESOLVE_IP_HINT | Ci.nsIDNSService.RESOLVE_DISABLE_IPV6,
     ["1.2.3.4", "5.6.7.8"]
   );
 
@@ -176,18 +176,18 @@ add_task(async function testStoreiphint() {
   });
 
   ({ inRecord } = await new TRRDNSListener("testv6.iphint.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   }));
   Services.prefs.setBoolPref("network.dns.disableIPv6", false);
 
-  await verifyAnswer("testv6.iphint.com", Ci.nsIDNSService.RESOLVE_IP_HINT, [
+  await verifyAnswer("testv6.iphint.com", Ci.nsIDNSService153.RESOLVE_IP_HINT, [
     "1.2.3.4",
     "5.6.7.8",
   ]);
 
   await verifyAnswer(
     "testv6.iphint.com",
-    Ci.nsIDNSService.RESOLVE_IP_HINT | Ci.nsIDNSService.RESOLVE_DISABLE_IPV6,
+    Ci.nsIDNSService153.RESOLVE_IP_HINT | Ci.nsIDNSService.RESOLVE_DISABLE_IPV6,
     ["1.2.3.4", "5.6.7.8"]
   );
 });
@@ -314,7 +314,7 @@ add_task(
     });
 
     let { inRecord } = await new TRRDNSListener("test.iphint.org", {
-      type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+      type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
     });
 
     let answer = inRecord.QueryInterface(Ci.nsIDNSHTTPSSVCRecord).records;

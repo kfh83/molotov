@@ -53,7 +53,7 @@ const lazy = {};
 XPCOMUtils.defineLazyServiceGetters(lazy, {
   proxyService: [
     "@mozilla.org/network/protocol-proxy-service;1",
-    Ci.nsIProtocolProxyService,
+    Ci.nsIProtocolProxyService153,
   ],
 });
 
@@ -344,7 +344,7 @@ function StartHTTPServer() {
   g.server.identity.add("https", "example.org", "443");
 
   const proxyFilter = {
-    proxyInfo: lazy.proxyService.newProxyInfo(
+    proxyInfo: lazy.proxyService.newProxyInfo153(
       "http", // type of proxy
       "localhost", //proxy host
       g.server.identity.primaryPort, // proxy host port
@@ -355,7 +355,7 @@ function StartHTTPServer() {
       null // failover proxy
     ),
 
-    applyFilter(channel, defaultProxyInfo, callback) {
+    applyFilter153(channel, defaultProxyInfo, callback) {
       if (channel.URI.host == "example.org") {
         callback.onProxyFilterResult(this.proxyInfo);
       } else {
@@ -364,7 +364,7 @@ function StartHTTPServer() {
     },
   };
 
-  lazy.proxyService.registerChannelFilter(proxyFilter, 0);
+  lazy.proxyService.registerChannelFilter153(proxyFilter, 0);
 
   g.httpServerPort = g.server.identity.primaryPort;
 }

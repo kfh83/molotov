@@ -10,7 +10,9 @@
 
 "use strict";
 
-const pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService();
+const pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
+  Ci.nsIProtocolProxyService153
+);
 
 let filter;
 
@@ -20,11 +22,11 @@ class ProxyFilter {
     this._host = host;
     this._port = port;
     this._flags = flags;
-    this.QueryInterface = ChromeUtils.generateQI(["nsIProtocolProxyFilter"]);
+    this.QueryInterface = ChromeUtils.generateQI(["nsIProtocolProxyFilter153"]);
   }
-  applyFilter(uri, pi, cb) {
+  applyFilter153(uri, pi, cb) {
     cb.onProxyFilterResult(
-      pps.newProxyInfo(
+      pps.newProxyInfo153(
         this._type,
         this._host,
         this._port,
@@ -104,14 +106,14 @@ add_task(async function setup() {
   Services.prefs.setBoolPref("network.dns.native-is-localhost", true);
 
   filter = new ProxyFilter("https", "localhost", proxy_port, 16);
-  pps.registerFilter(filter, 10);
+  pps.registerFilter153(filter, 10);
 });
 
 registerCleanupFunction(async () => {
   Services.prefs.clearUserPref("network.http.http2.enabled");
   Services.prefs.clearUserPref("network.dns.native-is-localhost");
 
-  pps.unregisterFilter(filter);
+  pps.unregisterFilter153(filter);
 });
 
 add_task(

@@ -53,7 +53,7 @@ ContentClassifierRequest::ContentClassifierRequest(nsIChannel* aChannel)
   rv = uri->GetHost(host);
   if (NS_FAILED(rv)) return;
 
-  nsCOMPtr<nsIEffectiveTLDService> eTLDService =
+  nsCOMPtr<nsIEffectiveTLDService153> eTLDService =
       components::EffectiveTLD::Service();
   if (!eTLDService) return;
 

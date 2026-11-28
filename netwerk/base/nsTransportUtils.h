@@ -22,4 +22,20 @@ nsresult net_NewTransportEventSinkProxy(nsITransportEventSink** aResult,
                                         nsITransportEventSink* aSink,
                                         nsIEventTarget* aTarget);
 
+/**
+ * 52 reported transport statuses as failure codes (0x804B00xx); 153 reports
+ * them as success codes (0x004B00xx). Translates a status for a 52 consumer.
+ * Returns false for statuses 52 never reported (TLS handshake), which a 52
+ * consumer must not receive.
+ */
+bool NS_NetStatusTo52(nsresult aStatus, nsresult* a52Status);
+
+/**
+ * Script-implemented transport event sinks see the 52 status codes (the
+ * values of the 52 nsITransport/nsISocketTransport constants). Returns a sink
+ * that translates for them; other sinks come back unchanged.
+ */
+already_AddRefed<nsITransportEventSink> net_TransportEventSinkFor52(
+    nsITransportEventSink* aSink);
+
 #endif  // nsTransportUtils_h_

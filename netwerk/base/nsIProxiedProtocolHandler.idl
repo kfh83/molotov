@@ -9,7 +9,7 @@ interface nsIURI;
 interface nsIProxyInfo;
 interface nsILoadInfo;
 
-[scriptable, builtinclass, uuid(3756047a-fa2b-4b45-9948-3b5f8fc375e7)]
+[scriptable, uuid(3756047a-fa2b-4b45-9948-3b5f8fc375e7)]
 interface nsIProxiedProtocolHandler : nsIProtocolHandler
 {
     /** Create a new channel with the given proxyInfo
@@ -28,8 +28,91 @@ interface nsIProxiedProtocolHandler : nsIProtocolHandler
      *        a ws:// uri.
      * @param aLoadInfo used to evaluate who initated the resource request.
      */
+    nsIChannel newProxiedChannel2(in nsIURI uri, in nsIProxyInfo proxyInfo,
+                                  in unsigned long proxyResolveFlags,
+                                  in nsIURI proxyURI,
+                                  in nsILoadInfo aLoadInfo);
+
+    /** Create a new channel with the given proxyInfo
+     *
+     * @param uri the channel uri
+     * @param proxyInfo any proxy information that has already been determined,
+     *        or null if channel should later determine the proxy on its own using
+     *        proxyResolveFlags/proxyURI
+     * @param proxyResolveFlags used if the proxy is later determined
+     *        from nsIProtocolProxyService::asyncResolve
+     * @param proxyURI used if the proxy is later determined from
+     *        nsIProtocolProxyService::asyncResolve with this as the proxyURI name.
+     *        Generally this is the same as uri (or null which has the same
+     *        effect), except in the case of websockets which wants to bootstrap
+     *        to an http:// channel but make its proxy determination based on
+     *        a ws:// uri.
+     */
     nsIChannel newProxiedChannel(in nsIURI uri, in nsIProxyInfo proxyInfo,
+                                 in unsigned long proxyResolveFlags,
+                                 in nsIURI proxyURI);
+};
+
+/**
+ * nsIProxiedProtocolHandler as later versions declare it: newProxiedChannel153
+ * takes a loadInfo.
+ */
+[scriptable, builtinclass, uuid(de3f0f17-83ed-439b-a1eb-e9800a06313f)]
+interface nsIProxiedProtocolHandler153 : nsIProtocolHandler153
+{
+    /** Create a new channel with the given proxyInfo
+     *
+     * @param uri the channel uri
+     * @param proxyInfo any proxy information that has already been determined,
+     *        or null if channel should later determine the proxy on its own using
+     *        proxyResolveFlags/proxyURI
+     * @param proxyResolveFlags used if the proxy is later determined
+     *        from nsIProtocolProxyService::asyncResolve
+     * @param proxyURI used if the proxy is later determined from
+     *        nsIProtocolProxyService::asyncResolve with this as the proxyURI name.
+     *        Generally this is the same as uri (or null which has the same
+     *        effect), except in the case of websockets which wants to bootstrap
+     *        to an http:// channel but make its proxy determination based on
+     *        a ws:// uri.
+     * @param aLoadInfo used to evaluate who initated the resource request.
+     */
+    [binaryname(NewProxiedChannel)]
+    nsIChannel newProxiedChannel153(in nsIURI uri, in nsIProxyInfo proxyInfo,
                                  in unsigned long proxyResolveFlags,
                                  in nsIURI proxyURI,
                                  in nsILoadInfo aLoadInfo);
 };
+
+%{C++
+namespace mozilla::net {
+// The 52 newProxiedChannel without a loadInfo uses a system-principal
+// loadInfo, as 52 did.
+nsresult ProtocolHandler52NewProxiedChannel(
+    nsIProxiedProtocolHandler153* aHandler, nsIURI* aURI,
+    nsIProxyInfo* aProxyInfo, uint32_t aProxyResolveFlags, nsIURI* aProxyURI,
+    nsIChannel** aResult);
+}  // namespace mozilla::net
+
+#define NS_DECL_NSIPROXIEDPROTOCOLHANDLER_52ADAPTERS                         \
+  NS_IMETHOD NewProxiedChannel2(nsIURI* uri, nsIProxyInfo* proxyInfo,        \
+                                uint32_t proxyResolveFlags, nsIURI* proxyURI, \
+                                nsILoadInfo* aLoadInfo,                      \
+                                nsIChannel** _retval) override;              \
+  NS_IMETHOD NewProxiedChannel(nsIURI* uri, nsIProxyInfo* proxyInfo,         \
+                               uint32_t proxyResolveFlags, nsIURI* proxyURI,  \
+                               nsIChannel** _retval) override;
+
+#define NS_IMPL_NSIPROXIEDPROTOCOLHANDLER_52ADAPTERS(_class)                  \
+  NS_IMETHODIMP _class::NewProxiedChannel2(                                  \
+      nsIURI* uri, nsIProxyInfo* proxyInfo, uint32_t proxyResolveFlags,      \
+      nsIURI* proxyURI, nsILoadInfo* aLoadInfo, nsIChannel** _retval) {      \
+    return NewProxiedChannel(uri, proxyInfo, proxyResolveFlags, proxyURI,    \
+                             aLoadInfo, _retval);                            \
+  }                                                                          \
+  NS_IMETHODIMP _class::NewProxiedChannel(                                   \
+      nsIURI* uri, nsIProxyInfo* proxyInfo, uint32_t proxyResolveFlags,      \
+      nsIURI* proxyURI, nsIChannel** _retval) {                              \
+    return mozilla::net::ProtocolHandler52NewProxiedChannel(                 \
+        this, uri, proxyInfo, proxyResolveFlags, proxyURI, _retval);         \
+  }
+%}

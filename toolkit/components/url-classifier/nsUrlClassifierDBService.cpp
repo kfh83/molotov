@@ -2111,7 +2111,7 @@ nsUrlClassifierDBService::Classify(nsIPrincipal* aPrincipal,
 
   NS_ENSURE_TRUE(gDbBackgroundThread, NS_ERROR_NOT_INITIALIZED);
 
-  nsCOMPtr<nsIPermissionManager> permissionManager =
+  nsCOMPtr<nsIPermissionManager153> permissionManager =
       components::PermissionManager::Service();
   if (NS_WARN_IF(!permissionManager)) {
     return NS_ERROR_FAILURE;

@@ -22,7 +22,7 @@ add_task(async function start_trr_server() {
     "network.trr.uri",
     `https://foo.example.com:${trrServer.port()}/dns-query`
   );
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRFIRST);
 });
 
 add_task(async function sanity_check() {
@@ -164,10 +164,10 @@ add_task(async function clearCacheWhileResolving() {
     delay: 500,
   });
   let r3 = new TRRDNSListener("httpsvc.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
   let r4 = new TRRDNSListener("httpsvc.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
   Services.dns.clearCache(true);
   await r3;
@@ -175,7 +175,7 @@ add_task(async function clearCacheWhileResolving() {
   equal(await trrServer.requestCount("httpsvc.com", "HTTPS"), 1);
   Services.dns.clearCache(true);
   await new TRRDNSListener("httpsvc.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
   equal(await trrServer.requestCount("httpsvc.com", "HTTPS"), 2);
 });

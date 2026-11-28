@@ -37,14 +37,14 @@ class DNSPacket;
  *
  * @param aHost[in] Character string defining the host name of interest
  * @param aAddressFamily[in] May be AF_INET, AF_INET6, or AF_UNSPEC.
- * @param aFlags[in] See nsIDNSService::DNSFlags
+ * @param aFlags[in] See nsIDNSService153::DNSFlags
  * @param aAddrInfo[out] Will point to the results of the host lookup, or be
  *     null if the lookup failed.
  * @param aGetTtl[in] If true, the TTL will be retrieved if DNS provides the
  *     answers..
  */
 nsresult GetAddrInfo(const nsACString& aHost, uint16_t aAddressFamily,
-                     nsIDNSService::DNSFlags aFlags, AddrInfo** aAddrInfo,
+                     nsIDNSService153::DNSFlags aFlags, AddrInfo** aAddrInfo,
                      bool aGetTtl);
 
 /**
@@ -71,14 +71,14 @@ void DNSThreadShutdown();
  * native OS implementation.
  */
 nsresult ResolveHTTPSRecord(const nsACString& aHost,
-                            nsIDNSService::DNSFlags aFlags,
+                            nsIDNSService153::DNSFlags aFlags,
                             TypeRecordResultType& aResult, uint32_t& aTTL);
 
 /**
  * The platform specific implementation of HTTPS resolution.
  */
 nsresult ResolveHTTPSRecordImpl(const nsACString& aHost,
-                                nsIDNSService::DNSFlags aFlags,
+                                nsIDNSService153::DNSFlags aFlags,
                                 TypeRecordResultType& aResult, uint32_t& aTTL);
 
 nsresult ParseHTTPSRecord(nsCString& aHost, DNSPacket& aDNSPacket,
@@ -86,7 +86,7 @@ nsresult ParseHTTPSRecord(nsCString& aHost, DNSPacket& aDNSPacket,
 
 // Use the provided aHost to create a mock HTTPS record.
 nsresult CreateAndResolveMockHTTPSRecord(const nsACString& aHost,
-                                         nsIDNSService::DNSFlags aFlags,
+                                         nsIDNSService153::DNSFlags aFlags,
                                          TypeRecordResultType& aResult,
                                          uint32_t& aTTL);
 
@@ -109,7 +109,7 @@ class NativeDNSResolverOverride : public nsINativeDNSResolverOverride {
       MOZ_GUARDED_BY(mLock);
 
   friend bool FindAddrOverride(const nsACString& aHost, uint16_t aAddressFamily,
-                               nsIDNSService::DNSFlags aFlags,
+                               nsIDNSService153::DNSFlags aFlags,
                                AddrInfo** aAddrInfo);
   friend bool FindHTTPSRecordOverride(const nsACString& aHost,
                                       TypeRecordResultType& aResult);

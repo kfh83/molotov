@@ -32,7 +32,10 @@ function FindProxyForURL(url, host) {
 
 ChromeUtils.defineLazyGetter(this, "systemSettings", function () {
   return {
-    QueryInterface: ChromeUtils.generateQI(["nsISystemProxySettings"]),
+    QueryInterface: ChromeUtils.generateQI([
+      "nsISystemProxySettings",
+      "nsISystemProxySettings153",
+    ]),
 
     mainThreadOnly: true,
     PACURI: `data:application/x-ns-proxy-autoconfig;charset=utf-8,${encodeURIComponent(

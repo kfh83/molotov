@@ -27,12 +27,24 @@ StaticRefPtr<MozNewTabWallpaperProtocolHandler>
     MozNewTabWallpaperProtocolHandler::sSingleton;
 
 NS_IMPL_QUERY_INTERFACE(MozNewTabWallpaperProtocolHandler,
-                        nsISubstitutingProtocolHandler, nsIProtocolHandler,
-                        nsISupportsWeakReference)
+                        nsISubstitutingProtocolHandler,
+                        nsISubstitutingProtocolHandler153, nsIProtocolHandler,
+                        nsIProtocolHandler153, nsISupportsWeakReference)
 NS_IMPL_ADDREF_INHERITED(MozNewTabWallpaperProtocolHandler,
                          SubstitutingProtocolHandler)
 NS_IMPL_RELEASE_INHERITED(MozNewTabWallpaperProtocolHandler,
                           SubstitutingProtocolHandler)
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS_EXCEPT_NEWURI(
+    MozNewTabWallpaperProtocolHandler)
+
+NS_IMETHODIMP
+MozNewTabWallpaperProtocolHandler::NewURI(const nsACString& aSpec,
+                                          const char* aCharset,
+                                          nsIURI* aBaseURI, nsIURI** aResult) {
+  return SubstitutingProtocolHandler::NewURI(aSpec, aCharset, aBaseURI,
+                                             aResult);
+}
 
 already_AddRefed<MozNewTabWallpaperProtocolHandler>
 MozNewTabWallpaperProtocolHandler::GetSingleton() {

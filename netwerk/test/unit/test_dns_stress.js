@@ -22,7 +22,7 @@ DNSListener.prototype.QueryInterface = ChromeUtils.generateQI([
 async function runBatch(count, runId) {
   const flags =
     Ci.nsIDNSService.RESOLVE_BYPASS_CACHE |
-    Ci.nsIDNSService.RESOLVE_DEFAULT_FLAGS;
+    Ci.nsIDNSService153.RESOLVE_DEFAULT_FLAGS;
 
   const listeners = [];
   const t0 = Date.now();
@@ -30,9 +30,9 @@ async function runBatch(count, runId) {
   for (let i = 0; i < count; i++) {
     const listener = new DNSListener();
     listeners.push(listener);
-    Services.dns.asyncResolve(
+    Services.dns.asyncResolve153(
       `dns-stress-${runId}-${i}.test`,
-      Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+      Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
       flags,
       null,
       listener,

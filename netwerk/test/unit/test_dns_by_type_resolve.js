@@ -26,7 +26,7 @@ add_setup(async function setup() {
     await TestUtils.waitForCondition(() => Services.io.socketProcessLaunched);
   }
 
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRFIRST);
 });
 
 let test_answer = "bXkgdm9pY2UgaXMgbXkgcGFzc3dvcmQ=";
@@ -39,7 +39,7 @@ add_task(async function testTXTResolve() {
   );
 
   let { inRecord } = await new TRRDNSListener("_esni.example.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_TXT,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_TXT,
   });
 
   let answer = inRecord

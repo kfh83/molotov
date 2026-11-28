@@ -192,10 +192,10 @@ class HappyEyeballsConnectionAttempt final : public ConnectionAttempt,
                                 int64_t aProgress = 0);
 
   // DNS lookups
-  Result<nsIDNSService::DNSFlags, nsresult> SetupDnsFlags(
+  Result<nsIDNSService153::DNSFlags, nsresult> SetupDnsFlags(
       happy_eyeballs::DnsRecordType aType);
   void DNSLookup(happy_eyeballs::DnsRecordType aType,
-                 Result<nsIDNSService::DNSFlags, nsresult> aFlags, uint64_t aId,
+                 Result<nsIDNSService153::DNSFlags, nsresult> aFlags, uint64_t aId,
                  const nsACString& aHostname);
 
   // DNS answers

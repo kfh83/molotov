@@ -136,7 +136,7 @@ class DummyHttpTransaction : public nsAHttpTransaction {
     buffer.AssignLiteral("capsule-protocol = ?1\r\n\r\n");
     NS_NewCStringInputStream(getter_AddRefs(mRequestStream), buffer);
 
-    nsCOMPtr<nsIProtocolProxyService> pps;
+    nsCOMPtr<nsIProtocolProxyService153> pps;
     pps = mozilla::components::ProtocolProxy::Service();
     if (pps) {
       nsCOMPtr<nsIProxyInfo> info;

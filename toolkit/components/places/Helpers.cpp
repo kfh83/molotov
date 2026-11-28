@@ -388,7 +388,8 @@ already_AddRefed<nsIURI> GetExposableURI(nsIURI* aURI) {
   MOZ_ASSERT(aURI);
 
   nsresult rv;
-  nsCOMPtr<nsIIOService> ioService = do_GetIOService(&rv);
+  nsCOMPtr<nsIIOService153> ioService =
+      do_GetService("@mozilla.org/network/io-service;1", &rv);
   if (NS_FAILED(rv)) {
     NS_WARNING("Failed to get nsIIOService");
     return nsCOMPtr<nsIURI>(aURI).forget();

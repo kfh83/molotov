@@ -84,9 +84,9 @@ add_task(async function test_bad_IPs() {
 add_task(async function test_ipv4() {
   let listener = new Listener();
   override.addIPOverride(DOMAIN, "1.2.3.4");
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     DOMAIN,
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     0,
     null,
     listener,
@@ -102,9 +102,9 @@ add_task(async function test_ipv4() {
 add_task(async function test_ipv6() {
   let listener = new Listener();
   override.addIPOverride(DOMAIN, "fe80::6a99:9b2b:6ccc:6e1b");
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     DOMAIN,
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     0,
     null,
     listener,
@@ -120,9 +120,9 @@ add_task(async function test_ipv6() {
 add_task(async function test_clearOverrides() {
   let listener = new Listener();
   override.addIPOverride(DOMAIN, "1.2.3.4");
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     DOMAIN,
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     0,
     null,
     listener,
@@ -135,9 +135,9 @@ add_task(async function test_clearOverrides() {
   override.clearOverrides();
 
   listener = new Listener();
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     DOMAIN,
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     0,
     null,
     listener,
@@ -156,9 +156,9 @@ add_task(async function test_clearHostOverride() {
   override.addIPOverride(OTHER, "2.2.2.2");
   override.clearHostOverride(DOMAIN);
   let listener = new Listener();
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     DOMAIN,
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     0,
     null,
     listener,
@@ -169,9 +169,9 @@ add_task(async function test_clearHostOverride() {
   Assert.notEqual(await listener.firstAddress(), "2.2.2.2");
 
   listener = new Listener();
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     OTHER,
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     0,
     null,
     listener,
@@ -198,9 +198,9 @@ add_task(async function test_multiple_IPs() {
   override.addIPOverride(DOMAIN, "::1");
   override.addIPOverride(DOMAIN, "fe80::6a99:9b2b:6ccc:6e1b");
   let listener = new Listener();
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     DOMAIN,
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     0,
     null,
     listener,
@@ -224,9 +224,9 @@ add_task(async function test_address_family_flags() {
   override.addIPOverride(DOMAIN, "::1");
   override.addIPOverride(DOMAIN, "fe80::6a99:9b2b:6ccc:6e1b");
   let listener = new Listener();
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     DOMAIN,
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     Ci.nsIDNSService.RESOLVE_DISABLE_IPV4,
     null,
     listener,
@@ -239,9 +239,9 @@ add_task(async function test_address_family_flags() {
   ]);
 
   listener = new Listener();
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     DOMAIN,
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     Ci.nsIDNSService.RESOLVE_DISABLE_IPV6,
     null,
     listener,
@@ -257,9 +257,9 @@ add_task(async function test_address_family_flags() {
 add_task(async function test_cname_flag() {
   override.addIPOverride(DOMAIN, "2.2.2.2");
   let listener = new Listener();
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     DOMAIN,
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     0,
     null,
     listener,
@@ -276,9 +276,9 @@ add_task(async function test_cname_flag() {
   Assert.equal(inRecord.getNextAddrAsString(), "2.2.2.2");
 
   listener = new Listener();
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     DOMAIN,
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     Ci.nsIDNSService.RESOLVE_CANONICAL_NAME,
     null,
     listener,
@@ -296,9 +296,9 @@ add_task(async function test_cname_flag() {
   override.addIPOverride(DOMAIN, "2.2.2.2");
   override.setCnameOverride(DOMAIN, OTHER);
   listener = new Listener();
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     DOMAIN,
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     Ci.nsIDNSService.RESOLVE_CANONICAL_NAME,
     null,
     listener,
@@ -317,9 +317,9 @@ add_task(async function test_cname_flag() {
 add_task(async function test_nxdomain() {
   override.addIPOverride(DOMAIN, "N/A");
   let listener = new Listener();
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     DOMAIN,
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     Ci.nsIDNSService.RESOLVE_CANONICAL_NAME,
     null,
     listener,
@@ -423,9 +423,9 @@ add_task(
     });
 
     let listener = new Listener();
-    Services.dns.asyncResolve(
+    Services.dns.asyncResolve153(
       "service.com",
-      Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+      Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
       0,
       null,
       listener,
@@ -527,9 +527,9 @@ add_task(
     Services.prefs.setCharPref("network.trr.excluded-domains", "service.com");
     listener = new Listener();
     try {
-      Services.dns.asyncResolve(
+      Services.dns.asyncResolve153(
         "service.com",
-        Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+        Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
         0,
         null,
         listener,

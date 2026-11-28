@@ -809,7 +809,7 @@ void Navigator::SetVibrationPermission(bool aPermitted, bool aPersistent) {
   }
 
   if (aPersistent) {
-    nsCOMPtr<nsIPermissionManager> permMgr =
+    nsCOMPtr<nsIPermissionManager153> permMgr =
         components::PermissionManager::Service();
     if (!permMgr) {
       return;

@@ -111,28 +111,28 @@ void TRRServiceBase::CheckURIPrefs() {
 }
 
 // static
-nsIDNSService::ResolverMode ModeFromPrefs(
-    nsIDNSService::ResolverMode& aTRRModePrefValue) {
+nsIDNSService153::ResolverMode ModeFromPrefs(
+    nsIDNSService153::ResolverMode& aTRRModePrefValue) {
   // 0 - off, 1 - reserved, 2 - TRR first, 3 - TRR only, 4 - reserved,
   // 5 - explicit off
 
-  auto processPrefValue = [](uint32_t value) -> nsIDNSService::ResolverMode {
-    if (value == nsIDNSService::MODE_RESERVED1 ||
-        value == nsIDNSService::MODE_RESERVED4 ||
-        value > nsIDNSService::MODE_TRROFF) {
-      return nsIDNSService::MODE_TRROFF;
+  auto processPrefValue = [](uint32_t value) -> nsIDNSService153::ResolverMode {
+    if (value == nsIDNSService153::MODE_RESERVED1 ||
+        value == nsIDNSService153::MODE_RESERVED4 ||
+        value > nsIDNSService153::MODE_TRROFF) {
+      return nsIDNSService153::MODE_TRROFF;
     }
-    return static_cast<nsIDNSService::ResolverMode>(value);
+    return static_cast<nsIDNSService153::ResolverMode>(value);
   };
 
   uint32_t tmp;
   if (NS_FAILED(Preferences::GetUint("network.trr.mode", &tmp))) {
     tmp = 0;
   }
-  nsIDNSService::ResolverMode modeFromPref = processPrefValue(tmp);
+  nsIDNSService153::ResolverMode modeFromPref = processPrefValue(tmp);
   aTRRModePrefValue = modeFromPref;
 
-  if (modeFromPref != nsIDNSService::MODE_NATIVEONLY) {
+  if (modeFromPref != nsIDNSService153::MODE_NATIVEONLY) {
     return modeFromPref;
   }
 
@@ -147,7 +147,7 @@ nsIDNSService::ResolverMode ModeFromPrefs(
 void TRRServiceBase::OnTRRModeChange() {
   uint32_t oldMode = mMode;
   // This is the value of the pref "network.trr.mode"
-  nsIDNSService::ResolverMode trrModePrefValue;
+  nsIDNSService153::ResolverMode trrModePrefValue;
   mMode = ModeFromPrefs(trrModePrefValue);
   if (mMode != oldMode) {
     LOG(("TRR Mode changed from %d to %d", oldMode, int(mMode)));
@@ -161,8 +161,8 @@ void TRRServiceBase::OnTRRModeChange() {
 
   static bool readHosts = false;
   // When native HTTPS query is enabled, we need to read etc/hosts.
-  if ((mMode == nsIDNSService::MODE_TRRFIRST ||
-       mMode == nsIDNSService::MODE_TRRONLY || mNativeHTTPSQueryEnabled) &&
+  if ((mMode == nsIDNSService153::MODE_TRRFIRST ||
+       mMode == nsIDNSService153::MODE_TRRONLY || mNativeHTTPSQueryEnabled) &&
       !readHosts) {
     readHosts = true;
     ReadEtcHostsFile();
@@ -186,7 +186,7 @@ already_AddRefed<nsHttpConnectionInfo> TRRServiceBase::CreateConnInfoHelper(
   nsAutoCString scheme;
   nsAutoCString username;
   int32_t port = -1;
-  bool isHttps = aURI->SchemeIs("https");
+  bool isHttps = NS_URISchemeIs(aURI, "https");
 
   nsresult rv = aURI->GetScheme(scheme);
   if (NS_FAILED(rv)) {
@@ -334,7 +334,7 @@ void TRRServiceBase::RegisterProxyChangeListener() {
     return;
   }
 
-  nsCOMPtr<nsIProtocolProxyService> pps =
+  nsCOMPtr<nsIProtocolProxyService153> pps =
       do_GetService(NS_PROTOCOLPROXYSERVICE_CONTRACTID);
   if (!pps) {
     return;
@@ -348,7 +348,7 @@ void TRRServiceBase::UnregisterProxyChangeListener() {
     return;
   }
 
-  nsCOMPtr<nsIProtocolProxyService> pps =
+  nsCOMPtr<nsIProtocolProxyService153> pps =
       do_GetService(NS_PROTOCOLPROXYSERVICE_CONTRACTID);
   if (!pps) {
     return;

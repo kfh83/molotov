@@ -37,15 +37,15 @@ nsresult HTTPSRecordResolver::FetchHTTPSRRInternal(
     return NS_ERROR_FAILURE;
   }
 
-  nsCOMPtr<nsIDNSService> dns = mozilla::components::DNS::Service();
+  nsCOMPtr<nsIDNSService153> dns = mozilla::components::DNS::Service();
   if (!dns) {
     return NS_ERROR_NOT_AVAILABLE;
   }
 
-  nsIDNSService::DNSFlags flags =
-      nsIDNSService::GetFlagsFromTRRMode(mConnInfo->GetTRRMode());
+  nsIDNSService153::DNSFlags flags =
+      nsIDNSService153::GetFlagsFromTRRMode(mConnInfo->GetTRRMode());
   if (mTransaction->Caps() & NS_HTTP_REFRESH_DNS) {
-    flags |= nsIDNSService::RESOLVE_BYPASS_CACHE;
+    flags |= nsIDNSService153::RESOLVE_BYPASS_CACHE;
   }
 
   nsCOMPtr<nsIDNSAdditionalInfo> info;
@@ -55,7 +55,7 @@ nsresult HTTPSRecordResolver::FetchHTTPSRRInternal(
   }
 
   nsresult rv = dns->AsyncResolveNative(
-      mConnInfo->GetOrigin(), nsIDNSService::RESOLVE_TYPE_HTTPSSVC, flags, info,
+      mConnInfo->GetOrigin(), nsIDNSService153::RESOLVE_TYPE_HTTPSSVC, flags, info,
       this, aTarget, mConnInfo->GetOriginAttributes(),
       getter_AddRefs(mHTTPSRecordRequest));
 
@@ -71,8 +71,8 @@ nsresult HTTPSRecordResolver::FetchHTTPSRRInternal(
   }
 
   rv = dns->AsyncResolveNative(
-      mConnInfo->GetOrigin(), nsIDNSService::RESOLVE_TYPE_DEFAULT,
-      flags | nsIDNSService::RESOLVE_CANONICAL_NAME, nullptr, this, aTarget,
+      mConnInfo->GetOrigin(), nsIDNSService153::RESOLVE_TYPE_DEFAULT,
+      flags | nsIDNSService153::RESOLVE_CANONICAL_NAME, nullptr, this, aTarget,
       mConnInfo->GetOriginAttributes(), getter_AddRefs(mCnameRequest));
   return rv;
 }
@@ -179,22 +179,22 @@ void HTTPSRecordResolver::PrefetchAddrRecord(const nsACString& aTargetName,
     connInfo = mTransaction->ConnectionInfo();
   }
 
-  nsCOMPtr<nsIDNSService> dns = mozilla::components::DNS::Service();
+  nsCOMPtr<nsIDNSService153> dns = mozilla::components::DNS::Service();
   if (!dns) {
     return;
   }
 
-  nsIDNSService::DNSFlags flags =
-      nsIDNSService::GetFlagsFromTRRMode(connInfo->GetTRRMode());
+  nsIDNSService153::DNSFlags flags =
+      nsIDNSService153::GetFlagsFromTRRMode(connInfo->GetTRRMode());
   if (aRefreshDNS) {
-    flags |= nsIDNSService::RESOLVE_BYPASS_CACHE;
+    flags |= nsIDNSService153::RESOLVE_BYPASS_CACHE;
   }
 
   nsCOMPtr<nsICancelable> tmpOutstanding;
 
   (void)dns->AsyncResolveNative(
-      aTargetName, nsIDNSService::RESOLVE_TYPE_DEFAULT,
-      flags | nsIDNSService::RESOLVE_SPECULATE, nullptr, this,
+      aTargetName, nsIDNSService153::RESOLVE_TYPE_DEFAULT,
+      flags | nsIDNSService153::RESOLVE_SPECULATE, nullptr, this,
       GetCurrentSerialEventTarget(), connInfo->GetOriginAttributes(),
       getter_AddRefs(tmpOutstanding));
 }

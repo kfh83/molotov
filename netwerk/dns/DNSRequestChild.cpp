@@ -39,7 +39,7 @@ class ChildDNSRecord : public nsIDNSAddrRecord {
   NS_DECL_NSIDNSRECORD
   NS_DECL_NSIDNSADDRRECORD
 
-  ChildDNSRecord(const DNSRecord& reply, nsIDNSService::DNSFlags flags);
+  ChildDNSRecord(const DNSRecord& reply, nsIDNSService153::DNSFlags flags);
 
  private:
   virtual ~ChildDNSRecord() = default;
@@ -47,21 +47,28 @@ class ChildDNSRecord : public nsIDNSAddrRecord {
   nsCString mCanonicalName;
   nsTArray<NetAddr> mAddresses;
   uint32_t mCurrent = 0;  // addr iterator
-  nsIDNSService::DNSFlags mFlags = nsIDNSService::RESOLVE_DEFAULT_FLAGS;
+  nsIDNSService153::DNSFlags mFlags = nsIDNSService153::RESOLVE_DEFAULT_FLAGS;
   double mTrrFetchDuration = 0;
   double mTrrFetchDurationNetworkOnly = 0;
   bool mIsTRR = false;
   bool mResolvedInSocketProcess = false;
-  nsIRequest::TRRMode mEffectiveTRRMode = nsIRequest::TRR_DEFAULT_MODE;
+  nsIRequest153::TRRMode mEffectiveTRRMode = nsIRequest153::TRR_DEFAULT_MODE;
   nsITRRSkipReason::value mTRRSkipReason = nsITRRSkipReason::TRR_UNSET;
   uint32_t mTTL = 0;
   TimeStamp mLastUpdate = mozilla::TimeStamp::NowLoRes();
 };
 
-NS_IMPL_ISUPPORTS(ChildDNSRecord, nsIDNSRecord, nsIDNSAddrRecord)
+NS_IMPL_ADDREF(ChildDNSRecord)
+NS_IMPL_RELEASE(ChildDNSRecord)
+NS_INTERFACE_MAP_BEGIN(ChildDNSRecord)
+  NS_INTERFACE_MAP_ENTRY(nsIDNSRecord)
+  NS_INTERFACE_MAP_ENTRY(nsIDNSAddrRecord)
+  NS_INTERFACE_MAP_ENTRY_NSIDNSRECORD153
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDNSRecord)
+NS_INTERFACE_MAP_END
 
 ChildDNSRecord::ChildDNSRecord(const DNSRecord& reply,
-                               nsIDNSService::DNSFlags flags)
+                               nsIDNSService153::DNSFlags flags)
     : mFlags(flags) {
   mCanonicalName = reply.canonicalName();
   mTrrFetchDuration = reply.trrFetchDuration();
@@ -85,7 +92,7 @@ ChildDNSRecord::ChildDNSRecord(const DNSRecord& reply,
 
 NS_IMETHODIMP
 ChildDNSRecord::GetCanonicalName(nsACString& result) {
-  if (!(mFlags & nsIDNSService::RESOLVE_CANONICAL_NAME)) {
+  if (!(mFlags & nsIDNSService153::RESOLVE_CANONICAL_NAME)) {
     return NS_ERROR_NOT_AVAILABLE;
   }
 
@@ -188,7 +195,7 @@ ChildDNSRecord::ReportUnusable(uint16_t aPort) {
 }
 
 NS_IMETHODIMP
-ChildDNSRecord::GetEffectiveTRRMode(nsIRequest::TRRMode* aMode) {
+ChildDNSRecord::GetEffectiveTRRMode(nsIRequest153::TRRMode* aMode) {
   *aMode = mEffectiveTRRMode;
   return NS_OK;
 }
@@ -235,8 +242,18 @@ class ChildDNSByTypeRecord : public nsIDNSByTypeRecord,
   bool mIsTRR = false;
 };
 
-NS_IMPL_ISUPPORTS(ChildDNSByTypeRecord, nsIDNSByTypeRecord, nsIDNSRecord,
-                  nsIDNSTXTRecord, nsIDNSHTTPSSVCRecord)
+NS_IMPL_ADDREF(ChildDNSByTypeRecord)
+NS_IMPL_RELEASE(ChildDNSByTypeRecord)
+NS_INTERFACE_MAP_BEGIN(ChildDNSByTypeRecord)
+  NS_INTERFACE_MAP_ENTRY(nsIDNSByTypeRecord)
+  NS_INTERFACE_MAP_ENTRY(nsIDNSRecord)
+  NS_INTERFACE_MAP_ENTRY(nsIDNSTXTRecord)
+  NS_INTERFACE_MAP_ENTRY(nsIDNSHTTPSSVCRecord)
+  NS_INTERFACE_MAP_ENTRY_NSIDNSRECORD153
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDNSByTypeRecord)
+NS_INTERFACE_MAP_END
+
+NS_IMPL_NSIDNSRECORD_WITHOUT_ADDRESSES(ChildDNSByTypeRecord)
 
 ChildDNSByTypeRecord::ChildDNSByTypeRecord(const TypeRecordResultType& reply,
                                            const nsACString& aHost,
@@ -252,10 +269,10 @@ ChildDNSByTypeRecord::GetType(uint32_t* aType) {
   *aType = mResults.match(
       [](TypeRecordEmpty&) {
         MOZ_ASSERT(false, "This should never be the case");
-        return nsIDNSService::RESOLVE_TYPE_DEFAULT;
+        return nsIDNSService153::RESOLVE_TYPE_DEFAULT;
       },
-      [](TypeRecordTxt&) { return nsIDNSService::RESOLVE_TYPE_TXT; },
-      [](TypeRecordHTTPSSVC&) { return nsIDNSService::RESOLVE_TYPE_HTTPSSVC; });
+      [](TypeRecordTxt&) { return nsIDNSService153::RESOLVE_TYPE_TXT; },
+      [](TypeRecordHTTPSSVC&) { return nsIDNSService153::RESOLVE_TYPE_HTTPSSVC; });
   return NS_OK;
 }
 
@@ -406,7 +423,7 @@ DNSRequestSender::DNSRequestSender(const nsACString& aHost,
                                    const nsACString& aTrrServer, int32_t aPort,
                                    const uint16_t& aType,
                                    const OriginAttributes& aOriginAttributes,
-                                   const nsIDNSService::DNSFlags& aFlags,
+                                   const nsIDNSService153::DNSFlags& aFlags,
                                    nsIDNSListener* aListener,
                                    nsIEventTarget* target)
     : mListener(aListener),
@@ -422,7 +439,7 @@ DNSRequestSender::DNSRequestSender(const nsACString& aHost,
 void DNSRequestSender::OnRecvCancelDNSRequest(
     const nsCString& hostName, const nsCString& trrServer, const int32_t& port,
     const uint16_t& type, const OriginAttributes& originAttributes,
-    const nsIDNSService::DNSFlags& flags, const nsresult& reason) {}
+    const nsIDNSService153::DNSFlags& flags, const nsresult& reason) {}
 
 NS_IMETHODIMP
 DNSRequestSender::Cancel(nsresult reason) {
@@ -528,7 +545,7 @@ bool DNSRequestSender::OnRecvLookupCompleted(const DNSRequestResponse& reply) {
       break;
     }
     case DNSRequestResponse::TIPCTypeRecord: {
-      MOZ_ASSERT(mType != nsIDNSService::RESOLVE_TYPE_DEFAULT);
+      MOZ_ASSERT(mType != nsIDNSService153::RESOLVE_TYPE_DEFAULT);
       mResultRecord = new ChildDNSByTypeRecord(
           reply.get_IPCTypeRecord().mData, mHost,
           reply.get_IPCTypeRecord().mTTL, reply.get_IPCTypeRecord().mIsTRR);
@@ -587,7 +604,7 @@ DNSRequestChild::DNSRequestChild(DNSRequestBase* aRequest)
 mozilla::ipc::IPCResult DNSRequestChild::RecvCancelDNSRequest(
     const nsCString& hostName, const nsCString& trrServer, const int32_t& port,
     const uint16_t& type, const OriginAttributes& originAttributes,
-    const nsIDNSService::DNSFlags& flags, const nsresult& reason) {
+    const nsIDNSService153::DNSFlags& flags, const nsresult& reason) {
   mDNSRequest->OnRecvCancelDNSRequest(hostName, trrServer, port, type,
                                       originAttributes, flags, reason);
   return IPC_OK();

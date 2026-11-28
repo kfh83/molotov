@@ -612,9 +612,9 @@ async function asyncConnectTo(
     this.thread = Services.tm.currentThread;
     this.defer = Promise.withResolvers();
     let sts = Cc["@mozilla.org/network/socket-transport-service;1"].getService(
-      Ci.nsISocketTransportService
+      Ci.nsISocketTransportService153
     );
-    this.transport = sts.createTransport(
+    this.transport = sts.createTransport153(
       ["ssl"],
       host,
       REMOTE_PORT,

@@ -30,7 +30,7 @@ class HostRecordQueue final {
 
   // Insert the record to mHighQ or mMediumQ or mLowQ based on the record's
   // priority.
-  void InsertRecord(nsHostRecord* aRec, nsIDNSService::DNSFlags aFlags)
+  void InsertRecord(nsHostRecord* aRec, nsIDNSService153::DNSFlags aFlags)
       MOZ_REQUIRES(mLock);
   // Insert the record to mEvictionQ. In theory, this function should be called
   // when the record is not in any queue.
@@ -52,7 +52,7 @@ class HostRecordQueue final {
   // Remove the record from the queue that contains it.
   void MaybeRemoveFromQ(nsHostRecord* aRec) MOZ_REQUIRES(mLock);
   // When the record's priority changes, move the record between pending queues.
-  void MoveToAnotherPendingQ(nsHostRecord* aRec, nsIDNSService::DNSFlags aFlags)
+  void MoveToAnotherPendingQ(nsHostRecord* aRec, nsIDNSService153::DNSFlags aFlags)
       MOZ_REQUIRES(mLock);
   // Returning the first record from one of the pending queue. When |aHighQOnly|
   // is true, returning the record from mHighQ only. When false, return the

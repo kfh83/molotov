@@ -14,7 +14,8 @@ using namespace mozilla::net;
 
 //////////////////////////////////////////////////////////////////////////
 
-NS_IMPL_ISUPPORTS(nsSOCKSSocketProvider, nsISocketProvider)
+NS_IMPL_ISUPPORTS(nsSOCKSSocketProvider, nsISocketProvider,
+                  nsISocketProvider153)
 
 // Per-platform implemenation of OpenTCPSocket helper function
 // Different platforms have special cases to handle

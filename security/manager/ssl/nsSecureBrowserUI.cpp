@@ -12,6 +12,7 @@
 #include "nsDocShell.h"
 #include "nsIDocShellTreeItem.h"
 #include "nsIInterfaceRequestorUtils.h"
+#include "nsIClassInfoImpl.h"
 #include "nsITransportSecurityInfo.h"
 #include "nsIWebProgress.h"
 #include "nsNetUtil.h"
@@ -19,6 +20,8 @@
 #include "mozilla/dom/WindowGlobalParent.h"
 #include "mozilla/dom/Element.h"
 #include "nsIBrowser.h"
+#include "nsPIDOMWindow.h"
+#include "nsXULAppAPI.h"
 
 using namespace mozilla;
 using namespace mozilla::dom;
@@ -26,7 +29,7 @@ using namespace mozilla::dom;
 LazyLogModule gSecureBrowserUILog("nsSecureBrowserUI");
 
 nsSecureBrowserUI::nsSecureBrowserUI(CanonicalBrowsingContext* aBrowsingContext)
-    : mState(0) {
+    : mState(0), mStandalone(false) {
   MOZ_ASSERT(NS_IsMainThread());
 
   // The BrowsingContext will own the SecureBrowserUI object, we keep a weak
@@ -38,9 +41,58 @@ NS_IMPL_ISUPPORTS(nsSecureBrowserUI, nsISecureBrowserUI,
                   nsISupportsWeakReference)
 
 NS_IMETHODIMP
+nsSecureBrowserUI::Init(mozIDOMWindowProxy* aWindow) {
+  MOZ_ASSERT(NS_IsMainThread());
+  if (!mStandalone) {
+    return NS_OK;
+  }
+  NS_ENSURE_ARG(aWindow);
+  if (!XRE_IsParentProcess()) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+  nsCOMPtr<nsPIDOMWindowOuter> win = nsPIDOMWindowOuter::From(aWindow);
+  RefPtr<BrowsingContext> bc = win ? win->GetBrowsingContext() : nullptr;
+  if (!bc) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  mBrowsingContextId = bc->Top()->Id();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSecureBrowserUI::SetDocShell(nsIDocShell* aDocShell) {
+  MOZ_ASSERT(NS_IsMainThread());
+  if (!mStandalone || !aDocShell) {
+    return NS_OK;
+  }
+  if (!XRE_IsParentProcess()) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+  RefPtr<BrowsingContext> bc =
+      nsDocShell::Cast(aDocShell)->GetBrowsingContext();
+  if (!bc) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  mBrowsingContextId = bc->Top()->Id();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 nsSecureBrowserUI::GetState(uint32_t* aState) {
   MOZ_ASSERT(NS_IsMainThread());
   NS_ENSURE_ARG(aState);
+
+  if (mStandalone) {
+    RefPtr<CanonicalBrowsingContext> ctx =
+        CanonicalBrowsingContext::Get(mBrowsingContextId);
+    nsCOMPtr<nsISecureBrowserUI> owner =
+        ctx ? ctx->GetSecureBrowserUI() : nullptr;
+    if (!owner) {
+      *aState = nsIWebProgressListener::STATE_IS_INSECURE;
+      return NS_OK;
+    }
+    return owner->GetState(aState);
+  }
 
   MOZ_LOG(gSecureBrowserUILog, LogLevel::Debug,
           ("GetState %p mState: %x", this, mState));
@@ -61,7 +113,8 @@ void nsSecureBrowserUI::RecomputeSecurityFlags() {
   // secure - e.g. h2/alt-svc or by visiting an http URI over an https proxy).
   nsCOMPtr<nsITransportSecurityInfo> securityInfo;
   if (win && win->GetIsSecure()) {
-    if (nsCOMPtr<nsIChannel> chan = win->GetDocumentChannel()) {
+    nsCOMPtr<nsIChannel> docChannel = win->GetDocumentChannel();
+    if (nsCOMPtr<nsIChannel153> chan = do_QueryInterface(docChannel)) {
       nsresult rv = chan->GetSecurityInfo(getter_AddRefs(securityInfo));
       if (NS_SUCCEEDED(rv) && securityInfo) {
         MOZ_LOG(gSecureBrowserUILog, LogLevel::Debug,
@@ -96,7 +149,7 @@ void nsSecureBrowserUI::RecomputeSecurityFlags() {
       mState |= nsIWebProgressListener::STATE_HTTPS_ONLY_MODE_UPGRADED;
     }
     if (httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_UPGRADED_HTTPS_FIRST) {
-      if (win->GetDocumentURI()->SchemeIs("https")) {
+      if (NS_URISchemeIs(win->GetDocumentURI(), "https")) {
         mState |= nsIWebProgressListener::STATE_HTTPS_ONLY_MODE_UPGRADED_FIRST;
       } else {
         mState |= nsIWebProgressListener::STATE_HTTPS_ONLY_MODE_UPGRADE_FAILED;
@@ -152,7 +205,8 @@ nsSecureBrowserUI::GetSecInfo(nsITransportSecurityInfo** result) {
   NS_ENSURE_ARG_POINTER(result);
 
   if (WindowGlobalParent* parent = GetCurrentWindow()) {
-    if (nsCOMPtr<nsIChannel> chan = parent->GetDocumentChannel()) {
+    nsCOMPtr<nsIChannel> docChannel = parent->GetDocumentChannel();
+    if (nsCOMPtr<nsIChannel153> chan = do_QueryInterface(docChannel)) {
       return chan->GetSecurityInfo(result);
     }
   }

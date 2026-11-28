@@ -39,8 +39,8 @@ class ReentrantCallback final : public nsResolveHostCallback {
       RefPtr<ReentrantCallback> inner = new ReentrantCallback(
           mResolver, /* aShouldReenter */ false, mMutex, mCondVar, mCompleted);
       mResolver->ResolveHost(
-          "localhost"_ns, ""_ns, -1, nsIDNSService::RESOLVE_TYPE_DEFAULT,
-          OriginAttributes(), nsIDNSService::RESOLVE_DEFAULT_FLAGS,
+          "localhost"_ns, ""_ns, -1, nsIDNSService153::RESOLVE_TYPE_DEFAULT,
+          OriginAttributes(), nsIDNSService153::RESOLVE_DEFAULT_FLAGS,
           PR_AF_UNSPEC, inner);
     }
     MutexAutoLock lock(mMutex);
@@ -80,8 +80,8 @@ static void WorkerThread(void* aArg) {
       new ReentrantCallback(args->resolver, /* aShouldReenter */ true,
                             *args->mutex, *args->condVar, *args->completed);
   args->resolver->ResolveHost(
-      "localhost"_ns, ""_ns, -1, nsIDNSService::RESOLVE_TYPE_DEFAULT,
-      OriginAttributes(), nsIDNSService::RESOLVE_DEFAULT_FLAGS, PR_AF_UNSPEC,
+      "localhost"_ns, ""_ns, -1, nsIDNSService153::RESOLVE_TYPE_DEFAULT,
+      OriginAttributes(), nsIDNSService153::RESOLVE_DEFAULT_FLAGS, PR_AF_UNSPEC,
       callback);
 }
 

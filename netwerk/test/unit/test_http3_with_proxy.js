@@ -16,7 +16,9 @@ let h3Port;
 let h3ServerDomain;
 let prefs;
 
-let pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService();
+let pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
+  Ci.nsIProtocolProxyService153
+);
 let proxyHost;
 let proxyPort;
 let proxyFilter;
@@ -79,14 +81,14 @@ add_setup(async function () {
     "/.well-known/masque/udp/{target_host}/{target_port}/",
     ""
   );
-  pps.registerFilter(proxyFilter, 10);
+  pps.registerFilter153(proxyFilter, 10);
 
   registerCleanupFunction(() => {
     prefs.clearUserPref("network.http.http3.enable");
     prefs.clearUserPref("network.dns.localDomains");
     prefs.clearUserPref("network.proxy.allow_hijacking_localhost");
     prefs.clearUserPref("network.http.http3.alt-svc-mapping-for-testing");
-    pps.unregisterFilter(proxyFilter);
+    pps.unregisterFilter153(proxyFilter);
     if (mozinfo.os == "android") {
       const overrideService = Cc[
         "@mozilla.org/network/native-dns-override;1"

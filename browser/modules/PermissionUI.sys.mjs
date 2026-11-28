@@ -128,7 +128,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "IDNService",
   "@mozilla.org/network/idn-service;1",
-  Ci.nsIIDNService
+  Ci.nsIIDNService153
 );
 XPCOMUtils.defineLazyServiceGetter(
   lazy,
@@ -2111,7 +2111,7 @@ class StorageAccessPermissionPrompt extends PermissionPromptForRequest {
 
   prettifyHostPort(hostport) {
     let [host, port] = hostport.split(":");
-    host = lazy.IDNService.convertToDisplayIDN(host);
+    host = lazy.IDNService.convertToDisplayIDN153(host);
     if (port) {
       return `${host}:${port}`;
     }

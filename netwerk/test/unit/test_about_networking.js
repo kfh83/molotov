@@ -126,11 +126,11 @@ add_test(function test_sockets() {
   }
 
   let sts = Cc["@mozilla.org/network/socket-transport-service;1"].getService(
-    Ci.nsISocketTransportService
+    Ci.nsISocketTransportService153
   );
   let threadManager = Cc["@mozilla.org/thread-manager;1"].getService();
 
-  let transport = sts.createTransport(
+  let transport = sts.createTransport153(
     [],
     "127.0.0.1",
     gServerSocket.port,
@@ -179,7 +179,7 @@ add_test(function test_sockets_origin_attributes() {
   }
 
   let sts = Cc["@mozilla.org/network/socket-transport-service;1"].getService(
-    Ci.nsISocketTransportService
+    Ci.nsISocketTransportService153
   );
   let threadManager = Cc["@mozilla.org/thread-manager;1"].getService();
 
@@ -188,7 +188,7 @@ add_test(function test_sockets_origin_attributes() {
   );
   serverSocket.init(-1, true, -1);
 
-  let transport = sts.createTransport(
+  let transport = sts.createTransport153(
     [],
     "127.0.0.1",
     serverSocket.port,
@@ -263,7 +263,7 @@ add_test(function test_sockets_private_browsing() {
   }
 
   let sts = Cc["@mozilla.org/network/socket-transport-service;1"].getService(
-    Ci.nsISocketTransportService
+    Ci.nsISocketTransportService153
   );
   let threadManager = Cc["@mozilla.org/thread-manager;1"].getService();
 
@@ -272,7 +272,7 @@ add_test(function test_sockets_private_browsing() {
   );
   serverSocket.init(-1, true, -1);
 
-  let transport = sts.createTransport(
+  let transport = sts.createTransport153(
     [],
     "127.0.0.1",
     serverSocket.port,

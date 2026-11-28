@@ -48,7 +48,7 @@ async function createAndStartServer() {
   // Disable backup connection
   Services.prefs.setBoolPref("network.dns.disableIPv6", true);
 
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRONLY);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRONLY);
 }
 
 add_task(async function test_idle_telemetry() {
@@ -122,7 +122,7 @@ add_task(
     );
     Services.prefs.setIntPref(
       "network.trr.mode",
-      Ci.nsIDNSService.MODE_TRRONLY
+      Ci.nsIDNSService153.MODE_TRRONLY
     );
 
     Services.dns.clearCache(true);

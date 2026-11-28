@@ -23,10 +23,14 @@ namespace mozilla::dom {
 class WindowGlobalParent;
 }  // namespace mozilla::dom
 
-class ThirdPartyUtil final : public mozIThirdPartyUtil {
+class ThirdPartyUtil final : public mozIThirdPartyUtil,
+                             public mozIThirdPartyUtil153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_MOZITHIRDPARTYUTIL
+  NS_DECL_MOZITHIRDPARTYUTIL153
+  // mozIThirdPartyUtil (52); its other members are declared above.
+  NS_IMETHOD GetTopWindowForChannel(nsIChannel* aChannel,
+                                    mozIDOMWindowProxy** aWin) override;
 
   nsresult Init();
 

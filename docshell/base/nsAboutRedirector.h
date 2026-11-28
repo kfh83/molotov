@@ -7,11 +7,12 @@
 
 #include "nsIAboutModule.h"
 
-class nsAboutRedirector : public nsIAboutModule {
+class nsAboutRedirector : public nsIAboutModule153 {
  public:
   NS_DECL_ISUPPORTS
 
   NS_DECL_NSIABOUTMODULE
+  NS_DECL_NSIABOUTMODULE153
 
   nsAboutRedirector() = default;
 

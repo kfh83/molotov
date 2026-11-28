@@ -36,16 +36,16 @@ add_task(async function drain_loop_single_thread() {
   const COUNT = 10;
   const flags =
     Ci.nsIDNSService.RESOLVE_BYPASS_CACHE |
-    Ci.nsIDNSService.RESOLVE_DEFAULT_FLAGS;
+    Ci.nsIDNSService153.RESOLVE_DEFAULT_FLAGS;
 
   // Fire all lookups before any can complete.
   const listeners = [];
   for (let i = 0; i < COUNT; i++) {
     const listener = new DNSListener();
     listeners.push(listener);
-    Services.dns.asyncResolve(
+    Services.dns.asyncResolve153(
       `drain-loop-${i}.test`,
-      Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+      Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
       flags,
       null,
       listener,
@@ -87,15 +87,15 @@ add_task(async function drain_loop_priority_limit() {
   // Default flags = medium priority, subject to the any-priority limit.
   const flags =
     Ci.nsIDNSService.RESOLVE_BYPASS_CACHE |
-    Ci.nsIDNSService.RESOLVE_DEFAULT_FLAGS;
+    Ci.nsIDNSService153.RESOLVE_DEFAULT_FLAGS;
 
   const listeners = [];
   for (let i = 0; i < COUNT; i++) {
     const listener = new DNSListener();
     listeners.push(listener);
-    Services.dns.asyncResolve(
+    Services.dns.asyncResolve153(
       `drain-prio-${i}.test`,
-      Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+      Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
       flags,
       null,
       listener,

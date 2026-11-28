@@ -1519,7 +1519,7 @@ const ShutdownExceptionsCleaner = {
   },
 
   async deleteByOriginAttributes(aOriginAttributesString) {
-    Services.perms.removePermissionsWithAttributes(
+    Services.perms.removePermissionsWithAttributes153(
       aOriginAttributesString,
       [SHUTDOWN_EXCEPTION_PERMISSION],
       []
@@ -1626,7 +1626,7 @@ const PermissionsCleaner = {
   },
 
   async deleteByOriginAttributes(aOriginAttributesString) {
-    Services.perms.removePermissionsWithAttributes(
+    Services.perms.removePermissionsWithAttributes153(
       aOriginAttributesString,
       [],
       [SHUTDOWN_EXCEPTION_PERMISSION]

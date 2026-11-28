@@ -993,7 +993,7 @@ describe("ActivityStream", () => {
       });
     });
 
-    describe("#applyFilter", () => {
+    describe("#applyFilter153", () => {
       let mockChannel;
       let mockCallback;
       let mockProxyInfo;
@@ -1021,7 +1021,7 @@ describe("ActivityStream", () => {
         globals.set({
           AboutNewTabParent,
           ProxyService: {
-            newProxyInfo: sandbox.stub().returns(mockCustomProxyInfo),
+            newProxyInfo153: sandbox.stub().returns(mockCustomProxyInfo),
           },
         });
       });
@@ -1029,7 +1029,7 @@ describe("ActivityStream", () => {
       it("should pass through original proxy when config is null", () => {
         getConfigStub.returns(null);
 
-        as.applyFilter(mockChannel, mockProxyInfo, mockCallback);
+        as.applyFilter153(mockChannel, mockProxyInfo, mockCallback);
 
         assert.calledOnce(mockCallback.onProxyFilterResult);
         assert.calledWith(mockCallback.onProxyFilterResult, mockProxyInfo);
@@ -1046,11 +1046,11 @@ describe("ActivityStream", () => {
         };
         getConfigStub.returns(config);
 
-        as.applyFilter(mockChannel, mockProxyInfo, mockCallback);
+        as.applyFilter153(mockChannel, mockProxyInfo, mockCallback);
 
-        assert.calledOnce(global.ProxyService.newProxyInfo);
+        assert.calledOnce(global.ProxyService.newProxyInfo153);
         assert.calledWith(
-          global.ProxyService.newProxyInfo,
+          global.ProxyService.newProxyInfo153,
           "https",
           config.proxyHost,
           config.proxyPort,

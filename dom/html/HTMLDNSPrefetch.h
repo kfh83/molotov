@@ -59,30 +59,30 @@ class HTMLDNSPrefetch {
   };
   static nsresult DeferPrefetch(SupportsDNSPrefetch& aSupports,
                                 Element& aElement, Priority aPriority);
-  static void SendRequest(Element& aElement, nsIDNSService::DNSFlags aFlags);
+  static void SendRequest(Element& aElement, nsIDNSService153::DNSFlags aFlags);
   static nsresult Prefetch(
       const nsAString& host, bool isHttps,
       const OriginAttributes& aPartitionedPrincipalOriginAttributes,
-      nsIRequest::TRRMode aTRRMode, Priority);
+      nsIRequest153::TRRMode aTRRMode, Priority);
   static nsresult CancelPrefetch(
       const nsAString& host, bool isHttps,
       const OriginAttributes& aPartitionedPrincipalOriginAttributes,
-      nsIRequest::TRRMode aTRRMode, Priority, nsresult aReason);
+      nsIRequest153::TRRMode aTRRMode, Priority, nsresult aReason);
   static nsresult CancelPrefetch(SupportsDNSPrefetch&, Element&, Priority,
                                  nsresult aReason);
   static void ElementDestroyed(Element&, SupportsDNSPrefetch&);
 
-  static nsIDNSService::DNSFlags PriorityToDNSServiceFlags(Priority);
+  static nsIDNSService153::DNSFlags PriorityToDNSServiceFlags(Priority);
 
  private:
   static nsresult Prefetch(
       const nsAString& host, bool isHttps,
       const OriginAttributes& aPartitionedPrincipalOriginAttributes,
-      nsIDNSService::DNSFlags flags);
+      nsIDNSService153::DNSFlags flags);
   static nsresult CancelPrefetch(
       const nsAString& hostname, bool isHttps,
       const OriginAttributes& aPartitionedPrincipalOriginAttributes,
-      nsIDNSService::DNSFlags flags, nsresult aReason);
+      nsIDNSService153::DNSFlags flags, nsresult aReason);
 
   friend class net::NeckoParent;
 };

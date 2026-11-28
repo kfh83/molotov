@@ -249,7 +249,7 @@ const TEST_GLOBAL = {
       MODE_REJECT_OR_ACCEPT: 2,
       MODE_UNSET: 3,
     },
-    nsIProtocolProxyChannelFilter: {},
+    nsIProtocolProxyChannelFilter153: {},
   },
   Cu: {
     importGlobalProperties() {},
@@ -722,8 +722,8 @@ const TEST_GLOBAL = {
   },
   NewTabContentPing,
   ProxyService: {
-    registerChannelFilter() {},
-    unregisterChannelFilter() {},
+    registerChannelFilter153() {},
+    unregisterChannelFilter153() {},
   },
 };
 overrider.set(TEST_GLOBAL);

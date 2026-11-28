@@ -37,9 +37,9 @@ const ADDR2 = "::1";
 
 add_task(async function test_dns_localhost() {
   let listener = new Listener();
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     "localhost",
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     0,
     null, // resolverInfo
     listener,
@@ -54,9 +54,9 @@ add_task(async function test_dns_localhost() {
 
 add_task(async function test_idn_cname() {
   let listener = new Listener();
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     DOMAIN_IDN,
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     Ci.nsIDNSService.RESOLVE_CANONICAL_NAME,
     null, // resolverInfo
     listener,
@@ -77,9 +77,9 @@ add_task(
     let listener = new Listener();
     let domain = "a".repeat(253);
     overrideService.addIPOverride(domain, "1.2.3.4");
-    Services.dns.asyncResolve(
+    Services.dns.asyncResolve153(
       domain,
-      Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+      Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
       Ci.nsIDNSService.RESOLVE_CANONICAL_NAME,
       null, // resolverInfo
       listener,
@@ -95,9 +95,9 @@ add_task(
 
     if (mozinfo.socketprocess_networking) {
       // When using the socket process, the call fails asynchronously.
-      Services.dns.asyncResolve(
+      Services.dns.asyncResolve153(
         domain,
-        Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+        Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
         Ci.nsIDNSService.RESOLVE_CANONICAL_NAME,
         null, // resolverInfo
         listener,
@@ -109,9 +109,9 @@ add_task(
     } else {
       Assert.throws(
         () => {
-          Services.dns.asyncResolve(
+          Services.dns.asyncResolve153(
             domain,
-            Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+            Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
             Ci.nsIDNSService.RESOLVE_CANONICAL_NAME,
             null, // resolverInfo
             listener,
@@ -140,9 +140,9 @@ add_task(
     overrideService.addIPOverride("example.com", "::2");
 
     let listener = new Listener();
-    Services.dns.asyncResolve(
+    Services.dns.asyncResolve153(
       "example.com",
-      Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+      Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
       Ci.nsIDNSService.RESOLVE_CANONICAL_NAME,
       null, // resolverInfo
       listener,
@@ -163,9 +163,9 @@ add_task(async function bug2024251() {
   overrideService.addIPOverride("bug2024251.com", "1.2.3.4");
 
   let listener = new Listener();
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     "bug2024251.com",
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     Ci.nsIDNSService.RESOLVE_CANONICAL_NAME,
     null, // resolverInfo
     listener,
@@ -180,9 +180,9 @@ add_task(async function bug2024251() {
   info(`hasMore: ${hasMore}`);
 
   listener = new Listener();
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     "bug2024251.com",
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     Ci.nsIDNSService.RESOLVE_BYPASS_CACHE |
       Ci.nsIDNSService.RESOLVE_CANONICAL_NAME,
     null, // resolverInfo

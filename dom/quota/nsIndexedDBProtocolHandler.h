@@ -10,6 +10,7 @@
 #include "nsWeakReference.h"
 
 class nsIndexedDBProtocolHandler final : public nsIProtocolHandler,
+                                         public nsIProtocolHandler153,
                                          public nsSupportsWeakReference {
  public:
   nsIndexedDBProtocolHandler();
@@ -18,7 +19,8 @@ class nsIndexedDBProtocolHandler final : public nsIProtocolHandler,
   ~nsIndexedDBProtocolHandler();
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIPROTOCOLHANDLER
+  NS_DECL_NSIPROTOCOLHANDLER153
+  NS_DECL_NSIPROTOCOLHANDLER_52ADAPTERS
 };
 
 #endif  // nsIndexedDBProtocolHandler_h

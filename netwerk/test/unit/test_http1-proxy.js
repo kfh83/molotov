@@ -19,7 +19,9 @@ const { HttpServer } = ChromeUtils.importESModule(
   "resource://testing-common/httpd.sys.mjs"
 );
 
-const pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService();
+const pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
+  Ci.nsIProtocolProxyService153
+);
 
 let server_port;
 let http_server;
@@ -30,15 +32,15 @@ class ProxyFilter {
     this._host = host;
     this._port = port;
     this._flags = flags;
-    this.QueryInterface = ChromeUtils.generateQI(["nsIProtocolProxyFilter"]);
+    this.QueryInterface = ChromeUtils.generateQI(["nsIProtocolProxyFilter153"]);
   }
-  applyFilter(uri, pi, cb) {
+  applyFilter153(uri, pi, cb) {
     if (uri.spec.match(/(\/proxy-session-counter)/)) {
       cb.onProxyFilterResult(pi);
       return;
     }
     cb.onProxyFilterResult(
-      pps.newProxyInfo(
+      pps.newProxyInfo153(
         this._type,
         this._host,
         this._port,
@@ -144,7 +146,10 @@ add_task(async function setup() {
   // make all native resolve calls "secretly" resolve localhost instead
   Services.prefs.setBoolPref("network.dns.native-is-localhost", true);
 
-  pps.registerFilter(new ProxyFilter("http", "localhost", server_port, 0), 10);
+  pps.registerFilter153(
+    new ProxyFilter("http", "localhost", server_port, 0),
+    10
+  );
 });
 
 registerCleanupFunction(() => {

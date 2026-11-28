@@ -373,10 +373,10 @@ class SocksTestServer {
 class SocksTestClient {
   constructor(socks, dest, resolve, reject) {
     let pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
-      Ci.nsIProtocolProxyService
+      Ci.nsIProtocolProxyService153
     );
     let sts = Cc["@mozilla.org/network/socket-transport-service;1"].getService(
-      Ci.nsISocketTransportService
+      Ci.nsISocketTransportService153
     );
 
     let pi_flags = 0;
@@ -384,7 +384,7 @@ class SocksTestClient {
       pi_flags = Ci.nsIProxyInfo.TRANSPARENT_PROXY_RESOLVES_HOST;
     }
 
-    let pi = pps.newProxyInfoWithAuth(
+    let pi = pps.newProxyInfoWithAuth153(
       socks.version,
       socks.host,
       socks.port,
@@ -397,7 +397,7 @@ class SocksTestClient {
       null
     );
 
-    this.trans = sts.createTransport([], dest.host, dest.port, pi, null);
+    this.trans = sts.createTransport153([], dest.host, dest.port, pi, null);
     this.input = this.trans.openInputStream(
       Ci.nsITransport.OPEN_BLOCKING,
       0,
@@ -491,13 +491,13 @@ add_task(async function test_socks_server() {
 // Register a proxy to be used by TCPSocket connections later.
 function registerProxy(socks) {
   let pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
-    Ci.nsIProtocolProxyService
+    Ci.nsIProtocolProxyService153
   );
   let filter = {
-    QueryInterface: ChromeUtils.generateQI(["nsIProtocolProxyFilter"]),
-    applyFilter(uri, proxyInfo, callback) {
+    QueryInterface: ChromeUtils.generateQI(["nsIProtocolProxyFilter153"]),
+    applyFilter153(uri, proxyInfo, callback) {
       callback.onProxyFilterResult(
-        pps.newProxyInfoWithAuth(
+        pps.newProxyInfoWithAuth153(
           socks.version,
           socks.host,
           socks.port,
@@ -514,9 +514,9 @@ function registerProxy(socks) {
       );
     },
   };
-  pps.registerFilter(filter, 0);
+  pps.registerFilter153(filter, 0);
   registerCleanupFunction(() => {
-    pps.unregisterFilter(filter);
+    pps.unregisterFilter153(filter);
   });
 }
 

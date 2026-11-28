@@ -28,9 +28,11 @@ using namespace testing;
 
 class WebrtcTCPSocketTestCallback;
 
-class FakeSocketTransportProvider : public nsISocketTransport {
+class FakeSocketTransportProvider : public nsISocketTransport,
+                                    public nsISocketTransport153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
+  NS_IMPL_NSISOCKETTRANSPORT_52_ADAPTERS
 
   // nsISocketTransport
   NS_IMETHOD GetHost(nsACString& aHost) override {
@@ -116,11 +118,11 @@ class FakeSocketTransportProvider : public nsISocketTransport {
     MOZ_ASSERT(false);
     return NS_OK;
   }
-  NS_IMETHOD GetConnectionFlags(uint32_t* aConnectionFlags) override {
+  NS_IMETHOD GetConnectionFlags153(uint32_t* aConnectionFlags) override {
     MOZ_ASSERT(false);
     return NS_OK;
   }
-  NS_IMETHOD SetConnectionFlags(uint32_t aConnectionFlags) override {
+  NS_IMETHOD SetConnectionFlags153(uint32_t aConnectionFlags) override {
     MOZ_ASSERT(false);
     return NS_OK;
   }
@@ -183,7 +185,7 @@ class FakeSocketTransportProvider : public nsISocketTransport {
     return NS_OK;
   }
   NS_IMETHOD GetEffectiveTRRMode(
-      nsIRequest::TRRMode* aEffectiveTRRMode) override {
+      nsIRequest153::TRRMode* aEffectiveTRRMode) override {
     MOZ_ASSERT(false);
     return NS_OK;
   }
@@ -238,7 +240,15 @@ class FakeSocketTransportProvider : public nsISocketTransport {
   virtual ~FakeSocketTransportProvider() = default;
 };
 
-NS_IMPL_ISUPPORTS(FakeSocketTransportProvider, nsISocketTransport, nsITransport)
+NS_IMPL_ADDREF(FakeSocketTransportProvider)
+NS_IMPL_RELEASE(FakeSocketTransportProvider)
+NS_INTERFACE_MAP_BEGIN(FakeSocketTransportProvider)
+  NS_INTERFACE_MAP_ENTRY(nsISocketTransport)
+  NS_INTERFACE_MAP_ENTRY(nsISocketTransport153)
+  NS_INTERFACE_MAP_ENTRY(nsITransport153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsITransport, nsISocketTransport)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsISocketTransport)
+NS_INTERFACE_MAP_END
 
 // Implements some common elements to WebrtcTCPSocketTestOutputStream and
 // WebrtcTCPSocketTestInputStream.

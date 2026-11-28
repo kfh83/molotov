@@ -11,7 +11,7 @@
 #include "secerr.h"
 #include "mozilla/UniquePtrExtensions.h"
 
-NS_IMPL_ISUPPORTS(nsRandomGenerator, nsIRandomGenerator)
+NS_IMPL_ISUPPORTS(nsRandomGenerator, nsIRandomGenerator, nsIRandomGenerator153)
 
 NS_IMETHODIMP
 nsRandomGenerator::GenerateRandomBytes(uint32_t aLength, uint8_t** aBuffer) {

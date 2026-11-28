@@ -1434,7 +1434,7 @@ void DocAccessibleParent::URL(nsACString& aURL) const {
   if (NS_URISchemeIs(uri, "data") || NS_URISchemeIs(uri, "blob")) {
     return;
   }
-  nsCOMPtr<nsIIOService> io = mozilla::components::IO::Service();
+  nsCOMPtr<nsIIOService153> io = mozilla::components::IO::Service();
   if (NS_WARN_IF(!io)) {
     return;
   }

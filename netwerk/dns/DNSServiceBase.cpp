@@ -46,10 +46,10 @@ void DNSServiceBase::ReadPrefs(const char* aName) {
     if (NS_SUCCEEDED(Preferences::GetCString(kPrefNetworkProxySOCKS, socks))) {
       mSocksProxyVersion = 0;
       if (!socks.IsEmpty()) {
-        if (socksVersion == nsIProxyInfo::SOCKS_V4) {
-          mSocksProxyVersion = nsIProxyInfo::SOCKS_V4;
-        } else if (socksVersion == nsIProxyInfo::SOCKS_V5) {
-          mSocksProxyVersion = nsIProxyInfo::SOCKS_V5;
+        if (socksVersion == nsIProxyInfo153::SOCKS_V4) {
+          mSocksProxyVersion = nsIProxyInfo153::SOCKS_V4;
+        } else if (socksVersion == nsIProxyInfo153::SOCKS_V5) {
+          mSocksProxyVersion = nsIProxyInfo153::SOCKS_V5;
         }
       }
     }
@@ -64,7 +64,7 @@ void DNSServiceBase::ReadPrefs(const char* aName) {
 
 bool DNSServiceBase::DNSForbiddenByActiveProxy(const nsACString& aHostname,
                                                uint32_t aFlags) {
-  if (aFlags & nsIDNSService::RESOLVE_IGNORE_SOCKS_DNS) {
+  if (aFlags & nsIDNSService153::RESOLVE_IGNORE_SOCKS_DNS) {
     return false;
   }
 
@@ -73,9 +73,9 @@ bool DNSServiceBase::DNSForbiddenByActiveProxy(const nsACString& aHostname,
   // We should avoid doing DNS when a proxy is in use.
   if (StaticPrefs::network_proxy_type() ==
           nsIProtocolProxyService::PROXYCONFIG_MANUAL &&
-      ((mSocksProxyVersion == nsIProxyInfo::SOCKS_V4 &&
+      ((mSocksProxyVersion == nsIProxyInfo153::SOCKS_V4 &&
         StaticPrefs::network_proxy_socks_remote_dns()) ||
-       (mSocksProxyVersion == nsIProxyInfo::SOCKS_V5 &&
+       (mSocksProxyVersion == nsIProxyInfo153::SOCKS_V5 &&
         StaticPrefs::network_proxy_socks5_remote_dns()))) {
     // Allow IP lookups through, but nothing else.
     if (!HostIsIPLiteral(aHostname)) {

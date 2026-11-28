@@ -43,7 +43,7 @@ add_setup(async function setup() {
     await TestUtils.waitForCondition(() => Services.io.socketProcessLaunched);
   }
 
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRONLY);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRONLY);
 });
 
 function makeChan(url) {
@@ -159,7 +159,7 @@ add_task(async function testUseHTTPSSVC() {
   // Do DNS resolution before creating the channel, so the HTTPSSVC record will
   // be resolved from the cache.
   await new TRRDNSListener("test.httpssvc.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   // We need to skip the security check, since our test cert is signed for
@@ -180,7 +180,7 @@ add_task(async function testUseHTTPSSVC() {
 
 // Test if we can successfully fallback to the original host and port.
 add_task(async function testFallback() {
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRONLY);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRONLY);
   Services.prefs.setCharPref(
     "network.trr.uri",
     `https://foo.example.com:${trrServer.port()}/dns-query`
@@ -215,7 +215,7 @@ add_task(async function testFallback() {
   });
 
   let { inRecord } = await new TRRDNSListener("test.fallback.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   let record = inRecord

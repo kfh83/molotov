@@ -25,7 +25,7 @@ add_setup(async function setup() {
   Services.prefs.setBoolPref("network.dns.echconfig.enabled", true);
   Services.prefs.setBoolPref("network.dns.http3_echconfig.enabled", false);
   Services.prefs.setIntPref("network.http.speculative-parallel-limit", 0);
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRONLY);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRONLY);
   // The hosts here only have IPv4. Disable IPv6 so we don't issue an AAAA
   // lookup, which would open an extra DoH connection and skew the handshake
   // telemetry checks below.
@@ -199,7 +199,7 @@ async function testWrapper(alpnAdvertisement) {
   });
 
   await new TRRDNSListener("ech-private.example.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   HandshakeTelemetryHelpers.resetHistograms();

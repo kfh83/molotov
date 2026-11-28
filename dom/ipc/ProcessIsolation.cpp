@@ -311,12 +311,12 @@ static IsolationBehavior IsolationBehaviorForURI(nsIURI* aURI, bool aIsSubframe,
       return IsolationBehavior::Error;
     }
 
-    if (flags & nsIAboutModule::URI_MUST_LOAD_IN_EXTENSION_PROCESS) {
+    if (flags & nsIAboutModule153::URI_MUST_LOAD_IN_EXTENSION_PROCESS) {
       return IsolationBehavior::Extension;
     }
 
     if (flags & nsIAboutModule::URI_MUST_LOAD_IN_CHILD) {
-      if (flags & nsIAboutModule::URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS) {
+      if (flags & nsIAboutModule153::URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS) {
         return IsolationBehavior::PrivilegedAbout;
       }
       return IsolationBehavior::ForceWebRemoteType;
@@ -802,7 +802,7 @@ Result<NavigationIsolationOptions, nsresult> IsolationOptionsForNavigation(
       if (aCurrentRemoteType.IsEmpty() && triggeringRemoteType.IsEmpty() &&
           (NS_URISchemeIs(aChannelCreationURI, "about") ||
            (NS_SUCCEEDED(NS_URIChainHasFlags(
-                aChannelCreationURI, nsIProtocolHandler::URI_IS_UI_RESOURCE,
+                aChannelCreationURI, nsIProtocolHandler153::URI_IS_UI_RESOURCE,
                 &isUIResource)) &&
             isUIResource))) {
         behavior = IsolationBehavior::Parent;

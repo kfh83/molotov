@@ -213,7 +213,7 @@ module.exports = logTest(
       if (browserName === "firefox" && protocol === "h3") {
         const statsScript = `
         const gDashboard = Cc["@mozilla.org/network/dashboard;1"].getService(
-          Ci.nsIDashboard
+          Ci.nsIDashboard153
         );
         let promise = new Promise((resolve, reject) => {
           gDashboard.requestHttp3ConnectionStats((data) => {

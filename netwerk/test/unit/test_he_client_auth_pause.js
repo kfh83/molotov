@@ -174,10 +174,10 @@ add_task(async function test_he_pauses_other_racers_on_client_auth() {
   // Verify the host actually has two address families locally — otherwise
   // there's nothing for HE to race and the test would trivially pass.
   let resolved = await new Promise((resolve, reject) => {
-    Services.dns.asyncResolve(
+    Services.dns.asyncResolve153(
       "localhost",
-      Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
-      Ci.nsIDNSService.RESOLVE_DEFAULT_FLAGS,
+      Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
+      Ci.nsIDNSService153.RESOLVE_DEFAULT_FLAGS,
       null,
       {
         QueryInterface: ChromeUtils.generateQI(["nsIDNSListener"]),

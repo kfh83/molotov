@@ -421,7 +421,7 @@ nsScriptSecurityManager::GetChannelURIPrincipal(nsIChannel* aChannel,
   // principal.
   bool inheritsPrincipal = false;
   rv = NS_URIChainHasFlags(uri,
-                           nsIProtocolHandler::URI_INHERITS_SECURITY_CONTEXT,
+                           nsIProtocolHandler153::URI_INHERITS_SECURITY_CONTEXT,
                            &inheritsPrincipal);
   if (NS_FAILED(rv) || inheritsPrincipal) {
     // Find a precursor principal to credit for the load. This won't impact
@@ -694,7 +694,7 @@ nsScriptSecurityManager::CheckLoadURIWithPrincipal(nsIPrincipal* aPrincipal,
   // security context. We do this even for the system principal.
   if (aFlags & nsIScriptSecurityManager::DISALLOW_INHERIT_PRINCIPAL) {
     nsresult rv = DenyAccessIfURIHasFlags(
-        aTargetURI, nsIProtocolHandler::URI_INHERITS_SECURITY_CONTEXT);
+        aTargetURI, nsIProtocolHandler153::URI_INHERITS_SECURITY_CONTEXT);
     NS_ENSURE_SUCCESS(rv, rv);
   }
 
@@ -765,7 +765,7 @@ nsScriptSecurityManager::CheckLoadURIWithPrincipal(nsIPrincipal* aPrincipal,
       nsIScriptSecurityManager::LOAD_IS_AUTOMATIC_DOCUMENT_REPLACEMENT) {
     nsresult rv = DenyAccessIfURIHasFlags(
         sourceURI,
-        nsIProtocolHandler::URI_FORBIDS_AUTOMATIC_DOCUMENT_REPLACEMENT);
+        nsIProtocolHandler153::URI_FORBIDS_AUTOMATIC_DOCUMENT_REPLACEMENT);
     NS_ENSURE_SUCCESS(rv, rv);
   }
 
@@ -787,7 +787,7 @@ nsScriptSecurityManager::CheckLoadURIWithPrincipal(nsIPrincipal* aPrincipal,
   // Check for uris that are only loadable by principals that subsume them
   bool targetURIIsLoadableBySubsumers = false;
   rv = NS_URIChainHasFlags(targetBaseURI,
-                           nsIProtocolHandler::URI_LOADABLE_BY_SUBSUMERS,
+                           nsIProtocolHandler153::URI_LOADABLE_BY_SUBSUMERS,
                            &targetURIIsLoadableBySubsumers);
   NS_ENSURE_SUCCESS(rv, rv);
 
@@ -828,7 +828,7 @@ nsScriptSecurityManager::CheckLoadURIWithPrincipal(nsIPrincipal* aPrincipal,
   // Check for webextension
   bool targetURIIsLoadableByExtensions = false;
   rv = NS_URIChainHasFlags(aTargetURI,
-                           nsIProtocolHandler::URI_LOADABLE_BY_EXTENSIONS,
+                           nsIProtocolHandler153::URI_LOADABLE_BY_EXTENSIONS,
                            &targetURIIsLoadableByExtensions);
   NS_ENSURE_SUCCESS(rv, rv);
 
@@ -844,7 +844,7 @@ nsScriptSecurityManager::CheckLoadURIWithPrincipal(nsIPrincipal* aPrincipal,
 
   bool denySameSchemeLinks = false;
   rv = NS_URIChainHasFlags(aTargetURI,
-                           nsIProtocolHandler::URI_SCHEME_NOT_SELF_LINKABLE,
+                           nsIProtocolHandler153::URI_SCHEME_NOT_SELF_LINKABLE,
                            &denySameSchemeLinks);
   if (NS_FAILED(rv)) return rv;
 
@@ -979,7 +979,7 @@ nsresult nsScriptSecurityManager::CheckLoadURIFlags(
 
   // Check for system target URI.
   rv = DenyAccessIfURIHasFlags(aTargetURI,
-                               nsIProtocolHandler::URI_DANGEROUS_TO_LOAD);
+                               nsIProtocolHandler153::URI_DANGEROUS_TO_LOAD);
   if (NS_FAILED(rv)) {
     // Deny access, since the origin principal is not system
     if (reportErrors) {
@@ -993,7 +993,7 @@ nsresult nsScriptSecurityManager::CheckLoadURIFlags(
   // the source URI to load them.
   bool targetURIIsWebExtensionResource = false;
   rv = NS_URIChainHasFlags(aTargetURI,
-                           nsIProtocolHandler::URI_IS_WEBEXTENSION_RESOURCE,
+                           nsIProtocolHandler153::URI_IS_WEBEXTENSION_RESOURCE,
                            &targetURIIsWebExtensionResource);
   NS_ENSURE_SUCCESS(rv, rv);
   if (targetURIIsWebExtensionResource) {
@@ -1012,7 +1012,7 @@ nsresult nsScriptSecurityManager::CheckLoadURIFlags(
 
   // Check for chrome target URI
   bool targetURIIsUIResource = false;
-  rv = NS_URIChainHasFlags(aTargetURI, nsIProtocolHandler::URI_IS_UI_RESOURCE,
+  rv = NS_URIChainHasFlags(aTargetURI, nsIProtocolHandler153::URI_IS_UI_RESOURCE,
                            &targetURIIsUIResource);
   NS_ENSURE_SUCCESS(rv, rv);
   if (targetURIIsUIResource) {
@@ -1024,7 +1024,7 @@ nsresult nsScriptSecurityManager::CheckLoadURIFlags(
     if (aFlags & nsIScriptSecurityManager::ALLOW_CHROME) {
       bool sourceIsUIResource = false;
       rv = NS_URIChainHasFlags(aSourceBaseURI,
-                               nsIProtocolHandler::URI_IS_UI_RESOURCE,
+                               nsIProtocolHandler153::URI_IS_UI_RESOURCE,
                                &sourceIsUIResource);
       NS_ENSURE_SUCCESS(rv, rv);
       if (sourceIsUIResource) {
@@ -1047,7 +1047,7 @@ nsresult nsScriptSecurityManager::CheckLoadURIFlags(
           return NS_ERROR_DOM_BAD_URI;
         }
 
-        nsCOMPtr<nsIResProtocolHandler> rph = do_QueryInterface(ph);
+        nsCOMPtr<nsIResProtocolHandler153> rph = do_QueryInterface(ph);
         if (!rph) {
           return NS_ERROR_DOM_BAD_URI;
         }
@@ -1092,7 +1092,7 @@ nsresult nsScriptSecurityManager::CheckLoadURIFlags(
 
   // Check for target URI pointing to a file
   bool targetURIIsLocalFile = false;
-  rv = NS_URIChainHasFlags(aTargetURI, nsIProtocolHandler::URI_IS_LOCAL_FILE,
+  rv = NS_URIChainHasFlags(aTargetURI, nsIProtocolHandler153::URI_IS_LOCAL_FILE,
                            &targetURIIsLocalFile);
   NS_ENSURE_SUCCESS(rv, rv);
   if (targetURIIsLocalFile) {
@@ -1123,11 +1123,11 @@ nsresult nsScriptSecurityManager::CheckLoadURIFlags(
     // is handled by the caller which is just delegating to us as a helper.
     bool hasSubsumersFlag = false;
     NS_URIChainHasFlags(aTargetBaseURI,
-                        nsIProtocolHandler::URI_LOADABLE_BY_SUBSUMERS,
+                        nsIProtocolHandler153::URI_LOADABLE_BY_SUBSUMERS,
                         &hasSubsumersFlag);
     bool hasLoadableByAnyone = false;
     NS_URIChainHasFlags(aTargetBaseURI,
-                        nsIProtocolHandler::URI_LOADABLE_BY_ANYONE,
+                        nsIProtocolHandler153::URI_LOADABLE_BY_ANYONE,
                         &hasLoadableByAnyone);
     MOZ_ASSERT(hasLoadableByAnyone || hasSubsumersFlag,
                "why do we get here and do not have any of the two flags set?");

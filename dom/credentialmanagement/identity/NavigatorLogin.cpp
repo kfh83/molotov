@@ -88,7 +88,7 @@ nsresult NavigatorLogin::SetLoginStatus(nsIPrincipal* aPrincipal,
                                         LoginStatus aStatus) {
   MOZ_ASSERT(XRE_IsParentProcess());
 
-  nsCOMPtr<nsIPermissionManager> permMgr =
+  nsCOMPtr<nsIPermissionManager153> permMgr =
       components::PermissionManager::Service();
   if (!permMgr) {
     return NS_ERROR_NOT_AVAILABLE;
@@ -130,7 +130,7 @@ nsresult NavigatorLogin::ParseLoginStatusHeader(const nsACString& aStatus,
 
 // static
 nsresult GetLoginStatus(nsIPrincipal* aPrincipal, Maybe<LoginStatus>& aStatus) {
-  nsCOMPtr<nsIPermissionManager> permMgr =
+  nsCOMPtr<nsIPermissionManager153> permMgr =
       components::PermissionManager::Service();
   if (!permMgr) {
     aStatus = Nothing();

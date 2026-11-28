@@ -383,8 +383,8 @@ void MediaTransportHandlerSTS::CreateIceCtx(const std::string& aName) {
         static bool globalInitDone = false;
         if (!globalInitDone) {
           // Ensure the DNS service is initted for the first time on main
-          DebugOnly<RefPtr<nsIDNSService>> dnsService =
-              RefPtr<nsIDNSService>(nsDNSService::GetXPCOMSingleton());
+          DebugOnly<RefPtr<nsIDNSService153>> dnsService =
+              RefPtr<nsIDNSService153>(nsDNSService::GetXPCOMSingleton());
           MOZ_ASSERT(dnsService.value);
           mStsThread->Dispatch(
               WrapRunnableNM(&NrIceCtx::InitializeGlobals, GetGlobalConfig()),

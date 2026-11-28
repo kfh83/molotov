@@ -20,6 +20,7 @@
 #include "nsTArray.h"
 
 class nsISocketTransport;
+class nsISocketTransport153;
 
 namespace mozilla::net {
 
@@ -93,7 +94,7 @@ class WebrtcTCPSocket : public nsIHttpUpgradeListener,
   nsCOMPtr<nsIAuthPromptProvider> mAuthProvider;
 
   // Indicates that the channel is CONNECTed
-  nsCOMPtr<nsISocketTransport> mTransport;
+  nsCOMPtr<nsISocketTransport153> mTransport;
   nsCOMPtr<nsIAsyncInputStream> mSocketIn;
   nsCOMPtr<nsIAsyncOutputStream> mSocketOut;
   nsCOMPtr<nsIEventTarget> mMainThread;

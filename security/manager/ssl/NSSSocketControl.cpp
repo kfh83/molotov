@@ -48,7 +48,8 @@ NSSSocketControl::NSSSocketControl(
       mProviderTlsFlags(providerTlsFlags),
       mSocketCreationTimestamp(TimeStamp::Now()),
       mPlaintextBytesRead(0),
-      mClaimed(!(providerFlags & nsISocketProvider::IS_SPECULATIVE_CONNECTION)),
+      mClaimed(
+          !(providerFlags & nsISocketProvider153::IS_SPECULATIVE_CONNECTION)),
       mClientAuthCertificateRequest(Nothing()),
       mBrowserId(0) {}
 
@@ -88,11 +89,11 @@ void NSSSocketControl::NoteTimeUntilReady() {
   mNotedTimeUntilReady = true;
 
   auto duration = TimeStamp::Now() - mSocketCreationTimestamp;
-  if (!(mProviderFlags & nsISocketProvider::IS_RETRY)) {
+  if (!(mProviderFlags & nsISocketProvider153::IS_RETRY)) {
     glean::ssl::time_until_ready_first_try.AccumulateRawDuration(duration);
   }
 
-  if (mProviderFlags & nsISocketProvider::BE_CONSERVATIVE) {
+  if (mProviderFlags & nsISocketProvider153::BE_CONSERVATIVE) {
     glean::ssl::time_until_ready_conservative.AccumulateRawDuration(duration);
   }
 
@@ -657,13 +658,13 @@ NSSSocketControl::GetPeerId(nsACString& aResult) {
   }
 
   if (mProviderFlags &
-      nsISocketProvider::ANONYMOUS_CONNECT) {  // See bug 466080
+      nsISocketProvider153::ANONYMOUS_CONNECT) {  // See bug 466080
     mPeerId.AppendLiteral("anon:");
   }
-  if (mProviderFlags & nsISocketProvider::NO_PERMANENT_STORAGE) {
+  if (mProviderFlags & nsISocketProvider153::NO_PERMANENT_STORAGE) {
     mPeerId.AppendLiteral("private:");
   }
-  if (mProviderFlags & nsISocketProvider::BE_CONSERVATIVE) {
+  if (mProviderFlags & nsISocketProvider153::BE_CONSERVATIVE) {
     mPeerId.AppendLiteral("beConservative:");
   }
 

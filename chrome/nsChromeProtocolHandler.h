@@ -16,12 +16,14 @@
    {0x8c, 0xd0, 0x00, 0x60, 0xb0, 0xfc, 0x14, 0xa3}}
 
 class nsChromeProtocolHandler final : public nsIProtocolHandler,
+                                      public nsIProtocolHandler153,
                                       public nsSupportsWeakReference {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
 
   // nsIProtocolHandler methods:
-  NS_DECL_NSIPROTOCOLHANDLER
+  NS_DECL_NSIPROTOCOLHANDLER153
+  NS_DECL_NSIPROTOCOLHANDLER_52ADAPTERS
 
   // nsChromeProtocolHandler methods:
   nsChromeProtocolHandler() = default;

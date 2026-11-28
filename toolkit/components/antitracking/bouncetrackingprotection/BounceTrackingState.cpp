@@ -454,7 +454,7 @@ nsresult BounceTrackingState::OnDocumentStartRequest(nsIChannel* aChannel) {
   NS_ENSURE_SUCCESS(rv, rv);
 
   if (mozilla::net::SchemeIsHttpOrHttps(channelURI)) {
-    nsCOMPtr<nsIEffectiveTLDService> tldService =
+    nsCOMPtr<nsIEffectiveTLDService153> tldService =
         do_GetService(NS_EFFECTIVETLDSERVICE_CONTRACTID, &rv);
     NS_ENSURE_SUCCESS(rv, rv);
 

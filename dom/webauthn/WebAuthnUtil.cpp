@@ -205,7 +205,7 @@ bool IsWebAuthnAllowedForTransportSecurityInfo(
 // ASCII host names.
 bool IsRegistrableDomainSuffixOfOrEqualTo(const nsACString& aQuery,
                                           const nsACString& aReference) {
-  nsCOMPtr<nsIEffectiveTLDService> tldService =
+  nsCOMPtr<nsIEffectiveTLDService153> tldService =
       mozilla::components::EffectiveTLD::Service();
   if (!tldService) {
     return false;
@@ -310,7 +310,7 @@ static bool ExtensionCanClaimRpId(const nsCOMPtr<nsIPrincipal>& aPrincipal,
   }
 
   // Condition (2)
-  nsCOMPtr<nsIEffectiveTLDService> tldService =
+  nsCOMPtr<nsIEffectiveTLDService153> tldService =
       mozilla::components::EffectiveTLD::Service();
   if (!tldService) {
     return false;

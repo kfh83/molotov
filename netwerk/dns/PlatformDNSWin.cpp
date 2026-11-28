@@ -27,7 +27,7 @@ namespace mozilla::net {
   MOZ_LOG(gGetAddrInfoLog, LogLevel::Debug, ("[DNS]: " msg, ##__VA_ARGS__))
 
 nsresult ResolveHTTPSRecordImpl(const nsACString& aHost,
-                                nsIDNSService::DNSFlags aFlags,
+                                nsIDNSService153::DNSFlags aFlags,
                                 TypeRecordResultType& aResult, uint32_t& aTTL) {
   nsAutoCString host(aHost);
   PDNS_RECORD result = nullptr;
@@ -42,7 +42,7 @@ nsresult ResolveHTTPSRecordImpl(const nsACString& aHost,
   TimeStamp startTime = TimeStamp::Now();
 
   DNS_STATUS status =
-      DnsQuery_A(host.get(), nsIDNSService::RESOLVE_TYPE_HTTPSSVC,
+      DnsQuery_A(host.get(), nsIDNSService153::RESOLVE_TYPE_HTTPSSVC,
                  DNS_QUERY_STANDARD, nullptr, &result, nullptr);
 
   mozilla::glean::networking::dns_native_https_call_time.AccumulateRawDuration(
@@ -66,7 +66,7 @@ nsresult ResolveHTTPSRecordImpl(const nsACString& aHost,
       if (strcmp(current->pName, aHost.get()) != 0) {
         continue;
       }
-      if (current->wType == nsIDNSService::RESOLVE_TYPE_HTTPSSVC) {
+      if (current->wType == nsIDNSService153::RESOLVE_TYPE_HTTPSSVC) {
         const unsigned char* ptr = (const unsigned char*)&(current->Data);
         struct SVCB parsed;
         nsresult rv = DNSPacket::ParseHTTPS(current->wDataLength, parsed, 0,

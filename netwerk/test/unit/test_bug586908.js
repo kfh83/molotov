@@ -11,7 +11,10 @@ var httpserv = null;
 
 ChromeUtils.defineLazyGetter(this, "systemSettings", function () {
   return {
-    QueryInterface: ChromeUtils.generateQI(["nsISystemProxySettings"]),
+    QueryInterface: ChromeUtils.generateQI([
+      "nsISystemProxySettings",
+      "nsISystemProxySettings153",
+    ]),
 
     mainThreadOnly: true,
     PACURI: "http://localhost:" + httpserv.identity.primaryPort + "/redirect",

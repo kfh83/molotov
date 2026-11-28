@@ -183,14 +183,14 @@ async function dnsLookup(hostname, resolveCanonicalName = false) {
       },
     };
     let dnsFlags =
-      Ci.nsIDNSService.RESOLVE_TRR_DISABLED_MODE |
+      Ci.nsIDNSService153.RESOLVE_TRR_DISABLED_MODE |
       Ci.nsIDNSService.RESOLVE_DISABLE_IPV6 |
       Ci.nsIDNSService.RESOLVE_BYPASS_CACHE |
       Ci.nsIDNSService.RESOLVE_CANONICAL_NAME;
     try {
-      request = Services.dns.asyncResolve(
+      request = Services.dns.asyncResolve153(
         hostname,
-        Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+        Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
         dnsFlags,
         null,
         listener,

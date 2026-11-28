@@ -29,8 +29,8 @@ class SubstitutingProtocolHandler {
                                        bool aEnforceFileOrJar = true);
 
   NS_INLINE_DECL_THREADSAFE_REFCOUNTING(SubstitutingProtocolHandler);
-  NS_DECL_NON_VIRTUAL_NSIPROTOCOLHANDLER;
-  NS_DECL_NON_VIRTUAL_NSISUBSTITUTINGPROTOCOLHANDLER;
+  NS_DECL_NON_VIRTUAL_NSIPROTOCOLHANDLER153;
+  NS_DECL_NON_VIRTUAL_NSISUBSTITUTINGPROTOCOLHANDLER153;
 
   bool HasSubstitution(const nsACString& aRoot) const {
     AutoReadLock lock(const_cast<RWLock&>(mSubstitutionsLock));

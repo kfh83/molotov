@@ -445,7 +445,7 @@ function runRawTests(testArray, done, beforeTestCallback) {
   do_test_pending();
 
   var sts = Cc["@mozilla.org/network/socket-transport-service;1"].getService(
-    Ci.nsISocketTransportService
+    Ci.nsISocketTransportService153
   );
 
   var currentThread =
@@ -473,7 +473,7 @@ function runRawTests(testArray, done, beforeTestCallback) {
 
     var rawTest = testArray[testIndex];
 
-    var transport = sts.createTransport(
+    var transport = sts.createTransport153(
       [],
       rawTest.host,
       rawTest.port,

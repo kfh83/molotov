@@ -46,10 +46,14 @@ struct WifiListenerData {
       : mShouldPoll(aShouldPoll) {}
 };
 
-class nsWifiMonitor final : public nsIWifiMonitor, public nsIObserver {
+class nsWifiMonitor final : public nsIWifiMonitor,
+                            public nsIWifiMonitor153,
+                            public nsIObserver {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIWIFIMONITOR
+  NS_DECL_NSIWIFIMONITOR153
+  // nsIWifiMonitor (52); StopWatching is declared above.
+  NS_IMETHOD StartWatching(nsIWifiListener* aListener) override;
   NS_DECL_NSIOBSERVER
 
   explicit nsWifiMonitor(

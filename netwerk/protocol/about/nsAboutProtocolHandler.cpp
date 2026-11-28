@@ -30,7 +30,10 @@ static NS_DEFINE_CID(kNestedAboutURICID, NS_NESTEDABOUTURI_CID);
 ////////////////////////////////////////////////////////////////////////////////
 
 NS_IMPL_ISUPPORTS(nsAboutProtocolHandler, nsIProtocolHandler,
-                  nsIProtocolHandlerWithDynamicFlags, nsISupportsWeakReference)
+                  nsIProtocolHandler153, nsIProtocolHandlerWithDynamicFlags,
+                  nsISupportsWeakReference)
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS(nsAboutProtocolHandler)
 
 ////////////////////////////////////////////////////////////////////////////////
 // nsIProtocolHandler methods:
@@ -44,8 +47,9 @@ nsAboutProtocolHandler::GetScheme(nsACString& result) {
 NS_IMETHODIMP
 nsAboutProtocolHandler::GetFlagsForURI(nsIURI* aURI, uint32_t* aFlags) {
   // First use the default (which is "unsafe for content"):
-  *aFlags = URI_NORELATIVE | URI_NOAUTH | URI_DANGEROUS_TO_LOAD |
-            URI_SCHEME_NOT_SELF_LINKABLE;
+  *aFlags = nsIProtocolHandler153::URI_NORELATIVE | nsIProtocolHandler153::URI_NOAUTH |
+            nsIProtocolHandler153::URI_DANGEROUS_TO_LOAD |
+            nsIProtocolHandler153::URI_SCHEME_NOT_SELF_LINKABLE;
 
   // Now try to see if this URI overrides the default:
   nsCOMPtr<nsIAboutModule> aboutMod;
@@ -62,13 +66,13 @@ nsAboutProtocolHandler::GetFlagsForURI(nsIURI* aURI, uint32_t* aFlags) {
   // Secure (https) pages can load safe about pages without becoming
   // mixed content.
   if (aboutModuleFlags & nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT) {
-    *aFlags |= URI_IS_POTENTIALLY_TRUSTWORTHY;
+    *aFlags |= nsIProtocolHandler153::URI_IS_POTENTIALLY_TRUSTWORTHY;
     // about: pages can only be loaded by unprivileged principals
     // if they are marked as LINKABLE
     if (aboutModuleFlags & nsIAboutModule::MAKE_LINKABLE) {
       // Replace URI_DANGEROUS_TO_LOAD with URI_LOADABLE_BY_ANYONE.
-      *aFlags &= ~URI_DANGEROUS_TO_LOAD;
-      *aFlags |= URI_LOADABLE_BY_ANYONE;
+      *aFlags &= ~nsIProtocolHandler153::URI_DANGEROUS_TO_LOAD;
+      *aFlags |= nsIProtocolHandler153::URI_LOADABLE_BY_ANYONE;
     }
   }
   return NS_OK;
@@ -225,7 +229,9 @@ nsAboutProtocolHandler::AllowPort(int32_t port, const char* scheme,
 // Safe about protocol handler impl
 
 NS_IMPL_ISUPPORTS(nsSafeAboutProtocolHandler, nsIProtocolHandler,
-                  nsISupportsWeakReference)
+                  nsIProtocolHandler153, nsISupportsWeakReference)
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS(nsSafeAboutProtocolHandler)
 
 // nsIProtocolHandler methods:
 

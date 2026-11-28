@@ -172,7 +172,9 @@ static nsresult StreamDefaultFavicon(nsIURI* aURI, nsILoadInfo* aLoadInfo,
 }
 
 NS_IMPL_ISUPPORTS(PageIconProtocolHandler, nsIProtocolHandler,
-                  nsISupportsWeakReference);
+                  nsIProtocolHandler153, nsISupportsWeakReference);
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS(PageIconProtocolHandler)
 
 NS_IMETHODIMP PageIconProtocolHandler::GetScheme(nsACString& aScheme) {
   aScheme.AssignLiteral(PAGE_ICON_SCHEME);

@@ -138,17 +138,17 @@ struct ParamTraits<nsITRRSkipReason::value>
           nsITRRSkipReason::value::eLAST_VALUE> {};
 
 template <>
-struct ParamTraits<nsIDNSService::DNSFlags>
+struct ParamTraits<nsIDNSService153::DNSFlags>
     : public BitFlagsEnumSerializer<
-          nsIDNSService::DNSFlags, nsIDNSService::DNSFlags::ALL_DNSFLAGS_BITS> {
+          nsIDNSService153::DNSFlags, nsIDNSService153::DNSFlags::ALL_DNSFLAGS_BITS> {
 };
 
 template <>
-struct ParamTraits<nsIDNSService::ResolverMode>
+struct ParamTraits<nsIDNSService153::ResolverMode>
     : public ContiguousEnumSerializerInclusive<
-          nsIDNSService::ResolverMode,
-          nsIDNSService::ResolverMode::MODE_NATIVEONLY,
-          nsIDNSService::ResolverMode::MODE_TRROFF> {};
+          nsIDNSService153::ResolverMode,
+          nsIDNSService153::ResolverMode::MODE_NATIVEONLY,
+          nsIDNSService153::ResolverMode::MODE_TRROFF> {};
 
 template <>
 struct ParamTraits<nsIClassOfService153::FetchPriority>

@@ -171,7 +171,7 @@ function testIpv4() {
   };
   do_timeout(connectTimeout, function(){ serv.timeoutCallback('testIpv4'); });*/
 
-  testDataStore.transport = sts.createTransport(
+  testDataStore.transport = sts.createTransport153(
     [],
     "127.0.0.1",
     serv.port,
@@ -200,7 +200,7 @@ function testIpv4() {
  */
 function run_test() {
   sts = Cc["@mozilla.org/network/socket-transport-service;1"].getService(
-    Ci.nsISocketTransportService
+    Ci.nsISocketTransportService153
   );
   serv = new TestServer();
 

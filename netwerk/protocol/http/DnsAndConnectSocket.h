@@ -140,7 +140,7 @@ class DnsAndConnectSocket final : public ConnectionAttempt,
     nsCString mHost;
     nsCOMPtr<nsICancelable> mDNSRequest;
     nsCOMPtr<nsIDNSAddrRecord> mDNSRecord;
-    nsIDNSService::DNSFlags mDnsFlags = nsIDNSService::RESOLVE_DEFAULT_FLAGS;
+    nsIDNSService153::DNSFlags mDnsFlags = nsIDNSService153::RESOLVE_DEFAULT_FLAGS;
     bool mRetryWithDifferentIPFamily = false;
     bool mResetFamilyPreference = false;
     bool mSkipDnsResolution = false;

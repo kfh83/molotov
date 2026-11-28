@@ -123,10 +123,11 @@
                   : (_to)->SetParentProcessChannelHandle(aValue);              \
   }
 
-class nsAboutCache final : public nsIAboutModule {
+class nsAboutCache final : public nsIAboutModule153 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIABOUTMODULE
+  NS_DECL_NSIABOUTMODULE153
 
   nsAboutCache() = default;
 

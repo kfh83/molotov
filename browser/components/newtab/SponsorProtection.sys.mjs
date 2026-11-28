@@ -10,7 +10,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "ProxyService",
   "@mozilla.org/network/protocol-proxy-service;1",
-  Ci.nsIProtocolProxyService
+  Ci.nsIProtocolProxyService153
 );
 
 ChromeUtils.defineLazyGetter(lazy, "logConsole", function () {
@@ -126,7 +126,7 @@ export class _SponsorProtection {
   #addObserverAndChannelFilter() {
     Services.obs.addObserver(this, HTTP_STOP_REQUEST_TOPIC);
 
-    lazy.ProxyService.registerChannelFilter(this, 0);
+    lazy.ProxyService.registerChannelFilter153(this, 0);
     this.#observerAndFilterAdded = true;
     lazy.logConsole.debug("Added observer and channel filter.");
   }
@@ -138,7 +138,7 @@ export class _SponsorProtection {
   #removeObserverAndChannelFilter() {
     Services.obs.removeObserver(this, HTTP_STOP_REQUEST_TOPIC);
 
-    lazy.ProxyService.unregisterChannelFilter(this);
+    lazy.ProxyService.unregisterChannelFilter153(this);
     this.#observerAndFilterAdded = false;
     lazy.logConsole.debug("Removed observer and channel filter.");
   }
@@ -204,7 +204,7 @@ export class _SponsorProtection {
     );
   }
 
-  /* nsIProtocolProxyChannelFilter */
+  /* nsIProtocolProxyChannelFilter153 */
 
   /**
    * Checks a created nsIChannel to see if it qualifies for proxying. If it
@@ -214,7 +214,7 @@ export class _SponsorProtection {
    * @param {nsIProxyInfo} proxyInfo
    * @param {nsIProxyProtocolFilterResult} callback
    */
-  applyFilter(channel, proxyInfo, callback) {
+  applyFilter153(channel, proxyInfo, callback) {
     const { browsingContext } = channel.loadInfo;
     let browser = browsingContext?.top.embedderElement;
     if (!browser || !this.#protectedBrowsers.has(browser)) {
@@ -230,7 +230,7 @@ export class _SponsorProtection {
 
   QueryInterface = ChromeUtils.generateQI([
     Ci.nsIObserver,
-    Ci.nsIProtocolProxyChannelFilter,
+    Ci.nsIProtocolProxyChannelFilter153,
   ]);
 }
 

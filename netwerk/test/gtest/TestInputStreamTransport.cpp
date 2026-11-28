@@ -16,7 +16,7 @@ void CreateStream(already_AddRefed<nsIInputStream> aSource,
   nsCOMPtr<nsIInputStream> source = std::move(aSource);
 
   nsresult rv;
-  nsCOMPtr<nsIStreamTransportService> sts =
+  nsCOMPtr<nsIStreamTransportService153> sts =
       do_GetService(kStreamTransportServiceCID, &rv);
   ASSERT_EQ(NS_OK, rv);
 

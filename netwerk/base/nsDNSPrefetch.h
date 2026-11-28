@@ -39,21 +39,21 @@ class nsDNSPrefetch final : public nsIDNSListener {
   const mozilla::TimeStamp& StartTimestamp() const { return mStartTimestamp; }
   const mozilla::TimeStamp& EndTimestamp() const { return mEndTimestamp; }
 
-  static nsresult Initialize(nsIDNSService* aDNSService);
+  static nsresult Initialize(nsIDNSService153* aDNSService);
   static nsresult Shutdown();
 
   // Call one of the following methods to start the Prefetch.
   nsresult PrefetchHigh(
-      nsIDNSService::DNSFlags = nsIDNSService::RESOLVE_DEFAULT_FLAGS);
+      nsIDNSService153::DNSFlags = nsIDNSService153::RESOLVE_DEFAULT_FLAGS);
   nsresult PrefetchMedium(
-      nsIDNSService::DNSFlags = nsIDNSService::RESOLVE_DEFAULT_FLAGS);
+      nsIDNSService153::DNSFlags = nsIDNSService153::RESOLVE_DEFAULT_FLAGS);
   nsresult PrefetchLow(
-      nsIDNSService::DNSFlags = nsIDNSService::RESOLVE_DEFAULT_FLAGS);
+      nsIDNSService153::DNSFlags = nsIDNSService153::RESOLVE_DEFAULT_FLAGS);
 
   // High-priority prefetch that issues two per-family lookups (A and AAAA)
   // instead of one AF_UNSPEC lookup, matching what Happy Eyeballs does so HE
   // can reuse them. A family is skipped if its aSkip* flag is set.
-  nsresult PrefetchHighPerFamily(nsIDNSService::DNSFlags aFlags, bool aSkipIPv4,
+  nsresult PrefetchHighPerFamily(nsIDNSService153::DNSFlags aFlags, bool aSkipIPv4,
                                  bool aSkipIPv6);
 
   nsresult FetchHTTPSSVC(
@@ -73,7 +73,7 @@ class nsDNSPrefetch final : public nsIDNSListener {
   // completion drives the timing and listener callback.
   bool mLookupCompleted{false};
 
-  nsresult Prefetch(nsIDNSService::DNSFlags flags);
+  nsresult Prefetch(nsIDNSService153::DNSFlags flags);
 };
 
 #endif

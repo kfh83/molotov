@@ -49,18 +49,18 @@ function run_test() {
   var flags = Ci.nsIDNSService.RESOLVE_BYPASS_CACHE;
 
   // This one will be canceled with cancelAsyncResolve.
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     hostname2,
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     flags,
     null, // resolverInfo
     listener1,
     mainThread,
     defaultOriginAttributes
   );
-  Services.dns.cancelAsyncResolve(
+  Services.dns.cancelAsyncResolve153(
     hostname2,
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     flags,
     null, // resolverInfo
     listener1,
@@ -69,9 +69,9 @@ function run_test() {
   );
 
   // This one will not be canceled.
-  requestList1NotCanceled = Services.dns.asyncResolve(
+  requestList1NotCanceled = Services.dns.asyncResolve153(
     hostname1,
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     flags,
     null, // resolverInfo
     listener1,
@@ -80,9 +80,9 @@ function run_test() {
   );
 
   // This one will be canceled with cancel(Cr.NS_ERROR_ABORT).
-  requestList1Canceled2 = Services.dns.asyncResolve(
+  requestList1Canceled2 = Services.dns.asyncResolve153(
     hostname1,
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     flags,
     null, // resolverInfo
     listener1,
@@ -92,9 +92,9 @@ function run_test() {
   requestList1Canceled2.cancel(Cr.NS_ERROR_ABORT);
 
   // This one will not be canceled.
-  requestList2NotCanceled = Services.dns.asyncResolve(
+  requestList2NotCanceled = Services.dns.asyncResolve153(
     hostname1,
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     flags,
     null, // resolverInfo
     listener2,
@@ -103,9 +103,9 @@ function run_test() {
   );
 
   // This one will be canceled with cancel(Cr.NS_ERROR_ABORT).
-  requestList2Canceled = Services.dns.asyncResolve(
+  requestList2Canceled = Services.dns.asyncResolve153(
     hostname2,
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     flags,
     null, // resolverInfo
     listener2,

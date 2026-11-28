@@ -3186,11 +3186,11 @@ Preferences.addSetting({
   deps: ["dohMode"],
   getControlConfig: (config, deps) => {
     let l10nId = "preferences-doh-overview-off";
-    if (deps.dohMode.value == Ci.nsIDNSService.MODE_NATIVEONLY) {
+    if (deps.dohMode.value == Ci.nsIDNSService153.MODE_NATIVEONLY) {
       l10nId = "preferences-doh-overview-default";
     } else if (
-      deps.dohMode.value == Ci.nsIDNSService.MODE_TRRFIRST ||
-      deps.dohMode.value == Ci.nsIDNSService.MODE_TRRONLY
+      deps.dohMode.value == Ci.nsIDNSService153.MODE_TRRFIRST ||
+      deps.dohMode.value == Ci.nsIDNSService153.MODE_TRRONLY
     ) {
       l10nId = "preferences-doh-overview-custom";
     }
@@ -3236,8 +3236,8 @@ Preferences.addSetting({
 
     let mode = Services.dns.currentTrrMode;
     if (
-      (mode == Ci.nsIDNSService.MODE_TRRFIRST ||
-        mode == Ci.nsIDNSService.MODE_TRRONLY) &&
+      (mode == Ci.nsIDNSService153.MODE_TRRFIRST ||
+        mode == Ci.nsIDNSService153.MODE_TRRONLY) &&
       lazy.gParentalControlsService?.parentalControlsEnabled
     ) {
       l10nId = "preferences-doh-status-item-not-active";
@@ -3251,14 +3251,14 @@ Preferences.addSetting({
     } else {
       let confirmationState = Services.dns.currentTrrConfirmationState;
       if (
-        mode != Ci.nsIDNSService.MODE_TRRFIRST &&
-        mode != Ci.nsIDNSService.MODE_TRRONLY
+        mode != Ci.nsIDNSService153.MODE_TRRFIRST &&
+        mode != Ci.nsIDNSService153.MODE_TRRONLY
       ) {
         l10nId = "preferences-doh-status-item-off";
       } else if (
-        confirmationState == Ci.nsIDNSService.CONFIRM_TRYING_OK ||
-        confirmationState == Ci.nsIDNSService.CONFIRM_OK ||
-        confirmationState == Ci.nsIDNSService.CONFIRM_DISABLED
+        confirmationState == Ci.nsIDNSService153.CONFIRM_TRYING_OK ||
+        confirmationState == Ci.nsIDNSService153.CONFIRM_OK ||
+        confirmationState == Ci.nsIDNSService153.CONFIRM_DISABLED
       ) {
         if (steering) {
           l10nId = "preferences-doh-status-item-active-local";
@@ -3339,14 +3339,14 @@ Preferences.addSetting({
   },
   get: (_val, deps) => {
     switch (deps.dohMode.value) {
-      case Ci.nsIDNSService.MODE_NATIVEONLY:
+      case Ci.nsIDNSService153.MODE_NATIVEONLY:
         return "default";
-      case Ci.nsIDNSService.MODE_TRRFIRST:
-      case Ci.nsIDNSService.MODE_TRRONLY:
+      case Ci.nsIDNSService153.MODE_TRRFIRST:
+      case Ci.nsIDNSService153.MODE_TRRONLY:
         return "custom";
-      case Ci.nsIDNSService.MODE_TRROFF:
-      case Ci.nsIDNSService.MODE_RESERVED1:
-      case Ci.nsIDNSService.MODE_RESERVED4:
+      case Ci.nsIDNSService153.MODE_TRROFF:
+      case Ci.nsIDNSService153.MODE_RESERVED1:
+      case Ci.nsIDNSService153.MODE_RESERVED4:
       default:
         return "off";
     }
@@ -3354,19 +3354,19 @@ Preferences.addSetting({
   set: (val, deps) => {
     if (val == "custom") {
       if (deps.dohFallbackIfCustom.value) {
-        deps.dohMode.value = Ci.nsIDNSService.MODE_TRRONLY;
+        deps.dohMode.value = Ci.nsIDNSService153.MODE_TRRONLY;
       } else {
-        deps.dohMode.value = Ci.nsIDNSService.MODE_TRRFIRST;
+        deps.dohMode.value = Ci.nsIDNSService153.MODE_TRRFIRST;
       }
     } else if (val == "off") {
-      deps.dohMode.value = Ci.nsIDNSService.MODE_TRROFF;
+      deps.dohMode.value = Ci.nsIDNSService153.MODE_TRROFF;
     } else {
-      deps.dohMode.value = Ci.nsIDNSService.MODE_NATIVEONLY;
+      deps.dohMode.value = Ci.nsIDNSService153.MODE_NATIVEONLY;
     }
 
     // When the mode is set to 0 we need to clear the URI so
     // doh-rollout can kick in.
-    if (deps.dohMode.value == Ci.nsIDNSService.MODE_NATIVEONLY) {
+    if (deps.dohMode.value == Ci.nsIDNSService153.MODE_NATIVEONLY) {
       deps.dohURL.pref.value = undefined;
       Services.prefs.clearUserPref("doh-rollout.disable-heuristics");
     }
@@ -3376,8 +3376,8 @@ Preferences.addSetting({
     // In this case, we need to update network.trr.uri to default to fallbackProviderURI.
     // This occurs when the mode is previously set to 0 (Default Protection).
     if (
-      deps.dohMode.value == Ci.nsIDNSService.MODE_TRRFIRST ||
-      deps.dohMode.value == Ci.nsIDNSService.MODE_TRRONLY
+      deps.dohMode.value == Ci.nsIDNSService153.MODE_TRRFIRST ||
+      deps.dohMode.value == Ci.nsIDNSService153.MODE_TRRONLY
     ) {
       if (!deps.dohURL.value) {
         deps.dohURL.value =
@@ -3388,7 +3388,7 @@ Preferences.addSetting({
     // Bug 1900672
     // When the mode is set to 5, clear the pref to ensure that
     // network.trr.uri is set to fallbackProviderURIwhen the mode is set to 2 or 3 afterwards
-    if (deps.dohMode.value == Ci.nsIDNSService.MODE_TRROFF) {
+    if (deps.dohMode.value == Ci.nsIDNSService153.MODE_TRROFF) {
       deps.dohURL.pref.value = undefined;
     }
   },
@@ -3416,10 +3416,10 @@ Preferences.addSetting({
   },
   get: (val, deps) => {
     // If we are in a custom mode, we need to get the value from the Setting
-    if (deps.dohMode.value == Ci.nsIDNSService.MODE_TRRONLY) {
+    if (deps.dohMode.value == Ci.nsIDNSService153.MODE_TRRONLY) {
       return true;
     }
-    if (deps.dohMode.value == Ci.nsIDNSService.MODE_TRRFIRST) {
+    if (deps.dohMode.value == Ci.nsIDNSService153.MODE_TRRFIRST) {
       return false;
     }
 
@@ -3430,10 +3430,10 @@ Preferences.addSetting({
     // Toggle the preference that controls the setting if are in a custom mode
     // This should be the only case where the checkbox is enabled, but we can be
     // careful and test.
-    if (deps.dohMode.value == Ci.nsIDNSService.MODE_TRRONLY && !val) {
-      deps.dohMode.value = Ci.nsIDNSService.MODE_TRRFIRST;
-    } else if (deps.dohMode.value == Ci.nsIDNSService.MODE_TRRFIRST && val) {
-      deps.dohMode.value = Ci.nsIDNSService.MODE_TRRONLY;
+    if (deps.dohMode.value == Ci.nsIDNSService153.MODE_TRRONLY && !val) {
+      deps.dohMode.value = Ci.nsIDNSService153.MODE_TRRFIRST;
+    } else if (deps.dohMode.value == Ci.nsIDNSService153.MODE_TRRFIRST && val) {
+      deps.dohMode.value = Ci.nsIDNSService153.MODE_TRRONLY;
     }
     // Propagate to the real preference
     return val;

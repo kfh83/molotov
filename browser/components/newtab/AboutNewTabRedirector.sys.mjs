@@ -454,7 +454,7 @@ class BaseAboutNewTabRedirector {
       Ci.nsIAboutModule.ALLOW_SCRIPT |
       Ci.nsIAboutModule.ENABLE_INDEXED_DB |
       Ci.nsIAboutModule.URI_MUST_LOAD_IN_CHILD |
-      Ci.nsIAboutModule.URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS |
+      Ci.nsIAboutModule153.URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS |
       Ci.nsIAboutModule.URI_SAFE_FOR_UNTRUSTED_CONTENT
     );
   }
@@ -463,7 +463,10 @@ class BaseAboutNewTabRedirector {
     return Services.io.newURI("chrome://browser/content/blanktab.html");
   }
 
-  QueryInterface = ChromeUtils.generateQI(["nsIAboutModule"]);
+  QueryInterface = ChromeUtils.generateQI([
+    "nsIAboutModule",
+    "nsIAboutModule153",
+  ]);
 }
 
 /**

@@ -2182,8 +2182,8 @@ mozilla::ipc::IPCResult ContentChild::RecvSetCaptivePortalState(
 }
 
 mozilla::ipc::IPCResult ContentChild::RecvSetTRRMode(
-    const nsIDNSService::ResolverMode& mode,
-    const nsIDNSService::ResolverMode& modeFromPref) {
+    const nsIDNSService153::ResolverMode& mode,
+    const nsIDNSService153::ResolverMode& modeFromPref) {
   RefPtr<net::ChildDNSService> dnsServiceChild =
       dont_AddRef(net::ChildDNSService::GetSingleton());
   if (dnsServiceChild) {

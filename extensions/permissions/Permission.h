@@ -13,11 +13,12 @@ namespace mozilla {
 
 ////////////////////////////////////////////////////////////////////////////////
 
-class Permission : public nsIPermission {
+class Permission : public nsIPermission, public nsIPermission153 {
  public:
   // nsISupports
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIPERMISSION
+  // Also implements every nsIPermission member.
+  NS_DECL_NSIPERMISSION153
 
   static already_AddRefed<Permission> Create(
       nsIPrincipal* aPrincipal, const nsACString& aType, uint32_t aCapability,

@@ -17,7 +17,7 @@ uint32_t ProtocolHandlerInfo::StaticProtocolFlags() const {
         return handler.mProtocolFlags;
       });
 #if !IS_ORIGIN_IS_FULL_SPEC_DEFINED
-  MOZ_RELEASE_ASSERT(!(flags & nsIProtocolHandler::ORIGIN_IS_FULL_SPEC),
+  MOZ_RELEASE_ASSERT(!(flags & nsIProtocolHandler153::ORIGIN_IS_FULL_SPEC),
                      "ORIGIN_IS_FULL_SPEC is unsupported but used");
 #endif
   return flags;
@@ -40,14 +40,14 @@ nsresult ProtocolHandlerInfo::DynamicProtocolFlags(nsIURI* aURI,
   // If we're querying dynamic flags, we'll need to fetch the actual xpcom
   // component in order to check them.
   if (HasDynamicFlags()) {
-    nsCOMPtr<nsIProtocolHandler> handler = Handler();
+    nsCOMPtr<nsIProtocolHandler153> handler = Handler();
     if (nsCOMPtr<nsIProtocolHandlerWithDynamicFlags> dynamic =
             do_QueryInterface(handler)) {
       nsresult rv = dynamic->GetFlagsForURI(aURI, aFlags);
       NS_ENSURE_SUCCESS(rv, rv);
       MOZ_DIAGNOSTIC_ASSERT(
-          (StaticProtocolFlags() & ~nsIProtocolHandler::DYNAMIC_URI_FLAGS) ==
-              (*aFlags & ~nsIProtocolHandler::DYNAMIC_URI_FLAGS),
+          (StaticProtocolFlags() & ~nsIProtocolHandler153::DYNAMIC_URI_FLAGS) ==
+              (*aFlags & ~nsIProtocolHandler153::DYNAMIC_URI_FLAGS),
           "only DYNAMIC_URI_FLAGS may be changed by a "
           "nsIProtocolHandlerWithDynamicFlags implementation");
       return NS_OK;
@@ -67,10 +67,10 @@ bool ProtocolHandlerInfo::HasDynamicFlags() const {
       [&](const RuntimeProtocolHandler&) { return false; });
 }
 
-already_AddRefed<nsIProtocolHandler> ProtocolHandlerInfo::Handler() const {
+already_AddRefed<nsIProtocolHandler153> ProtocolHandlerInfo::Handler() const {
   MOZ_ASSERT(NS_IsMainThread());
 
-  nsCOMPtr<nsIProtocolHandler> retval;
+  nsCOMPtr<nsIProtocolHandler153> retval;
   mInner.match(
       [&](const xpcom::StaticProtocolHandler* handler) {
         retval = handler->Module().GetService();

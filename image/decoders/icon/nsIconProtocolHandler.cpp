@@ -19,7 +19,9 @@ nsIconProtocolHandler::nsIconProtocolHandler() = default;
 nsIconProtocolHandler::~nsIconProtocolHandler() = default;
 
 NS_IMPL_ISUPPORTS(nsIconProtocolHandler, nsIProtocolHandler,
-                  nsISupportsWeakReference)
+                  nsIProtocolHandler153, nsISupportsWeakReference)
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS(nsIconProtocolHandler)
 
 ///////////////////////////////////////////////////////////////////////////////
 // nsIProtocolHandler methods:

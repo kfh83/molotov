@@ -100,10 +100,21 @@ nsresult nsResProtocolHandler::GetApkURI(nsACString& aResult) {
 //----------------------------------------------------------------------------
 
 NS_IMPL_QUERY_INTERFACE(nsResProtocolHandler, nsIResProtocolHandler,
-                        nsISubstitutingProtocolHandler, nsIProtocolHandler,
-                        nsISupportsWeakReference)
+                        nsIResProtocolHandler153,
+                        nsISubstitutingProtocolHandler,
+                        nsISubstitutingProtocolHandler153, nsIProtocolHandler,
+                        nsIProtocolHandler153, nsISupportsWeakReference)
 NS_IMPL_ADDREF_INHERITED(nsResProtocolHandler, SubstitutingProtocolHandler)
 NS_IMPL_RELEASE_INHERITED(nsResProtocolHandler, SubstitutingProtocolHandler)
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS_EXCEPT_NEWURI(nsResProtocolHandler)
+
+NS_IMETHODIMP
+nsResProtocolHandler::NewURI(const nsACString& aSpec, const char* aCharset,
+                             nsIURI* aBaseURI, nsIURI** aResult) {
+  return SubstitutingProtocolHandler::NewURI(aSpec, aCharset, aBaseURI,
+                                             aResult);
+}
 
 NS_IMETHODIMP
 nsResProtocolHandler::AllowContentToAccess(nsIURI* aURI, bool* aResult) {
@@ -117,13 +128,13 @@ nsResProtocolHandler::AllowContentToAccess(nsIURI* aURI, bool* aResult) {
   rv = GetSubstitutionFlags(host, &flags);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  *aResult = flags & nsISubstitutingProtocolHandler::ALLOW_CONTENT_ACCESS;
+  *aResult = flags & nsISubstitutingProtocolHandler153::ALLOW_CONTENT_ACCESS;
   return NS_OK;
 }
 
 uint32_t nsResProtocolHandler::GetJARFlags(const nsACString& aRoot) {
   if (aRoot.Equals(kAndroid)) {
-    return nsISubstitutingProtocolHandler::RESOLVE_JAR_URI;
+    return nsISubstitutingProtocolHandler153::RESOLVE_JAR_URI;
   }
 
   // 0 implies no content access.

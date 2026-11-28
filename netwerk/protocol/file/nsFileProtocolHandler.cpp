@@ -35,7 +35,10 @@
 nsresult nsFileProtocolHandler::Init() { return NS_OK; }
 
 NS_IMPL_ISUPPORTS(nsFileProtocolHandler, nsIFileProtocolHandler,
-                  nsIProtocolHandler, nsISupportsWeakReference)
+                  nsIFileProtocolHandler153, nsIProtocolHandler,
+                  nsIProtocolHandler153, nsISupportsWeakReference)
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS(nsFileProtocolHandler)
 
 //-----------------------------------------------------------------------------
 // nsIProtocolHandler methods:

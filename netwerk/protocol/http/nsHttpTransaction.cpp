@@ -1402,7 +1402,7 @@ void nsHttpTransaction::MaybeReportFailedSVCDomain(
     return;
   }
 
-  nsCOMPtr<nsIDNSService> dns = do_GetService(NS_DNSSERVICE_CONTRACTID);
+  nsCOMPtr<nsIDNSService153> dns = do_GetService(NS_DNSSERVICE_CONTRACTID);
   if (dns) {
     const nsCString& failedHost = aFailedConnInfo->GetRoutedHost().IsEmpty()
                                       ? aFailedConnInfo->GetOrigin()
@@ -3668,7 +3668,7 @@ nsresult nsHttpTransaction::OnHTTPSRRAvailable(
   nsCOMPtr<nsISVCBRecord> svcbRecord = aHighestPriorityRecord;
   if (!svcbRecord) {
     LOG(("  no usable record!"));
-    nsCOMPtr<nsIDNSService> dns = do_GetService(NS_DNSSERVICE_CONTRACTID);
+    nsCOMPtr<nsIDNSService153> dns = do_GetService(NS_DNSSERVICE_CONTRACTID);
     bool allRecordsExcluded = false;
     (void)record->GetAllRecordsExcluded(&allRecordsExcluded);
     if (allRecordsExcluded &&

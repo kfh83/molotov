@@ -14,7 +14,9 @@
 const gDashboard = Cc["@mozilla.org/network/dashboard;1"].getService(
   Ci.nsIDashboard
 );
-const pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService();
+const pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
+  Ci.nsIProtocolProxyService153
+);
 
 const { NodeProxyFilter } = ChromeUtils.importESModule(
   "resource://testing-common/NodeServer.sys.mjs"
@@ -68,7 +70,7 @@ async function isRecordFound(hostname) {
       for (let i = 0; i < data.entries.length; i++) {
         if (
           data.entries[i].hostname == hostname &&
-          data.entries[i].type == Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC
+          data.entries[i].type == Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC
         ) {
           found = true;
           break;
@@ -80,13 +82,13 @@ async function isRecordFound(hostname) {
 }
 
 async function do_test_with_proxy_filter(filter) {
-  pps.registerFilter(filter, 10);
+  pps.registerFilter153(filter, 10);
 
   let chan = makeChan(`https://service.com/`);
   await channelOpenPromise(chan, CL_EXPECT_LATE_FAILURE | CL_ALLOW_UNKNOWN_CL);
 
   let found = await isRecordFound("service.com");
-  pps.unregisterFilter(filter);
+  pps.unregisterFilter153(filter);
 
   return found;
 }

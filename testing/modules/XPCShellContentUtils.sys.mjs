@@ -29,7 +29,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 XPCOMUtils.defineLazyServiceGetters(lazy, {
   proxyService: [
     "@mozilla.org/network/protocol-proxy-service;1",
-    Ci.nsIProtocolProxyService,
+    Ci.nsIProtocolProxyService153,
   ],
 });
 
@@ -402,7 +402,7 @@ export var XPCShellContentUtils = {
       }
 
       const proxyFilter = {
-        proxyInfo: lazy.proxyService.newProxyInfo(
+        proxyInfo: lazy.proxyService.newProxyInfo153(
           "http",
           serverHost,
           serverPort,
@@ -413,7 +413,7 @@ export var XPCShellContentUtils = {
           null
         ),
 
-        applyFilter(channel, defaultProxyInfo, callback) {
+        applyFilter153(channel, defaultProxyInfo, callback) {
           if (hostsSet.has(channel.URI.host)) {
             callback.onProxyFilterResult(this.proxyInfo);
           } else {
@@ -422,9 +422,9 @@ export var XPCShellContentUtils = {
         },
       };
 
-      lazy.proxyService.registerChannelFilter(proxyFilter, 0);
+      lazy.proxyService.registerChannelFilter153(proxyFilter, 0);
       this.currentScope.registerCleanupFunction(() => {
-        lazy.proxyService.unregisterChannelFilter(proxyFilter);
+        lazy.proxyService.unregisterChannelFilter153(proxyFilter);
       });
     }
 

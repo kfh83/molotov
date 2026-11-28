@@ -69,8 +69,8 @@ static LazyLogModule gNotifyAddrLog("nsNotifyAddr");
 // milliseconds
 static const unsigned int kNetworkChangeCoalescingPeriod = 1000;
 
-NS_IMPL_ISUPPORTS(nsNotifyAddrListener, nsINetworkLinkService, nsIRunnable,
-                  nsIObserver)
+NS_IMPL_ISUPPORTS(nsNotifyAddrListener, nsINetworkLinkService,
+                  nsINetworkLinkService153, nsIRunnable, nsIObserver)
 
 static Atomic<bool, MemoryOrdering::Relaxed> sHasNonLocalIPv6{true};
 
@@ -728,6 +728,6 @@ void nsNotifyAddrListener::CheckLinkStatus(void) {
 }
 
 // static
-bool nsINetworkLinkService::HasNonLocalIPv6Address() {
+bool nsINetworkLinkService153::HasNonLocalIPv6Address() {
   return sHasNonLocalIPv6;
 }

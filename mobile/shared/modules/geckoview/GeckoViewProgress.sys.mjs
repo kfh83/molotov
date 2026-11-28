@@ -18,7 +18,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "IDNService",
   "@mozilla.org/network/idn-service;1",
-  Ci.nsIIDNService
+  Ci.nsIIDNService153
 );
 
 ChromeUtils.defineESModuleGetters(lazy, {
@@ -134,7 +134,7 @@ var IdentityHandler = {
     } catch (e) {}
 
     try {
-      result.host = lazy.IDNService.convertToDisplayIDN(uri.host);
+      result.host = lazy.IDNService.convertToDisplayIDN153(uri.host);
     } catch (e) {
       result.host = uri.host;
     }

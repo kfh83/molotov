@@ -51,9 +51,9 @@ DOMAINS.forEach(domain => {
     });
 
     // Verify that loopback host names are not overridden.
-    Services.dns.asyncResolve(
+    Services.dns.asyncResolve153(
       domain,
-      Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+      Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
       0,
       null,
       listener1,
@@ -74,9 +74,9 @@ DOMAINS.forEach(domain => {
       false
     );
     let listener2 = new Listener();
-    Services.dns.asyncResolve(
+    Services.dns.asyncResolve153(
       domain,
-      Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+      Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
       0,
       null,
       listener2,

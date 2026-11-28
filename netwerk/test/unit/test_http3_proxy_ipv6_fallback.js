@@ -11,7 +11,9 @@ var { setTimeout } = ChromeUtils.importESModule(
 const { Http3ProxyFilter, NodeHTTP2Server, NodeHTTP2ProxyServer } =
   ChromeUtils.importESModule("resource://testing-common/NodeServer.sys.mjs");
 
-let pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService();
+let pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
+  Ci.nsIProtocolProxyService153
+);
 let trrServer;
 let proxyFilter;
 let proxyPort;
@@ -148,7 +150,7 @@ function channelOpenPromise(chan, flags) {
 // Test if we fallback to HTTP/2 proxy when IPv6 is blocked.
 add_task(async function test_fallback_with_speculative_connection() {
   Services.prefs.setIntPref("network.http.speculative-parallel-limit", 6);
-  pps.registerFilter(proxyFilter, 10);
+  pps.registerFilter153(proxyFilter, 10);
 
   const promises = [];
   for (let i = 1; i <= 3; i++) {
@@ -167,7 +169,7 @@ add_task(async function test_fallback_with_speculative_connection() {
     Assert.equal(buf, `response${i + 1}`);
   }
 
-  pps.unregisterFilter(proxyFilter);
+  pps.unregisterFilter153(proxyFilter);
 });
 
 add_task(async function test_fallback_without_speculative_connection() {
@@ -177,7 +179,7 @@ add_task(async function test_fallback_without_speculative_connection() {
   // eslint-disable-next-line mozilla/no-arbitrary-setTimeout
   await new Promise(resolve => setTimeout(resolve, 1000));
 
-  pps.registerFilter(proxyFilter, 10);
+  pps.registerFilter153(proxyFilter, 10);
 
   const promises = [];
   for (let i = 1; i <= 3; i++) {
@@ -196,5 +198,5 @@ add_task(async function test_fallback_without_speculative_connection() {
     Assert.equal(buf, `response${i + 1}`);
   }
 
-  pps.unregisterFilter(proxyFilter);
+  pps.unregisterFilter153(proxyFilter);
 });

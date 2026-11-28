@@ -10,9 +10,9 @@ use nserror::{nsresult, NS_ERROR_INVALID_ARG, NS_ERROR_SERVICE_NOT_AVAILABLE, NS
 use nsstring::{nsACString, nsCString};
 use thin_vec::ThinVec;
 
-use xpcom::interfaces::nsIEffectiveTLDService;
+use xpcom::interfaces::nsIEffectiveTLDService153;
 
-static ETLD_SERVICE: Mutex<Option<xpcom::RefPtr<nsIEffectiveTLDService>>> = Mutex::new(None);
+static ETLD_SERVICE: Mutex<Option<xpcom::RefPtr<nsIEffectiveTLDService153>>> = Mutex::new(None);
 
 pub struct ContentClassifierFFIEngine {
     engine: Engine,
@@ -20,7 +20,7 @@ pub struct ContentClassifierFFIEngine {
 
 #[no_mangle]
 pub unsafe extern "C" fn content_classifier_initialize_domain_resolver() -> nsresult {
-    let etld_service = match xpcom::get_service::<nsIEffectiveTLDService>(cstr!(
+    let etld_service = match xpcom::get_service::<nsIEffectiveTLDService153>(cstr!(
         "@mozilla.org/network/effective-tld-service;1"
     )) {
         Some(s) => s,

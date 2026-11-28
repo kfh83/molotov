@@ -14,15 +14,17 @@
 struct SubstitutionMapping;
 class nsResProtocolHandler final
     : public nsIResProtocolHandler,
+      public nsIResProtocolHandler153,
       public mozilla::net::SubstitutingProtocolHandler,
       public nsSupportsWeakReference {
  public:
   NS_DECL_ISUPPORTS_INHERITED
-  NS_DECL_NSIRESPROTOCOLHANDLER
+  NS_DECL_NSIRESPROTOCOLHANDLER153
 
   static already_AddRefed<nsResProtocolHandler> GetSingleton();
 
-  NS_FORWARD_NSIPROTOCOLHANDLER(mozilla::net::SubstitutingProtocolHandler::)
+  NS_FORWARD_NSIPROTOCOLHANDLER153(mozilla::net::SubstitutingProtocolHandler::)
+  NS_DECL_NSIPROTOCOLHANDLER_52ADAPTERS
 
   nsResProtocolHandler()
       : mozilla::net::SubstitutingProtocolHandler(

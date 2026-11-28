@@ -478,7 +478,7 @@ mozilla::ipc::IPCResult NeckoParent::RecvPUDPSocketConstructor(
 already_AddRefed<PDNSRequestParent> NeckoParent::AllocPDNSRequestParent(
     const nsACString& aHost, const nsACString& aTrrServer, const int32_t& aPort,
     const uint16_t& aType, const OriginAttributes& aOriginAttributes,
-    const nsIDNSService::DNSFlags& aFlags) {
+    const nsIDNSService153::DNSFlags& aFlags) {
   RefPtr<DNSRequestHandler> handler = new DNSRequestHandler();
   RefPtr<DNSRequestParent> actor = new DNSRequestParent(handler);
   return actor.forget();
@@ -488,7 +488,7 @@ mozilla::ipc::IPCResult NeckoParent::RecvPDNSRequestConstructor(
     PDNSRequestParent* aActor, const nsACString& aHost,
     const nsACString& aTrrServer, const int32_t& aPort, const uint16_t& aType,
     const OriginAttributes& aOriginAttributes,
-    const nsIDNSService::DNSFlags& aFlags) {
+    const nsIDNSService153::DNSFlags& aFlags) {
   if (!aTrrServer.IsEmpty()) {
     return IPC_FAIL(this, "Content process should not specify TRR server");
   }
@@ -505,7 +505,7 @@ mozilla::ipc::IPCResult NeckoParent::RecvSpeculativeConnect(
     PBrowserParent* aBrowser, const SerializedLoadContext& aSerialized,
     nsIURI* aURI, nsIPrincipal* aPrincipal,
     Maybe<OriginAttributes>&& aOriginAttributes, const bool& aAnonymous) {
-  nsCOMPtr<nsISpeculativeConnect> speculator(gIOService);
+  nsCOMPtr<nsISpeculativeConnect153> speculator(gIOService);
   nsCOMPtr<nsIPrincipal> principal(aPrincipal);
   if (!aURI) {
     return IPC_FAIL(this, "aURI must not be null");
@@ -532,7 +532,7 @@ mozilla::ipc::IPCResult NeckoParent::RecvSpeculativeConnect(
 mozilla::ipc::IPCResult NeckoParent::RecvHTMLDNSPrefetch(
     const nsAString& hostname, const bool& isHttps,
     const OriginAttributes& aOriginAttributes,
-    const nsIDNSService::DNSFlags& flags) {
+    const nsIDNSService153::DNSFlags& flags) {
   dom::HTMLDNSPrefetch::Prefetch(hostname, isHttps, aOriginAttributes, flags);
   return IPC_OK();
 }
@@ -549,7 +549,7 @@ mozilla::ipc::IPCResult NeckoParent::RecvHTMLDNSPrefetchBatch(
 mozilla::ipc::IPCResult NeckoParent::RecvCancelHTMLDNSPrefetch(
     const nsAString& hostname, const bool& isHttps,
     const OriginAttributes& aOriginAttributes,
-    const nsIDNSService::DNSFlags& flags, const nsresult& reason) {
+    const nsIDNSService153::DNSFlags& flags, const nsresult& reason) {
   dom::HTMLDNSPrefetch::CancelPrefetch(hostname, isHttps, aOriginAttributes,
                                        flags, reason);
   return IPC_OK();

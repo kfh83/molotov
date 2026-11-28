@@ -12,7 +12,7 @@ const CC = Components.Constructor;
 
 let protocolProxyService = Cc[
   "@mozilla.org/network/protocol-proxy-service;1"
-].getService(Ci.nsIProtocolProxyService);
+].getService(Ci.nsIProtocolProxyService153);
 
 const TEST_DOMAIN = "http://example.net";
 const TEST_PATH = "/browser/browser/components/originattributes/test/browser/";
@@ -83,16 +83,16 @@ function observeChannels(onChannel) {
   // We use a dummy proxy filter to catch all channels, even those that do not
   // generate an "http-on-modify-request" notification, such as link preconnects.
   let proxyFilter = {
-    applyFilter(aChannel, aProxy, aCallback) {
+    applyFilter153(aChannel, aProxy, aCallback) {
       // We have the channel; provide it to the callback.
       onChannel(aChannel);
       // Pass on aProxy unmodified.
       aCallback.onProxyFilterResult(aProxy);
     },
   };
-  protocolProxyService.registerChannelFilter(proxyFilter, 0);
+  protocolProxyService.registerChannelFilter153(proxyFilter, 0);
   // Return the stop() function:
-  return () => protocolProxyService.unregisterChannelFilter(proxyFilter);
+  return () => protocolProxyService.unregisterChannelFilter153(proxyFilter);
 }
 
 function startObservingChannels(aMode) {

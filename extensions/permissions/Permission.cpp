@@ -16,7 +16,7 @@ namespace mozilla {
 // Permission Implementation
 
 NS_IMPL_CLASSINFO(Permission, nullptr, 0, {0})
-NS_IMPL_ISUPPORTS_CI(Permission, nsIPermission)
+NS_IMPL_ISUPPORTS_CI(Permission, nsIPermission, nsIPermission153)
 
 Permission::Permission(nsIPrincipal* aPrincipal, const nsACString& aType,
                        uint32_t aCapability, uint32_t aExpireType,

@@ -15,11 +15,17 @@
 namespace mozilla {
 namespace net {
 
-class TLSServerSocket final : public nsServerSocket, public nsITLSServerSocket {
+class TLSServerSocket final : public nsServerSocket,
+                              public nsITLSServerSocket,
+                              public nsITLSServerSocket153 {
  public:
   NS_DECL_ISUPPORTS_INHERITED
-  NS_FORWARD_NSISERVERSOCKET(nsServerSocket::)
-  NS_DECL_NSITLSSERVERSOCKET
+  NS_FORWARD_NSISERVERSOCKET153(nsServerSocket::)
+  NS_DECL_NSITLSSERVERSOCKET153
+  // 52 nsITLSServerSocket members nsITLSServerSocket153 lacks.
+  NS_IMETHOD SetSessionCache(bool aSessionCache) override;
+  NS_IMETHOD SetCipherSuites(uint16_t* aCipherSuites,
+                             uint32_t aLength) override;
 
   // Override methods from nsServerSocket
   virtual void CreateClientTransport(PRFileDesc* clientFD,

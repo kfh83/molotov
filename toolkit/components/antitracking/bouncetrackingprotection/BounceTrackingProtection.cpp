@@ -1371,7 +1371,7 @@ nsresult BounceTrackingProtection::MaybeMigrateUserInteractionPermissions() {
   // for BTP.
 
   nsresult rv = NS_OK;
-  nsCOMPtr<nsIPermissionManager> permManager =
+  nsCOMPtr<nsIPermissionManager153> permManager =
       do_GetService(NS_PERMISSIONMANAGER_CONTRACTID, &rv);
   NS_ENSURE_SUCCESS(rv, rv);
   NS_ENSURE_TRUE(permManager, NS_ERROR_FAILURE);
@@ -1409,7 +1409,9 @@ nsresult BounceTrackingProtection::MaybeMigrateUserInteractionPermissions() {
     // The time the permission was last modified is the time of last user
     // activation.
     int64_t modificationTimeMS;
-    rv = perm->GetModificationTime(&modificationTimeMS);
+    nsCOMPtr<nsIPermission153> perm153 = do_QueryInterface(perm, &rv);
+    NS_ENSURE_SUCCESS(rv, rv);
+    rv = perm153->GetModificationTime(&modificationTimeMS);
     NS_ENSURE_SUCCESS(rv, rv);
     MOZ_ASSERT(modificationTimeMS >= since,
                "Unexpected permission modification time");

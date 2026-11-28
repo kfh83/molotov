@@ -52,8 +52,8 @@ static inline uint32_t MaxResolverThreads() {
 }  // namespace mozilla
 
 #define TRR_DISABLED(x)                       \
-  (((x) == nsIDNSService::MODE_NATIVEONLY) || \
-   ((x) == nsIDNSService::MODE_TRROFF))
+  (((x) == nsIDNSService153::MODE_NATIVEONLY) || \
+   ((x) == nsIDNSService153::MODE_TRROFF))
 
 #define MAX_NON_PRIORITY_REQUESTS 150
 
@@ -78,7 +78,7 @@ class AHostResolver {
       mozilla::net::TRRSkippedReason aReason, uint32_t aTtl, bool pb) = 0;
   virtual nsresult GetHostRecord(const nsACString& host,
                                  const nsACString& aTrrServer, uint16_t type,
-                                 nsIDNSService::DNSFlags flags, uint16_t af,
+                                 nsIDNSService153::DNSFlags flags, uint16_t af,
                                  bool pb, const nsCString& originSuffix,
                                  nsHostRecord** result) {
     return NS_ERROR_FAILURE;
@@ -120,7 +120,7 @@ class nsHostResolver : public nsISupports, public AHostResolver {
   nsresult ResolveHost(const nsACString& aHost, const nsACString& trrServer,
                        int32_t aPort, uint16_t type,
                        const mozilla::OriginAttributes& aOriginAttributes,
-                       nsIDNSService::DNSFlags flags, uint16_t af,
+                       nsIDNSService153::DNSFlags flags, uint16_t af,
                        nsResolveHostCallback* callback);
 
   nsHostRecord* InitRecord(const nsHostKey& key);
@@ -149,7 +149,7 @@ class nsHostResolver : public nsISupports, public AHostResolver {
   void DetachCallback(const nsACString& hostname, const nsACString& trrServer,
                       uint16_t type,
                       const mozilla::OriginAttributes& aOriginAttributes,
-                      nsIDNSService::DNSFlags flags, uint16_t af,
+                      nsIDNSService153::DNSFlags flags, uint16_t af,
                       nsResolveHostCallback* callback, nsresult status);
 
   /**
@@ -162,7 +162,7 @@ class nsHostResolver : public nsISupports, public AHostResolver {
   void CancelAsyncRequest(const nsACString& host, const nsACString& trrServer,
                           uint16_t type,
                           const mozilla::OriginAttributes& aOriginAttributes,
-                          nsIDNSService::DNSFlags flags, uint16_t af,
+                          nsIDNSService153::DNSFlags flags, uint16_t af,
                           nsIDNSListener* aListener, nsresult status);
 
   size_t SizeOfIncludingThis(mozilla::MallocSizeOf mallocSizeOf) const;
@@ -181,12 +181,12 @@ class nsHostResolver : public nsISupports, public AHostResolver {
                                     mozilla::net::TRRSkippedReason aReason,
                                     uint32_t aTtl, bool pb) override;
   nsresult GetHostRecord(const nsACString& host, const nsACString& trrServer,
-                         uint16_t type, nsIDNSService::DNSFlags flags,
+                         uint16_t type, nsIDNSService153::DNSFlags flags,
                          uint16_t af, bool pb, const nsCString& originSuffix,
                          nsHostRecord** result) override;
   nsresult TrrLookup_unlocked(nsHostRecord*,
                               mozilla::net::TRR* pushedTRR = nullptr) override;
-  static nsIDNSService::ResolverMode Mode();
+  static nsIDNSService153::ResolverMode Mode();
 
   virtual void MaybeRenewHostRecord(nsHostRecord* aRec) override;
 
@@ -280,7 +280,7 @@ class nsHostResolver : public nsISupports, public AHostResolver {
   already_AddRefed<nsHostRecord> FromUnspecEntry(
       nsHostRecord* aRec, const nsACString& aHost, const nsACString& aTrrServer,
       const nsACString& aOriginSuffix, uint16_t aType,
-      nsIDNSService::DNSFlags aFlags, uint16_t af, bool aPb, nsresult& aStatus)
+      nsIDNSService153::DNSFlags aFlags, uint16_t af, bool aPb, nsresult& aStatus)
       MOZ_REQUIRES(mDBLock) MOZ_REQUIRES(mQueue.mLock);
 
   enum {

@@ -81,7 +81,7 @@ bool SystemWillPromptForPermissionHint(
   // device (like GPS).  Since this is just a hint, and false negatives are
   // undesirable but false positives are terrible, only expect the prompt in
   // the wifi (common) case.
-  nsCOMPtr<nsIWifiMonitor> wifiMonitor = components::WifiMonitor::Service();
+  nsCOMPtr<nsIWifiMonitor153> wifiMonitor = components::WifiMonitor::Service();
   NS_ENSURE_TRUE(wifiMonitor, false);
   return wifiMonitor->GetHasWifiAdapter();
 }
@@ -288,7 +288,8 @@ void OpenWindowsLocationSettings(
   cancelRequest.release();
 }
 
-class LocationPermissionWifiScanListener final : public nsIWifiListener {
+class LocationPermissionWifiScanListener final : public nsIWifiListener,
+                                                 public nsIWifiListener153 {
  public:
   NS_DECL_ISUPPORTS
 
@@ -299,6 +300,12 @@ class LocationPermissionWifiScanListener final : public nsIWifiListener {
   NS_IMETHOD OnChange(const nsTArray<RefPtr<nsIWifiAccessPoint>>&) override {
     // We will remove ourselves from the nsIWifiMonitor, which is our owner.
     // Hold a strong reference to ourselves until we complete the callback.
+    RefPtr<LocationPermissionWifiScanListener> self = this;
+    return PermissionWasDecided();
+  }
+
+  // nsIWifiListener (52) form.
+  NS_IMETHOD OnChange(nsIWifiAccessPoint**, uint32_t) override {
     RefPtr<LocationPermissionWifiScanListener> self = this;
     return PermissionWasDecided();
   }
@@ -326,7 +333,8 @@ class LocationPermissionWifiScanListener final : public nsIWifiListener {
   }
 };
 
-NS_IMPL_ISUPPORTS(LocationPermissionWifiScanListener, nsIWifiListener)
+NS_IMPL_ISUPPORTS(LocationPermissionWifiScanListener, nsIWifiListener,
+                  nsIWifiListener153)
 
 }  // namespace
 
@@ -359,7 +367,8 @@ RequestLocationPermissionFromUser(BrowsingContext* aBrowsingContext,
     // geolocation permission, meaning we will not need wifi scanning, or the
     // user will deny permission, in which case no scan can be done.  We just
     // want the prompt.
-    nsCOMPtr<nsIWifiMonitor> wifiMonitor = components::WifiMonitor::Service();
+    nsCOMPtr<nsIWifiMonitor153> wifiMonitor =
+        components::WifiMonitor::Service();
     NS_ENSURE_TRUE(wifiMonitor, nullptr);
     auto listener =
         MakeRefPtr<LocationPermissionWifiScanListener>(permissionRequest);

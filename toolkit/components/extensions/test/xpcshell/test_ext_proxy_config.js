@@ -676,25 +676,25 @@ add_task(async function test_proxy_socks_remote_dns() {
   }
   // run tests
   await check_proxy_setting(
-    Ci.nsIProxyInfo.SOCKS_V4, // socksVersion
+    Ci.nsIProxyInfo153.SOCKS_V4, // socksVersion
     true, // socks4RemoteDNS
     false, // socks5RemoteDNS
     true // expectedProxyDNS
   );
   await check_proxy_setting(
-    Ci.nsIProxyInfo.SOCKS_V5, // socksVersion
+    Ci.nsIProxyInfo153.SOCKS_V5, // socksVersion
     true, // socks4RemoteDNS
     false, // socks5RemoteDNS
     false // expectedProxyDNS
   );
   await check_proxy_setting(
-    Ci.nsIProxyInfo.SOCKS_V4, // socksVersion
+    Ci.nsIProxyInfo153.SOCKS_V4, // socksVersion
     false, // socks4RemoteDNS
     true, // socks5RemoteDNS
     false // expectedProxyDNS
   );
   await check_proxy_setting(
-    Ci.nsIProxyInfo.SOCKS_V5, // socksVersion
+    Ci.nsIProxyInfo153.SOCKS_V5, // socksVersion
     false, // socks4RemoteDNS
     true, // socks5RemoteDNS
     true // expectedProxyDNS

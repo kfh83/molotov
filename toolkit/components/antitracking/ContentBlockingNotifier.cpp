@@ -137,7 +137,7 @@ void ReportBlockingToConsole(uint64_t aWindowID, nsIURI* aURI,
   }
   bool hasFlags;
   nsresult rv = NS_URIChainHasFlags(
-      aURI, nsIProtocolHandler::URI_FORBIDS_COOKIE_ACCESS, &hasFlags);
+      aURI, nsIProtocolHandler153::URI_FORBIDS_COOKIE_ACCESS, &hasFlags);
   if (NS_FAILED(rv) || hasFlags) {
     // If the protocol doesn't support cookies, no need to report them blocked.
     return;

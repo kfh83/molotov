@@ -22,7 +22,7 @@ static mozilla::LazyLogModule gNotifyAddrLog("nsAndroidNetworkLinkService");
 #define LOG(args) MOZ_LOG(gNotifyAddrLog, mozilla::LogLevel::Debug, args)
 
 NS_IMPL_ISUPPORTS(nsAndroidNetworkLinkService, nsINetworkLinkService,
-                  nsIObserver)
+                  nsINetworkLinkService153, nsIObserver)
 
 nsAndroidNetworkLinkService::nsAndroidNetworkLinkService()
     : mStatusIsKnown(false) {}
@@ -242,6 +242,6 @@ void nsAndroidNetworkLinkService::NotifyObservers(const char* aTopic,
 }
 
 // static
-bool nsINetworkLinkService::HasNonLocalIPv6Address() {
+bool nsINetworkLinkService153::HasNonLocalIPv6Address() {
   return mozilla::net::NetlinkService::HasNonLocalIPv6Address();
 }

@@ -13,7 +13,10 @@ XPCOMUtils.defineLazyServiceGetter(
 
 ChromeUtils.defineLazyGetter(this, "systemSettings", function () {
   return {
-    QueryInterface: ChromeUtils.generateQI(["nsISystemProxySettings"]),
+    QueryInterface: ChromeUtils.generateQI([
+      "nsISystemProxySettings",
+      "nsISystemProxySettings153",
+    ]),
 
     mainThreadOnly: true,
     PACURI: null,

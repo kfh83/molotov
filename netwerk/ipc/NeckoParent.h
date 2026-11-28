@@ -132,12 +132,12 @@ class NeckoParent : public PNeckoParent {
       const nsACString& aHost, const nsACString& aTrrServer,
       const int32_t& aPort, const uint16_t& aType,
       const OriginAttributes& aOriginAttributes,
-      const nsIDNSService::DNSFlags& aFlags);
+      const nsIDNSService153::DNSFlags& aFlags);
   virtual mozilla::ipc::IPCResult RecvPDNSRequestConstructor(
       PDNSRequestParent* actor, const nsACString& aHost,
       const nsACString& trrServer, const int32_t& aPort, const uint16_t& type,
       const OriginAttributes& aOriginAttributes,
-      const nsIDNSService::DNSFlags& flags) override;
+      const nsIDNSService153::DNSFlags& flags) override;
   mozilla::ipc::IPCResult RecvSpeculativeConnect(
       PBrowserParent* aBrowser, const IPC::SerializedLoadContext& aSerialized,
       nsIURI* aURI, nsIPrincipal* aPrincipal,
@@ -145,13 +145,13 @@ class NeckoParent : public PNeckoParent {
   mozilla::ipc::IPCResult RecvHTMLDNSPrefetch(
       const nsAString& hostname, const bool& isHttps,
       const OriginAttributes& aOriginAttributes,
-      const nsIDNSService::DNSFlags& flags);
+      const nsIDNSService153::DNSFlags& flags);
   mozilla::ipc::IPCResult RecvHTMLDNSPrefetchBatch(
       nsTArray<HTMLDNSPrefetchArgs>&& aPrefetches);
   mozilla::ipc::IPCResult RecvCancelHTMLDNSPrefetch(
       const nsAString& hostname, const bool& isHttps,
       const OriginAttributes& aOriginAttributes,
-      const nsIDNSService::DNSFlags& flags, const nsresult& reason);
+      const nsIDNSService153::DNSFlags& flags, const nsresult& reason);
   PWebSocketEventListenerParent* AllocPWebSocketEventListenerParent(
       const uint64_t& aInnerWindowID);
   virtual mozilla::ipc::IPCResult RecvPWebSocketEventListenerConstructor(

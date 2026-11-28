@@ -58,8 +58,8 @@ void gfxFontSrcURI::EnsureInitialized() {
   }
 
   mInheritsSecurityContext =
-      HasFlag(mURI, nsIProtocolHandler::URI_INHERITS_SECURITY_CONTEXT);
-  mSyncLoadIsOK = HasFlag(mURI, nsIProtocolHandler::URI_SYNC_LOAD_IS_OK);
+      HasFlag(mURI, nsIProtocolHandler153::URI_INHERITS_SECURITY_CONTEXT);
+  mSyncLoadIsOK = HasFlag(mURI, nsIProtocolHandler153::URI_SYNC_LOAD_IS_OK);
   mInitialized = true;
 }
 

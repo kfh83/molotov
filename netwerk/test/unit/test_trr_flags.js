@@ -38,7 +38,7 @@ add_task(async function test_canonical_flag() {
   // Disable backup connection
   Services.prefs.setBoolPref("network.dns.disableIPv6", true);
 
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRONLY);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRONLY);
 
   await new TRRDNSListener("testdomain.com", {
     expectedAnswer: "5.5.5.5",

@@ -9,7 +9,7 @@ const { MockRegistrar } = ChromeUtils.importESModule(
 );
 
 const pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
-  Ci.nsIProtocolProxyService
+  Ci.nsIProtocolProxyService153
 );
 const prefs = Services.prefs;
 
@@ -63,14 +63,14 @@ add_task(async function test_direct_with_filter_respected() {
 
   let filterCalled = false;
   const filter = {
-    QueryInterface: ChromeUtils.generateQI(["nsIProtocolProxyFilter"]),
-    applyFilter(_channel, defaultProxy, callback) {
+    QueryInterface: ChromeUtils.generateQI(["nsIProtocolProxyFilter153"]),
+    applyFilter153(_channel, defaultProxy, callback) {
       filterCalled = true;
       // Return the default (null for DIRECT).
       callback.onProxyFilterResult(defaultProxy);
     },
   };
-  pps.registerFilter(filter, 0);
+  pps.registerFilter153(filter, 0);
 
   try {
     const pi = await resolveProxy();
@@ -80,7 +80,7 @@ add_task(async function test_direct_with_filter_respected() {
     );
     Assert.equal(pi, null, "Filter returning default should still yield null");
   } finally {
-    pps.unregisterFilter(filter);
+    pps.unregisterFilter153(filter);
   }
 });
 
@@ -89,10 +89,10 @@ add_task(async function test_direct_filter_can_override() {
   prefs.setIntPref("network.proxy.type", 0);
 
   const filter = {
-    QueryInterface: ChromeUtils.generateQI(["nsIProtocolProxyFilter"]),
-    applyFilter(_channel, _defaultProxy, callback) {
+    QueryInterface: ChromeUtils.generateQI(["nsIProtocolProxyFilter153"]),
+    applyFilter153(_channel, _defaultProxy, callback) {
       callback.onProxyFilterResult(
-        pps.newProxyInfo(
+        pps.newProxyInfo153(
           "http",
           "myproxy.example.com",
           8080,
@@ -105,7 +105,7 @@ add_task(async function test_direct_filter_can_override() {
       );
     },
   };
-  pps.registerFilter(filter, 0);
+  pps.registerFilter153(filter, 0);
 
   try {
     const pi = await resolveProxy();
@@ -114,7 +114,7 @@ add_task(async function test_direct_filter_can_override() {
     Assert.equal(pi.host, "myproxy.example.com");
     Assert.equal(pi.port, 8080);
   } finally {
-    pps.unregisterFilter(filter);
+    pps.unregisterFilter153(filter);
   }
 });
 
@@ -122,7 +122,10 @@ add_task(async function test_direct_filter_can_override() {
 // the callback. Cleans up on completion.
 async function withMockSystemProxy({ systemProxyDirect, proxyResult }, fn) {
   const mockSettings = {
-    QueryInterface: ChromeUtils.generateQI(["nsISystemProxySettings"]),
+    QueryInterface: ChromeUtils.generateQI([
+      "nsISystemProxySettings",
+      "nsISystemProxySettings153",
+    ]),
     mainThreadOnly: true,
     PACURI: null,
     systemWPADSetting: false,

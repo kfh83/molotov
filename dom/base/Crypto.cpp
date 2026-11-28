@@ -56,7 +56,7 @@ void Crypto::GetRandomValues(JSContext* aCx, const ArrayBufferView& aArray,
       return;
   }
 
-  nsCOMPtr<nsIRandomGenerator> randomGenerator =
+  nsCOMPtr<nsIRandomGenerator153> randomGenerator =
       do_GetService("@mozilla.org/security/random-generator;1");
   if (!randomGenerator) {
     aRv.Throw(NS_ERROR_DOM_OPERATION_ERR);

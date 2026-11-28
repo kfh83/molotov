@@ -559,7 +559,7 @@ nsresult SubstitutingProtocolHandler::NewURI(const nsACString& aSpec,
 
   // "android" is the only root that would return the RESOLVE_JAR_URI flag
   // see nsResProtocolHandler::GetSubstitutionInternal
-  if (GetJARFlags(host) & nsISubstitutingProtocolHandler::RESOLVE_JAR_URI) {
+  if (GetJARFlags(host) & nsISubstitutingProtocolHandler153::RESOLVE_JAR_URI) {
     return ResolveJARURI(uri, aResult);
   }
 

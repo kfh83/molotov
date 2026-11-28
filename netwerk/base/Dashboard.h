@@ -11,7 +11,7 @@
 #include "nsIDashboard.h"
 #include "nsIDashboardEventNotifier.h"
 
-class nsIDNSService;
+class nsIDNSService153;
 
 namespace mozilla {
 namespace net {
@@ -23,10 +23,12 @@ class DnsData;
 class WebSocketRequest;
 class ConnectionData;
 
-class Dashboard final : public nsIDashboard, public nsIDashboardEventNotifier {
+class Dashboard final : public nsIDashboard,
+                        public nsIDashboard153,
+                        public nsIDashboardEventNotifier {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIDASHBOARD
+  NS_DECL_NSIDASHBOARD153
   NS_DECL_NSIDASHBOARDEVENTNOTIFIER
 
   Dashboard();
@@ -85,7 +87,7 @@ class Dashboard final : public nsIDashboard, public nsIDashboardEventNotifier {
   nsresult GetDNSCacheEntries(DnsData*);
   nsresult GetWebSocketConnections(WebSocketRequest*);
 
-  nsCOMPtr<nsIDNSService> mDnsService;
+  nsCOMPtr<nsIDNSService153> mDnsService;
 };
 
 }  // namespace net

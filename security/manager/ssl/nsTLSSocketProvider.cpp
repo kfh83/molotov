@@ -14,7 +14,7 @@ nsTLSSocketProvider::nsTLSSocketProvider() = default;
 
 nsTLSSocketProvider::~nsTLSSocketProvider() = default;
 
-NS_IMPL_ISUPPORTS(nsTLSSocketProvider, nsISocketProvider)
+NS_IMPL_ISUPPORTS(nsTLSSocketProvider, nsISocketProvider, nsISocketProvider153)
 
 NS_IMETHODIMP
 nsTLSSocketProvider::NewSocket(int32_t family, const char* host, int32_t port,

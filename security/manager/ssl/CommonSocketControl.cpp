@@ -42,7 +42,7 @@ CommonSocketControl::CommonSocketControl(const nsCString& aHostName,
       mServerCert(nullptr),
       mCertificateTransparencyStatus(0),
       mMadeOCSPRequests(false),
-      mUsedPrivateDNS(aProviderFlags & nsISocketProvider::USED_PRIVATE_DNS),
+      mUsedPrivateDNS(aProviderFlags & nsISocketProvider153::USED_PRIVATE_DNS),
       mNPNCompleted(false),
       mResumed(false),
       mIsBuiltCertChainRootBuiltInRoot(false) {
@@ -425,13 +425,13 @@ CommonSocketControl::GetPeerId(nsACString& aResult) {
   }
 
   if (mProviderFlags &
-      nsISocketProvider::ANONYMOUS_CONNECT) {  // See bug 466080
+      nsISocketProvider153::ANONYMOUS_CONNECT) {  // See bug 466080
     mPeerId.AppendLiteral("anon:");
   }
-  if (mProviderFlags & nsISocketProvider::NO_PERMANENT_STORAGE) {
+  if (mProviderFlags & nsISocketProvider153::NO_PERMANENT_STORAGE) {
     mPeerId.AppendLiteral("private:");
   }
-  if (mProviderFlags & nsISocketProvider::BE_CONSERVATIVE) {
+  if (mProviderFlags & nsISocketProvider153::BE_CONSERVATIVE) {
     mPeerId.AppendLiteral("beConservative:");
   }
 

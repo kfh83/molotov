@@ -709,7 +709,7 @@ var gPermissionManager = {
       false
     );
     return (
-      permissionObject?.expireType == Ci.nsIPermissionManager.EXPIRE_POLICY
+      permissionObject?.expireType == Ci.nsIPermissionManager153.EXPIRE_POLICY
     );
   },
 

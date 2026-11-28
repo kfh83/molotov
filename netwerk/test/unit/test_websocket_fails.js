@@ -156,7 +156,9 @@ async function test_proxy_doesnt_respond() {
   await proxy.start();
 
   // route traffic through non-existant proxy
-  const pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService();
+  const pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
+    Ci.nsIProtocolProxyService153
+  );
   let randomPort = proxy.port() + 1;
   var filter = new NodeProxyFilter(
     proxy.protocol(),
@@ -164,7 +166,7 @@ async function test_proxy_doesnt_respond() {
     randomPort,
     0
   );
-  pps.registerFilter(filter, 10);
+  pps.registerFilter153(filter, 10);
 
   registerCleanupFunction(async () => {
     await proxy.stop();

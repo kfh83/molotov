@@ -1205,7 +1205,7 @@ static bool HasCameraPermission(const uint64_t& aWindowId) {
   nsresult rv;
   // Name used with nsIPermissionManager
   static const nsLiteralCString cameraPermission = "MediaManagerVideo"_ns;
-  nsCOMPtr<nsIPermissionManager> mgr =
+  nsCOMPtr<nsIPermissionManager153> mgr =
       do_GetService(NS_PERMISSIONMANAGER_CONTRACTID, &rv);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return false;

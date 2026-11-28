@@ -23,9 +23,9 @@ function run_test() {
 
   var mainThread = Services.tm.currentThread;
   nextTest = do_test_2;
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     "local.vingtetun.org",
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     0,
     null, // resolverInfo
     listener,
@@ -40,9 +40,9 @@ function do_test_2() {
   var mainThread = Services.tm.currentThread;
   nextTest = testsDone;
   prefs.setCharPref("network.dns.forceResolve", "localhost");
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     "www.example.com",
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     0,
     null, // resolverInfo
     listener,

@@ -289,8 +289,19 @@ already_AddRefed<XPCNativeInterface> XPCNativeInterface::NewInstance(
     }
     jsid name = PropertyKey::NonIntAtom(str);
 
-    // XXX need better way to find dups
-    // MOZ_ASSERT(!LookupMemberByID(name),"duplicate method/constant name");
+    // A derived interface may redeclare a constant of its base with another
+    // value (nsITransport153 : nsITransport); the derived value shadows it.
+    bool shadowed = false;
+    for (XPCNativeMember& member : members) {
+      if (member.IsConstant() && member.GetName() == name) {
+        member.SetConstant(i);
+        shadowed = true;
+        break;
+      }
+    }
+    if (shadowed) {
+      continue;
+    }
     size_t indexInInterface = members.length();
     if (indexInInterface == XPCNativeMember::GetMaxIndexInInterface()) {
       NS_WARNING("Too many members in interface");

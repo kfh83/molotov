@@ -12,9 +12,9 @@ add_setup(async function () {
 add_task(async function test_private_browsing_dns_filtering() {
   function resolveHost(originAttributes) {
     return new Promise(resolve => {
-      Services.dns.asyncResolve(
+      Services.dns.asyncResolve153(
         "example.org",
-        Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+        Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
         0,
         null,
         { onLookupComplete: resolve },

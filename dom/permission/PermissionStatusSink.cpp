@@ -146,7 +146,10 @@ bool PermissionStatusSink::MaybeUpdatedByBrowserPermOnMainThread(
   }
 
   uint64_t permBrowserId = 0;
-  aPermission->GetBrowserId(&permBrowserId);
+  if (nsCOMPtr<nsIPermission153> permission153 =
+          do_QueryInterface(aPermission)) {
+    permission153->GetBrowserId(&permBrowserId);
+  }
   if (!permBrowserId) {
     return false;
   }
@@ -314,7 +317,7 @@ PermissionStatusSink::ComputeStateOnMainThread() {
     return PermissionStatePromise::CreateAndReject(NS_ERROR_FAILURE, __func__);
   }
 
-  RefPtr<nsIPermissionManager> permissionManager =
+  RefPtr<nsIPermissionManager153> permissionManager =
       PermissionManager::GetInstance();
   if (!permissionManager) {
     return PermissionStatePromise::CreateAndReject(NS_ERROR_FAILURE, __func__);

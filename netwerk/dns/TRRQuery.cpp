@@ -149,9 +149,9 @@ nsresult TRRQuery::DispatchByTypeLookup(TRR* pushedTRR) {
   enum TrrType rectype;
 
   // XXX this could use a more extensible approach.
-  if (mRecord->type == nsIDNSService::RESOLVE_TYPE_TXT) {
+  if (mRecord->type == nsIDNSService153::RESOLVE_TYPE_TXT) {
     rectype = TRRTYPE_TXT;
-  } else if (mRecord->type == nsIDNSService::RESOLVE_TYPE_HTTPSSVC) {
+  } else if (mRecord->type == nsIDNSService153::RESOLVE_TYPE_HTTPSSVC) {
     rectype = TRRTYPE_HTTPSSVC;
   } else if (pushedTRR) {
     rectype = pushedTRR->Type();

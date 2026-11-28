@@ -744,7 +744,9 @@ int32_t nsSocketTransportService::Poll(PRIntervalTime ts) {
 // xpcom api
 
 NS_IMPL_ISUPPORTS(nsSocketTransportService, nsISocketTransportService,
-                  nsIRoutedSocketTransportService, nsIEventTarget,
+                  nsIRoutedSocketTransportService,
+                  nsISocketTransportService153,
+                  nsIRoutedSocketTransportService153, nsIEventTarget,
                   nsIEventTarget153, nsISerialEventTarget, nsIThreadObserver,
                   nsIThreadObserver153, nsIRunnable,
                   nsPISocketTransportService, nsIObserver, nsINamed,
@@ -1002,7 +1004,7 @@ nsSocketTransportService::CreateTransport(const nsTArray<nsCString>& types,
                                           const nsACString& host, int32_t port,
                                           nsIProxyInfo* proxyInfo,
                                           nsIDNSRecord* dnsRecord,
-                                          nsISocketTransport** result) {
+                                          nsISocketTransport153** result) {
   return CreateRoutedTransport(types, host, port, ""_ns, 0, proxyInfo,
                                dnsRecord, result);
 }
@@ -1011,7 +1013,7 @@ NS_IMETHODIMP
 nsSocketTransportService::CreateRoutedTransport(
     const nsTArray<nsCString>& types, const nsACString& host, int32_t port,
     const nsACString& hostRoute, int32_t portRoute, nsIProxyInfo* proxyInfo,
-    nsIDNSRecord* dnsRecord, nsISocketTransport** result) {
+    nsIDNSRecord* dnsRecord, nsISocketTransport153** result) {
   NS_ENSURE_TRUE(mInitialized, NS_ERROR_NOT_INITIALIZED);
   NS_ENSURE_TRUE(port >= 0 && port <= 0xFFFF, NS_ERROR_ILLEGAL_VALUE);
 
@@ -1022,8 +1024,36 @@ nsSocketTransportService::CreateRoutedTransport(
     return rv;
   }
 
-  trans.forget(result);
+  *result = do_AddRef(static_cast<nsISocketTransport153*>(trans)).take();
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSocketTransportService::CreateTransport(const char** aSocketTypes,
+                                          uint32_t aTypeCount,
+                                          const nsACString& aHost,
+                                          int32_t aPort,
+                                          nsIProxyInfo* aProxyInfo,
+                                          nsISocketTransport** aResult) {
+  return CreateRoutedTransport(aSocketTypes, aTypeCount, aHost, aPort, ""_ns,
+                               0, aProxyInfo, aResult);
+}
+
+NS_IMETHODIMP
+nsSocketTransportService::CreateRoutedTransport(
+    const char** aSocketTypes, uint32_t aTypeCount, const nsACString& aHost,
+    int32_t aPort, const nsACString& aHostRoute, int32_t aPortRoute,
+    nsIProxyInfo* aProxyInfo, nsISocketTransport** aResult) {
+  nsTArray<nsCString> types(aTypeCount);
+  for (uint32_t i = 0; i < aTypeCount; ++i) {
+    types.AppendElement(aSocketTypes[i]);
+  }
+  nsCOMPtr<nsISocketTransport153> trans;
+  nsresult rv =
+      CreateRoutedTransport(types, aHost, aPort, aHostRoute, aPortRoute,
+                            aProxyInfo, nullptr, getter_AddRefs(trans));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return CallQueryInterface(trans, aResult);
 }
 
 NS_IMETHODIMP

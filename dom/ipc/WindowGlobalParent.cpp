@@ -1711,7 +1711,7 @@ mozilla::ipc::IPCResult WindowGlobalParent::RecvReloadWithHttpsOnlyException() {
 
   originAttributes.SetFirstPartyDomain(true, newURI);
 
-  nsCOMPtr<nsIPermissionManager> permMgr =
+  nsCOMPtr<nsIPermissionManager153> permMgr =
       components::PermissionManager::Service();
   if (!permMgr) {
     return IPC_FAIL(
@@ -2141,7 +2141,7 @@ IPCResult WindowGlobalParent::RecvRecordUserInteractionForPermissions() {
     return IPC_OK();
   }
 
-  nsCOMPtr<nsIPermissionManager> permMgr =
+  nsCOMPtr<nsIPermissionManager153> permMgr =
       do_GetService(NS_PERMISSIONMANAGER_CONTRACTID);
   if (permMgr) {
     (void)permMgr->UpdateLastInteractionForPrincipal(principal);

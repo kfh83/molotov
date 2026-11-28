@@ -896,12 +896,12 @@ add_task(async function test_old_bootstrap_pref() {
   // If this were to be used, the test would crash when accessing a non-local
   // IP address.
   Services.prefs.setCharPref("network.trr.bootstrapAddress", "1.1.1.1");
-  setModeAndURI(Ci.nsIDNSService.MODE_TRRONLY, `doh?responseIP=4.4.4.4`);
+  setModeAndURI(Ci.nsIDNSService153.MODE_TRRONLY, `doh?responseIP=4.4.4.4`);
   await new TRRDNSListener("testytest.com", "4.4.4.4");
 });
 
 add_task(async function test_padding() {
-  setModeAndURI(Ci.nsIDNSService.MODE_TRRONLY, `doh`);
+  setModeAndURI(Ci.nsIDNSService153.MODE_TRRONLY, `doh`);
   async function CheckPadding(
     pad_length,
     request,
@@ -1000,7 +1000,7 @@ add_task(async function test_padding() {
 add_task(
   { skip_if: () => mozinfo.socketprocess_networking },
   async function test_trr_pb_telemetry() {
-    setModeAndURI(Ci.nsIDNSService.MODE_TRRONLY, `doh`);
+    setModeAndURI(Ci.nsIDNSService153.MODE_TRRONLY, `doh`);
     Services.dns.clearCache(true);
     Services.fog.initializeFOG();
     Services.fog.testResetFOG();
@@ -1043,7 +1043,7 @@ add_task(
 add_task(
   { skip_if: () => mozinfo.socketprocess_networking },
   async function test_trr_timing_telemetry() {
-    setModeAndURI(Ci.nsIDNSService.MODE_TRRONLY, `doh`);
+    setModeAndURI(Ci.nsIDNSService153.MODE_TRRONLY, `doh`);
     Services.dns.clearCache(true);
 
     // Close the previous TRR connection.
@@ -1110,7 +1110,7 @@ add_task(
 add_task(
   { skip_if: () => mozinfo.socketprocess_networking },
   async function test_trr_request_per_conn_telemetry() {
-    setModeAndURI(Ci.nsIDNSService.MODE_TRRONLY, `doh`);
+    setModeAndURI(Ci.nsIDNSService153.MODE_TRRONLY, `doh`);
     Services.dns.clearCache(true);
 
     // Close the previous TRR connection.

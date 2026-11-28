@@ -39,7 +39,7 @@ add_task(async function test_policy_trailing_dot_host_listed_once() {
     "https://dot-only.example.com.",
     "desktop-notification",
     Ci.nsIPermissionManager.DENY_ACTION,
-    Ci.nsIPermissionManager.EXPIRE_POLICY
+    Ci.nsIPermissionManager153.EXPIRE_POLICY
   );
 
   await openPermissionsPane({ leaveOpen: true });

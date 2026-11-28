@@ -30,8 +30,160 @@ namespace mozilla { namespace net {
 /**
  * nsIDNSService
  */
-[scriptable, builtinclass, uuid(de5642c6-61fc-4fcf-9a47-03226b0d4e21)]
+[scriptable, uuid(de5642c6-61fc-4fcf-9a47-03226b0d4e21)]
 interface nsIDNSService : nsISupports
+{
+    /**
+     * kicks off an asynchronous host lookup.
+     *
+     * @param aHostName
+     *        the hostname or IP-address-literal to resolve.
+     * @param aFlags
+     *        a bitwise OR of the RESOLVE_ prefixed constants defined below.
+     * @param aListener
+     *        the listener to be notified when the result is available.
+     * @param aListenerTarget
+     *        optional parameter (may be null).  if non-null, this parameter
+     *        specifies the nsIEventTarget of the thread on which the
+     *        listener's onLookupComplete should be called.  however, if this
+     *        parameter is null, then onLookupComplete will be called on an
+     *        unspecified thread (possibly recursively).
+     *
+     * @return An object that can be used to cancel the host lookup.
+     */
+    nsICancelable asyncResolve(in AUTF8String       aHostName,
+                               in unsigned long     aFlags,
+                               in nsIDNSListener    aListener,
+                               in nsIEventTarget    aListenerTarget);
+
+    /**
+     * Attempts to cancel a previously requested async DNS lookup
+     *
+     * @param aHostName
+     *        the hostname or IP-address-literal to resolve.
+     * @param aFlags
+     *        a bitwise OR of the RESOLVE_ prefixed constants defined below.
+     * @param aListener
+     *        the original listener which was to be notified about the host lookup
+     *        result - used to match request information to requestor.
+     * @param aReason
+     *        nsresult reason for the cancellation
+     *
+     * @return An object that can be used to cancel the host lookup.
+     */
+    void cancelAsyncResolve(in AUTF8String       aHostName,
+                            in unsigned long     aFlags,
+                            in nsIDNSListener    aListener,
+                            in nsresult          aReason);
+
+    /**
+     * called to synchronously resolve a hostname.  warning this method may
+     * block the calling thread for a long period of time.  it is extremely
+     * unwise to call this function on the UI thread of an application.
+     *
+     * @param aHostName
+     *        the hostname or IP-address-literal to resolve.
+     * @param aFlags
+     *        a bitwise OR of the RESOLVE_ prefixed constants defined below.
+     *
+     * @return DNS record corresponding to the given hostname.
+     * @throws NS_ERROR_UNKNOWN_HOST if host could not be resolved.
+     */
+    nsIDNSRecord resolve(in AUTF8String   aHostName,
+                         in unsigned long aFlags);
+
+    /**
+     * kicks off an asynchronous host lookup.
+     *
+     * This function is identical to asyncResolve except an additional
+     * parameter aNetwortInterface. If parameter aNetworkInterface is an empty
+     * string function will return the same result as asyncResolve.
+     * Setting aNetworkInterface value make only sense for gonk,because it
+     * an per networking interface query is possible.
+     */
+    nsICancelable asyncResolveExtended(in AUTF8String       aHostName,
+                                       in unsigned long     aFlags,
+                                       in AUTF8String       aNetworkInterface,
+                                       in nsIDNSListener    aListener,
+                                       in nsIEventTarget    aListenerTarget);
+
+    /**
+     * Attempts to cancel a previously requested async DNS lookup
+     * This is an extended versin with a additional parameter aNetworkInterface
+     */
+    void cancelAsyncResolveExtended(in AUTF8String       aHostName,
+                                    in unsigned long     aFlags,
+                                    in AUTF8String       aNetworkInterface,
+                                    in nsIDNSListener    aListener,
+                                    in nsresult          aReason);
+
+    /**
+     * The method takes a pointer to an nsTArray
+     * and fills it with cache entry data
+     * Called by the networking dashboard
+     */
+    [noscript] void getDNSCacheEntries(in EntriesArray args);
+
+    /**
+     * @return the hostname of the operating system.
+     */
+    readonly attribute AUTF8String myHostName;
+
+    /*************************************************************************
+     * Listed below are the various flags that may be OR'd together to form
+     * the aFlags parameter passed to asyncResolve() and resolve().
+     */
+
+    /**
+     * if set, this flag suppresses the internal DNS lookup cache.
+     */
+    const unsigned long RESOLVE_BYPASS_CACHE = (1 << 0);
+
+    /**
+     * if set, the canonical name of the specified host will be queried.
+     */
+    const unsigned long RESOLVE_CANONICAL_NAME = (1 << 1);
+
+    /**
+     * if set, the query is given lower priority. Medium takes precedence
+     * if both are used.
+     */
+    const unsigned long RESOLVE_PRIORITY_MEDIUM = (1 << 2);
+    const unsigned long RESOLVE_PRIORITY_LOW    = (1 << 3);
+
+    /**
+     * if set, indicates request is speculative. Speculative requests
+     * return errors if prefetching is disabled by configuration.
+     */
+    const unsigned long RESOLVE_SPECULATE = (1 << 4);
+
+    /**
+     * If set, only IPv4 addresses will be returned from resolve/asyncResolve.
+     */
+    const unsigned long RESOLVE_DISABLE_IPV6 = (1 << 5);
+
+    /**
+     * If set, only literals and cached entries will be returned from resolve/
+     * asyncResolve.
+     */
+    const unsigned long RESOLVE_OFFLINE = (1 << 6);
+
+    /**
+     * If set, only IPv6 addresses will be returned from resolve/asyncResolve.
+     */
+    const unsigned long RESOLVE_DISABLE_IPV4 = (1 << 7);
+
+    /**
+     * If set, allow name collision results (127.0.53.53) which are normally filtered.
+     */
+    const unsigned long RESOLVE_ALLOW_NAME_COLLISION = (1 << 8);
+};
+
+/**
+ * The later (153) declaration of nsIDNSService.
+ */
+[scriptable, builtinclass, uuid(6c87aced-5184-441e-bf0c-4af981726049)]
+interface nsIDNSService153 : nsISupports
 {
     /**
      * These are the dns request types that are currently supported.
@@ -139,10 +291,10 @@ interface nsIDNSService : nsISupports
      *
      * @return An object that can be used to cancel the host lookup.
      */
-    [implicit_jscontext, optional_argc]
-    nsICancelable asyncResolve(in AUTF8String       aHostName,
-                               in nsIDNSService_ResolveType aType,
-                               in nsIDNSService_DNSFlags aFlags,
+    [implicit_jscontext, optional_argc, binaryname(AsyncResolve)]
+    nsICancelable asyncResolve153(in AUTF8String       aHostName,
+                               in nsIDNSService153_ResolveType aType,
+                               in nsIDNSService153_DNSFlags aFlags,
                                in nsIDNSAdditionalInfo aInfo,
                                in nsIDNSListener    aListener,
                                in nsIEventTarget    aListenerTarget,
@@ -150,8 +302,8 @@ interface nsIDNSService : nsISupports
 
     [notxpcom]
     nsresult asyncResolveNative(in AUTF8String       aHostName,
-                                in nsIDNSService_ResolveType aType,
-                                in nsIDNSService_DNSFlags aFlags,
+                                in nsIDNSService153_ResolveType aType,
+                                in nsIDNSService153_DNSFlags aFlags,
                                 in nsIDNSAdditionalInfo aInfo,
                                 in nsIDNSListener    aListener,
                                 in nsIEventTarget    aListenerTarget,
@@ -188,10 +340,10 @@ interface nsIDNSService : nsISupports
      *        the originAttribute for this resolving. This attribute is optional
      *        to avoid breaking add-ons.
      */
-    [implicit_jscontext, optional_argc]
-    void cancelAsyncResolve(in AUTF8String       aHostName,
-                            in nsIDNSService_ResolveType aType,
-                            in nsIDNSService_DNSFlags aFlags,
+    [implicit_jscontext, optional_argc, binaryname(CancelAsyncResolve)]
+    void cancelAsyncResolve153(in AUTF8String       aHostName,
+                            in nsIDNSService153_ResolveType aType,
+                            in nsIDNSService153_DNSFlags aFlags,
                             in nsIDNSAdditionalInfo aResolver,
                             in nsIDNSListener    aListener,
                             in nsresult          aReason,
@@ -199,8 +351,8 @@ interface nsIDNSService : nsISupports
 
     [notxpcom]
     nsresult cancelAsyncResolveNative(in AUTF8String       aHostName,
-                                      in nsIDNSService_ResolveType aType,
-                                      in nsIDNSService_DNSFlags aFlags,
+                                      in nsIDNSService153_ResolveType aType,
+                                      in nsIDNSService153_DNSFlags aFlags,
                                       in nsIDNSAdditionalInfo aResolver,
                                       in nsIDNSListener    aListener,
                                       in nsresult          aReason,
@@ -225,14 +377,14 @@ interface nsIDNSService : nsISupports
      * @throws NS_ERROR_UNKNOWN_HOST if host could not be resolved.
      * @throws NS_ERROR_NOT_AVAILABLE if accessed from the main thread.
      */
-    [implicit_jscontext, optional_argc]
-    nsIDNSRecord resolve(in AUTF8String   aHostName,
-                         in nsIDNSService_DNSFlags aFlags,
+    [implicit_jscontext, optional_argc, binaryname(Resolve)]
+    nsIDNSRecord resolve153(in AUTF8String   aHostName,
+                         in nsIDNSService153_DNSFlags aFlags,
               [optional] in jsval         aOriginAttributes);
 
     [notxpcom]
     nsresult resolveNative(in AUTF8String       aHostName,
-                           in nsIDNSService_DNSFlags aFlags,
+                           in nsIDNSService153_DNSFlags aFlags,
                            in OriginAttributes  aOriginAttributes,
                            out nsIDNSRecord     aResult);
 
@@ -328,7 +480,7 @@ interface nsIDNSService : nsISupports
     /**
      * Returns the value of the TRR Service's current default mode.
      */
-    readonly attribute nsIDNSService_ResolverMode currentTrrMode;
+    readonly attribute nsIDNSService153_ResolverMode currentTrrMode;
 
     /**
      * The TRRService's current confirmation state.
@@ -366,12 +518,12 @@ interface nsIDNSService : nsISupports
      */
 
 %{C++
-    static nsIDNSService::DNSFlags GetFlagsFromTRRMode(nsIRequest::TRRMode aMode) {
-        return static_cast<nsIDNSService::DNSFlags>(static_cast<uint32_t>(aMode) << 11);
+    static nsIDNSService153::DNSFlags GetFlagsFromTRRMode(nsIRequest153::TRRMode aMode) {
+        return static_cast<nsIDNSService153::DNSFlags>(static_cast<uint32_t>(aMode) << 11);
     }
 
-    static nsIRequest::TRRMode GetTRRModeFromFlags(nsIDNSService::DNSFlags aFlags) {
-        return static_cast<nsIRequest::TRRMode>((aFlags & RESOLVE_TRR_MODE_MASK) >> 11);
+    static nsIRequest153::TRRMode GetTRRModeFromFlags(nsIDNSService153::DNSFlags aFlags) {
+        return static_cast<nsIRequest153::TRRMode>((aFlags & RESOLVE_TRR_MODE_MASK) >> 11);
     }
 %}
 
@@ -391,6 +543,6 @@ interface nsIDNSService : nsISupports
  */
 #define NS_NETWORK_TRR_MODE_CHANGED_TOPIC "network:trr-mode-changed"
 
-MOZ_MAKE_ENUM_CLASS_BITWISE_OPERATORS(nsIDNSService::DNSFlags)
+MOZ_MAKE_ENUM_CLASS_BITWISE_OPERATORS(nsIDNSService153::DNSFlags)
 
 %}

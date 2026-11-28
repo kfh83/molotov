@@ -53,6 +53,7 @@ class WindowContext;
 ////////////////////////////////////////////////////////////////////////////////
 
 class PermissionManager final : public nsIPermissionManager,
+                                public nsIPermissionManager153,
                                 public nsIObserver,
                                 public nsSupportsWeakReference,
                                 public nsIAsyncShutdownBlocker {
@@ -173,7 +174,45 @@ class PermissionManager final : public nsIPermissionManager,
 
   // nsISupports
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIPERMISSIONMANAGER
+  NS_DECL_NSIPERMISSIONMANAGER153
+  // nsIPermissionManager (52): the members it shares with
+  // nsIPermissionManager153 are declared above; these adapt the rest.
+  NS_IMETHOD Add(nsIURI* aURI, const char* aType, uint32_t aPermission,
+                 uint32_t aExpireType, int64_t aExpireTime) override;
+  NS_IMETHOD GetAllForURI(nsIURI* aURI, nsISimpleEnumerator** aEnum) override;
+  NS_IMETHOD AddFromPrincipal(nsIPrincipal* aPrincipal, const char* aType,
+                              uint32_t aPermission, uint32_t aExpireType,
+                              int64_t aExpireTime) override;
+  NS_IMETHOD Remove(nsIURI* aURI, const char* aType) override;
+  NS_IMETHOD RemoveFromPrincipal(nsIPrincipal* aPrincipal,
+                                 const char* aType) override;
+  NS_IMETHOD TestPermission(nsIURI* aURI, const char* aType,
+                            uint32_t* aPermission) override;
+  NS_IMETHOD TestPermissionFromPrincipal(nsIPrincipal* aPrincipal,
+                                         const char* aType,
+                                         uint32_t* aPermission) override;
+  NS_IMETHOD TestPermissionFromWindow(mozIDOMWindow* aWindow,
+                                      const char* aType,
+                                      uint32_t* aPermission) override;
+  NS_IMETHOD TestExactPermission(nsIURI* aURI, const char* aType,
+                                 uint32_t* aPermission) override;
+  NS_IMETHOD TestExactPermissionFromPrincipal(nsIPrincipal* aPrincipal,
+                                              const char* aType,
+                                              uint32_t* aPermission) override;
+  NS_IMETHOD TestExactPermanentPermission(nsIPrincipal* aPrincipal,
+                                          const char* aType,
+                                          uint32_t* aPermission) override;
+  NS_IMETHOD GetPermissionObject(nsIPrincipal* aPrincipal, const char* aType,
+                                 bool aExactHostMatch,
+                                 nsIPermission** aResult) override;
+  NS_IMETHOD GetEnumerator(nsISimpleEnumerator** aEnum) override;
+  NS_IMETHOD RemovePermissionsWithAttributes(
+      const nsAString& aPattern) override;
+  NS_IMETHOD UpdateExpireTime(nsIPrincipal* aPrincipal, const char* aType,
+                              bool aExactHostMatch,
+                              uint64_t aSessionExpireTime,
+                              uint64_t aPersistentExpireTime) override;
+  NS_IMETHOD RefreshPermission() override;
   NS_DECL_NSIOBSERVER
   NS_DECL_NSIASYNCSHUTDOWNBLOCKER
 

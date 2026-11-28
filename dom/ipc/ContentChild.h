@@ -268,8 +268,8 @@ class ContentChild final : public PContentChild,
   mozilla::ipc::IPCResult RecvSetConnectivity(const bool& connectivity);
   mozilla::ipc::IPCResult RecvSetCaptivePortalState(const int32_t& state);
   mozilla::ipc::IPCResult RecvSetTRRMode(
-      const nsIDNSService::ResolverMode& mode,
-      const nsIDNSService::ResolverMode& modeFromPref);
+      const nsIDNSService153::ResolverMode& mode,
+      const nsIDNSService153::ResolverMode& modeFromPref);
 
   mozilla::ipc::IPCResult RecvBidiKeyboardNotify(const bool& isLangRTL,
                                                  const bool& haveBidiKeyboards);

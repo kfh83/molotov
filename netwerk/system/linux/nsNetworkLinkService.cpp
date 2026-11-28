@@ -17,7 +17,8 @@ using namespace mozilla;
 static LazyLogModule gNotifyAddrLog("nsNetworkLinkService");
 #define LOG(args) MOZ_LOG(gNotifyAddrLog, mozilla::LogLevel::Debug, args)
 
-NS_IMPL_ISUPPORTS(nsNetworkLinkService, nsINetworkLinkService, nsIObserver)
+NS_IMPL_ISUPPORTS(nsNetworkLinkService, nsINetworkLinkService,
+                  nsINetworkLinkService153, nsIObserver)
 
 nsNetworkLinkService::nsNetworkLinkService() : mStatusIsKnown(false) {}
 
@@ -210,6 +211,6 @@ void nsNetworkLinkService::NotifyObservers(const char* aTopic,
 }
 
 // static
-bool nsINetworkLinkService::HasNonLocalIPv6Address() {
+bool nsINetworkLinkService153::HasNonLocalIPv6Address() {
   return mozilla::net::NetlinkService::HasNonLocalIPv6Address();
 }

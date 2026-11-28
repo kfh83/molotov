@@ -39,7 +39,7 @@ add_task(async function testAboutTask() {
       if (url.startsWith("about")) {
         let feature = url.split(":")[1].toLowerCase();
         let aboutModule = Cc[ABOUT_CONTRACT + feature].getService(
-          Ci.nsIAboutModule
+          Ci.nsIAboutModule153
         );
         let chromeURL = aboutModule.getChromeURI(Services.io.newURI(url)).spec;
         await testPageBlockedByPolicy(chromeURL, policyJSON);

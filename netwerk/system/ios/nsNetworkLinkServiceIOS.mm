@@ -5,4 +5,4 @@
 #include "nsINetworkLinkService.h"
 
 // static
-bool nsINetworkLinkService::HasNonLocalIPv6Address() { return false; }
+bool nsINetworkLinkService153::HasNonLocalIPv6Address() { return false; }

@@ -15,9 +15,9 @@
 #include "nsIURI.h"
 #include "mozilla/Preferences.h"
 
-static mozilla::StaticRefPtr<nsIDNSService> sDNSService;
+static mozilla::StaticRefPtr<nsIDNSService153> sDNSService;
 
-nsresult nsDNSPrefetch::Initialize(nsIDNSService* aDNSService) {
+nsresult nsDNSPrefetch::Initialize(nsIDNSService153* aDNSService) {
   MOZ_ASSERT(NS_IsMainThread());
 
   sDNSService = aDNSService;
@@ -52,7 +52,7 @@ nsDNSPrefetch::nsDNSPrefetch(nsIURI* aURI,
   aURI->GetPort(&mPort);
 }
 
-nsresult nsDNSPrefetch::Prefetch(nsIDNSService::DNSFlags flags) {
+nsresult nsDNSPrefetch::Prefetch(nsIDNSService153::DNSFlags flags) {
   if (mHostname.IsEmpty()) return NS_ERROR_NOT_AVAILABLE;
 
   if (!sDNSService) return NS_ERROR_NOT_AVAILABLE;
@@ -69,38 +69,38 @@ nsresult nsDNSPrefetch::Prefetch(nsIDNSService::DNSFlags flags) {
   // TimingsValid() before using the timing.
   nsCOMPtr<nsIEventTarget> target = mozilla::GetCurrentSerialEventTarget();
 
-  flags |= nsIDNSService::GetFlagsFromTRRMode(mTRRMode);
+  flags |= nsIDNSService153::GetFlagsFromTRRMode(mTRRMode);
 
   return sDNSService->AsyncResolveNative(
-      mHostname, nsIDNSService::RESOLVE_TYPE_DEFAULT,
-      flags | nsIDNSService::RESOLVE_SPECULATE, nullptr, this, target,
+      mHostname, nsIDNSService153::RESOLVE_TYPE_DEFAULT,
+      flags | nsIDNSService153::RESOLVE_SPECULATE, nullptr, this, target,
       mOriginAttributes, getter_AddRefs(tmpOutstanding));
 }
 
-nsresult nsDNSPrefetch::PrefetchLow(nsIDNSService::DNSFlags aFlags) {
-  return Prefetch(nsIDNSService::RESOLVE_PRIORITY_LOW | aFlags);
+nsresult nsDNSPrefetch::PrefetchLow(nsIDNSService153::DNSFlags aFlags) {
+  return Prefetch(nsIDNSService153::RESOLVE_PRIORITY_LOW | aFlags);
 }
 
-nsresult nsDNSPrefetch::PrefetchMedium(nsIDNSService::DNSFlags aFlags) {
-  return Prefetch(nsIDNSService::RESOLVE_PRIORITY_MEDIUM | aFlags);
+nsresult nsDNSPrefetch::PrefetchMedium(nsIDNSService153::DNSFlags aFlags) {
+  return Prefetch(nsIDNSService153::RESOLVE_PRIORITY_MEDIUM | aFlags);
 }
 
-nsresult nsDNSPrefetch::PrefetchHigh(nsIDNSService::DNSFlags aFlags) {
+nsresult nsDNSPrefetch::PrefetchHigh(nsIDNSService153::DNSFlags aFlags) {
   return Prefetch(aFlags);
 }
 
-nsresult nsDNSPrefetch::PrefetchHighPerFamily(nsIDNSService::DNSFlags aFlags,
+nsresult nsDNSPrefetch::PrefetchHighPerFamily(nsIDNSService153::DNSFlags aFlags,
                                               bool aSkipIPv4, bool aSkipIPv6) {
   // RESOLVE_DISABLE_IPV6 -> A only; RESOLVE_DISABLE_IPV4 -> AAAA only.
   nsresult rv = NS_OK;
   if (!aSkipIPv4) {
-    rv = Prefetch(aFlags | nsIDNSService::RESOLVE_DISABLE_IPV6);
+    rv = Prefetch(aFlags | nsIDNSService153::RESOLVE_DISABLE_IPV6);
     if (NS_FAILED(rv)) {
       return rv;
     }
   }
   if (!aSkipIPv6) {
-    rv = Prefetch(aFlags | nsIDNSService::RESOLVE_DISABLE_IPV4);
+    rv = Prefetch(aFlags | nsIDNSService153::RESOLVE_DISABLE_IPV4);
   }
   return rv;
 }
@@ -146,12 +146,12 @@ nsresult nsDNSPrefetch::FetchHTTPSSVC(
   }
 
   nsCOMPtr<nsIEventTarget> target = mozilla::GetCurrentSerialEventTarget();
-  nsIDNSService::DNSFlags flags = nsIDNSService::GetFlagsFromTRRMode(mTRRMode);
+  nsIDNSService153::DNSFlags flags = nsIDNSService153::GetFlagsFromTRRMode(mTRRMode);
   if (aRefreshDNS) {
-    flags |= nsIDNSService::RESOLVE_BYPASS_CACHE;
+    flags |= nsIDNSService153::RESOLVE_BYPASS_CACHE;
   }
   if (aPrefetch) {
-    flags |= nsIDNSService::RESOLVE_SPECULATE;
+    flags |= nsIDNSService153::RESOLVE_SPECULATE;
   }
 
   nsCOMPtr<nsICancelable> tmpOutstanding;
@@ -161,7 +161,7 @@ nsresult nsDNSPrefetch::FetchHTTPSSVC(
     sDNSService->NewAdditionalInfo(""_ns, mPort, getter_AddRefs(info));
   }
   return sDNSService->AsyncResolveNative(
-      mHostname, nsIDNSService::RESOLVE_TYPE_HTTPSSVC, flags, info, listener,
+      mHostname, nsIDNSService153::RESOLVE_TYPE_HTTPSSVC, flags, info, listener,
       target, mOriginAttributes, getter_AddRefs(tmpOutstanding));
 }
 

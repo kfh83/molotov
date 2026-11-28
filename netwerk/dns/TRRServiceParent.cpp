@@ -59,7 +59,7 @@ void TRRServiceParent::Init() {
   bool parentalControlEnabled =
       TRRService::GetParentalControlsEnabledInternal();
 
-  nsCOMPtr<nsINetworkLinkService> nls =
+  nsCOMPtr<nsINetworkLinkService153> nls =
       do_GetService(NS_NETWORK_LINK_SERVICE_CONTRACTID);
   nsTArray<nsCString> suffixList;
   if (nls) {
@@ -81,7 +81,7 @@ TRRServiceParent::Observe(nsISupports* aSubject, const char* aTopic,
                           const char16_t* aData) {
   if (!strcmp(aTopic, NS_DNS_SUFFIX_LIST_UPDATED_TOPIC) ||
       !strcmp(aTopic, NS_NETWORK_LINK_TOPIC)) {
-    nsCOMPtr<nsINetworkLinkService> link = do_QueryInterface(aSubject);
+    nsCOMPtr<nsINetworkLinkService153> link = do_QueryInterface(aSubject);
     // The network link service notification normally passes itself as the
     // subject, but some unit tests will sometimes pass a null subject.
     if (link) {

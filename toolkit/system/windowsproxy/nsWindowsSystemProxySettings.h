@@ -10,10 +10,11 @@
 #include "WindowsInternetFunctionsWrapper.h"
 #include "mozilla/RefPtr.h"
 
-class nsWindowsSystemProxySettings final : public nsISystemProxySettings {
+class nsWindowsSystemProxySettings final : public nsISystemProxySettings,
+                                           public nsISystemProxySettings153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSISYSTEMPROXYSETTINGS
+  NS_DECL_NSISYSTEMPROXYSETTINGS153
 
   explicit nsWindowsSystemProxySettings(
       mozilla::toolkit::system::WindowsInternetFunctionsWrapper* aFunctions =

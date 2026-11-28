@@ -45,9 +45,9 @@ function run_test() {
     false
   );
 
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     "localhost",
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     0,
     null, // resolverInfo
     listener1,
@@ -60,9 +60,9 @@ function run_test() {
 // correctly.
 function test2() {
   do_test_pending();
-  Services.dns.asyncResolve(
+  Services.dns.asyncResolve153(
     "localhost",
-    Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+    Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
     Ci.nsIDNSService.RESOLVE_OFFLINE,
     null, // resolverInfo
     listener2,
@@ -77,9 +77,9 @@ function test2() {
 function test3() {
   do_test_pending();
   try {
-    Services.dns.asyncResolve(
+    Services.dns.asyncResolve153(
       "localhost",
-      Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+      Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
       Ci.nsIDNSService.RESOLVE_OFFLINE,
       null, // resolverInfo
       listener3,

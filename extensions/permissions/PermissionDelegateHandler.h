@@ -185,15 +185,14 @@ class PermissionDelegateHandler final : public nsIPermissionDelegateHandler {
   bool UpdateDelegatePermissionInternal(
       PermissionDelegateHandler::DelegatedPermissionList& aList,
       const nsACString& aType, size_t aIdx,
-      nsresult (NS_STDCALL nsIPermissionManager::*aTestFunc)(nsIPrincipal*,
-                                                             const nsACString&,
-                                                             uint32_t*));
+      nsresult (NS_STDCALL nsIPermissionManager153::*aTestFunc)(
+          nsIPrincipal*, const nsACString&, uint32_t*));
 
   // A weak pointer to our document. Nulled out by DropDocumentReference.
   mozilla::dom::Document* mDocument;
 
   nsCOMPtr<nsIPrincipal> mPrincipal;
-  RefPtr<nsIPermissionManager> mPermissionManager;
+  RefPtr<nsIPermissionManager153> mPermissionManager;
 };
 
 }  // namespace mozilla

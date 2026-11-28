@@ -93,7 +93,7 @@ static bool isCyrillicDomain(mozilla::Span<const char32_t>& aTLD) {
 //-----------------------------------------------------------------------------
 
 /* Implementation file */
-NS_IMPL_ISUPPORTS(nsIDNService, nsIIDNService)
+NS_IMPL_ISUPPORTS(nsIDNService, nsIIDNService, nsIIDNService153)
 
 nsresult nsIDNService::Init() {
   MOZ_ASSERT(NS_IsMainThread());
@@ -262,6 +262,54 @@ NS_IMETHODIMP nsIDNService::ConvertToDisplayIDN(const nsACString& input,
                                                 nsACString& _retval) {
   nsresult rv = NS_DomainToDisplayAllowAnyGlyphfulASCII(input, _retval);
   return rv;
+}
+
+NS_IMETHODIMP nsIDNService::IsACE(const nsACString& input, bool* _retval) {
+  // look for the ACE prefix in the input string.  it may occur
+  // at the beginning of any segment in the domain name.  for
+  // example: "www.xn--ENCODED.com"
+  nsAutoCString lower(input);
+  ToLowerCase(lower);
+  int32_t i = lower.Find("xn--");
+  *_retval = i == 0 || (i > 0 && lower[i - 1] == '.');
+  return NS_OK;
+}
+
+// 52 (built with IDNA2008) ran each label through UTS #46 ToUnicode
+// (uidna_labelToUnicode), ignoring errors, so ACE labels come back decoded.
+// A label the UTS #46 conversion rejects is kept as given.
+NS_IMETHODIMP nsIDNService::Normalize(const nsACString& input,
+                                      nsACString& _retval) {
+  NS_ENSURE_TRUE(IsUtf8(input), NS_ERROR_UNEXPECTED);
+
+  NS_ConvertUTF8toUTF16 inUTF16(input);
+  inUTF16.ReplaceChar(u"\u3002\uFF0E\uFF61", char16_t('.'));
+  NS_ConvertUTF16toUTF8 dotted(inUTF16);
+
+  _retval.Truncate();
+  bool first = true;
+  for (const nsACString& label : dotted.Split('.')) {
+    if (!first) {
+      _retval.Append('.');
+    }
+    first = false;
+    nsAutoCString mapped;
+    if (label.IsEmpty() ||
+        NS_FAILED(NS_DomainToUnicodeAllowAnyGlyphfulASCII(label, mapped))) {
+      mapped = label;
+    }
+    _retval.Append(mapped);
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsIDNService::ConvertToDisplayIDN(const nsACString& input,
+                                                bool* isASCII,
+                                                nsACString& _retval) {
+  nsresult rv = ConvertToDisplayIDN(input, _retval);
+  NS_ENSURE_SUCCESS(rv, rv);
+  *isASCII = IsAscii(_retval);
+  return NS_OK;
 }
 
 //-----------------------------------------------------------------------------

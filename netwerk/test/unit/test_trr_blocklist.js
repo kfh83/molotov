@@ -42,7 +42,7 @@ add_task(async function checkBlocklisting() {
     "network.trr.uri",
     `https://foo.example.com:${trrServer.port()}/dns-query`
   );
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRFIRST);
 
   await trrServer.registerDoHAnswers("top.test.com", "NS", {});
 
@@ -105,7 +105,7 @@ add_task(async function test_blocklist_cname() {
     "network.trr.uri",
     `https://foo.example.com:${trrServer.port()}/dns-query`
   );
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRFIRST);
 
   await trrServer.registerDoHAnswers(`top.test.com`, "NS", {
     answers: [

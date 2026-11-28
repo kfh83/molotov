@@ -23,7 +23,7 @@
 #include "nscore.h"
 
 class nsIInputStream;
-class nsIRandomGenerator;
+class nsIRandomGenerator153;
 
 namespace mozilla::dom::quota {
 class EncryptingOutputStreamBase : public nsIOutputStream,
@@ -84,7 +84,7 @@ class EncryptingOutputStream final : public EncryptingOutputStreamBase {
   // effective block size at a block boundary.
   nsTArray<uint8_t> mBuffer;
 
-  nsCOMPtr<nsIRandomGenerator> mRandomGenerator;
+  nsCOMPtr<nsIRandomGenerator153> mRandomGenerator;
 
   // The next byte in the plain data to copy incoming data to.
   size_t mNextByte = 0;

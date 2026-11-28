@@ -232,7 +232,7 @@ nsresult WebrtcTCPSocket::DoProxyConfigLookup() {
   rv = pps->AsyncResolve(channel,
                          nsIProtocolProxyService::RESOLVE_PREFER_HTTPS_PROXY |
                              nsIProtocolProxyService::RESOLVE_ALWAYS_TUNNEL,
-                         this, nullptr, getter_AddRefs(mProxyRequest));
+                         this, getter_AddRefs(mProxyRequest));
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
   }
@@ -320,7 +320,7 @@ void WebrtcTCPSocket::OpenWithoutHttpProxy(nsIProxyInfo* aSocksProxyInfo) {
     socketTypes.AppendElement("ssl"_ns);
   }
 
-  nsCOMPtr<nsISocketTransportService> sts =
+  nsCOMPtr<nsISocketTransportService153> sts =
       do_GetService("@mozilla.org/network/socket-transport-service;1");
   rv = sts->CreateTransport(socketTypes, host, port, aSocksProxyInfo, nullptr,
                             getter_AddRefs(mTransport));
@@ -355,14 +355,14 @@ void WebrtcTCPSocket::OpenWithoutHttpProxy(nsIProxyInfo* aSocksProxyInfo) {
   // V4, and the same goes for V6. So, we disable as needed here.
   uint32_t flags = 0;
   if (addr.raw.family == AF_INET) {
-    flags |= nsISocketTransport::DISABLE_IPV6;
+    flags |= nsISocketTransport153::DISABLE_IPV6;
   } else if (addr.raw.family == AF_INET6) {
-    flags |= nsISocketTransport::DISABLE_IPV4;
+    flags |= nsISocketTransport153::DISABLE_IPV4;
   } else {
     MOZ_CRASH();
   }
 
-  mTransport->SetConnectionFlags(flags);
+  mTransport->SetConnectionFlags153(flags);
 
   nsCOMPtr<nsIInputStream> socketIn;
   rv = mTransport->OpenInputStream(0, 0, 0, getter_AddRefs(socketIn));
@@ -396,7 +396,7 @@ nsresult WebrtcTCPSocket::OpenWithHttpProxy() {
   MOZ_ASSERT(NS_IsMainThread(), "not on main thread");
   LOG("WebrtcTCPSocket::OpenWithHttpProxy {}\n", fmt::ptr(this));
   nsresult rv;
-  nsCOMPtr<nsIIOService> ioService;
+  nsCOMPtr<nsIIOService153> ioService;
   ioService = do_GetService(NS_IOSERVICE_CONTRACTID, &rv);
   if (NS_FAILED(rv)) {
     LOG("WebrtcTCPSocket {}: io service missing\n", fmt::ptr(this));

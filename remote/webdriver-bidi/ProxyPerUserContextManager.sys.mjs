@@ -14,11 +14,11 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "protocolProxyService",
   "@mozilla.org/network/protocol-proxy-service;1",
-  Ci.nsIProtocolProxyService
+  Ci.nsIProtocolProxyService153
 );
 
 const nsIProtocolProxyChannelFilter = ChromeUtils.generateQI([
-  Ci.nsIProtocolProxyChannelFilter,
+  Ci.nsIProtocolProxyChannelFilter153,
 ]);
 
 // The maximum uint32 value.
@@ -75,7 +75,7 @@ export class ProxyPerUserContextManager {
     const { host, port, type } = proxySettings;
 
     proxyFilter.onProxyFilterResult(
-      lazy.protocolProxyService.newProxyInfo(
+      lazy.protocolProxyService.newProxyInfo153(
         type,
         host,
         port,
@@ -159,10 +159,10 @@ export class ProxyPerUserContextManager {
 
       this.#channelProxyFilter = {
         QueryInterface: nsIProtocolProxyChannelFilter,
-        applyFilter: this.#applyFilter,
+        applyFilter153: this.#applyFilter,
       };
 
-      lazy.protocolProxyService.registerChannelFilter(
+      lazy.protocolProxyService.registerChannelFilter153(
         this.#channelProxyFilter,
         0 /* set position `0` to override global filters */
       );
@@ -175,7 +175,7 @@ export class ProxyPerUserContextManager {
       this.#userContextToProxyConfiguration.size === 0
     ) {
       this.#proxyFilterRegistered = false;
-      lazy.protocolProxyService.unregisterChannelFilter(
+      lazy.protocolProxyService.unregisterChannelFilter153(
         this.#channelProxyFilter
       );
       this.#channelProxyFilter = null;

@@ -6,8 +6,30 @@
 
 interface nsIWifiListener;
 
-[scriptable, builtinclass, uuid(F289701E-D9AF-4685-BC2F-E4226FF7C018)]
+[scriptable, uuid(F289701E-D9AF-4685-BC2F-E4226FF7C018)]
 interface nsIWifiMonitor : nsISupports
+{
+
+  /*
+   * startWatching
+   * aListener will be called once, then each time the list of wifi access points change.
+   */
+  void startWatching(in nsIWifiListener aListener);
+
+  /*
+   * stopWatching
+   * cancels all notifications to the |aListener|.
+   */
+  void stopWatching(in nsIWifiListener aListener);
+};
+
+/**
+ * nsIWifiMonitor as later versions declare it, with the polling flag and
+ * hasWifiAdapter. startWatching153 is the later two-argument startWatching.
+ * Listeners may implement nsIWifiListener153 (preferred) or nsIWifiListener.
+ */
+[scriptable, builtinclass, uuid(77abdf2c-02ad-42fb-95ab-37f8de48091e)]
+interface nsIWifiMonitor153 : nsISupports
 {
   /*
    * startWatching
@@ -17,7 +39,8 @@ interface nsIWifiMonitor : nsISupports
    * If aForcePolling is true then we will always poll as long as this
    * listener is watching.
    */
-  void startWatching(in nsIWifiListener aListener, in boolean aForcePolling);
+  [binaryname(StartWatching)]
+  void startWatching153(in nsIWifiListener aListener, in boolean aForcePolling);
 
   /*
    * stopWatching

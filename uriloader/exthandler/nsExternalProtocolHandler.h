@@ -16,10 +16,12 @@ class nsIURI;
 // protocol handlers need to support weak references if we want the netlib
 // nsIOService to cache them.
 class nsExternalProtocolHandler final : public nsIExternalProtocolHandler,
+                                        public nsIProtocolHandler153,
                                         public nsSupportsWeakReference {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIPROTOCOLHANDLER
+  NS_DECL_NSIPROTOCOLHANDLER153
+  NS_DECL_NSIPROTOCOLHANDLER_52ADAPTERS
   NS_DECL_NSIEXTERNALPROTOCOLHANDLER
 
   nsExternalProtocolHandler();

@@ -9,8 +9,10 @@
 
 #define VIEW_SOURCE "view-source"
 
-#define DEFAULT_FLAGS \
-  (URI_NORELATIVE | URI_NOAUTH | URI_DANGEROUS_TO_LOAD | URI_NON_PERSISTABLE)
+#define DEFAULT_FLAGS                                                   \
+  (nsIProtocolHandler153::URI_NORELATIVE | nsIProtocolHandler153::URI_NOAUTH | \
+   nsIProtocolHandler153::URI_DANGEROUS_TO_LOAD |                           \
+   nsIProtocolHandler153::URI_NON_PERSISTABLE)
 
 namespace mozilla {
 namespace net {
@@ -18,7 +20,9 @@ namespace net {
 ////////////////////////////////////////////////////////////////////////////////
 
 NS_IMPL_ISUPPORTS(nsViewSourceHandler, nsIProtocolHandler,
-                  nsIProtocolHandlerWithDynamicFlags)
+                  nsIProtocolHandler153, nsIProtocolHandlerWithDynamicFlags)
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS(nsViewSourceHandler)
 
 ////////////////////////////////////////////////////////////////////////////////
 // nsIProtocolHandler methods:
@@ -39,13 +43,14 @@ nsViewSourceHandler::GetFlagsForURI(nsIURI* aURI, uint32_t* result) {
 
   nsCOMPtr<nsIURI> innerURI;
   nestedURI->GetInnerURI(getter_AddRefs(innerURI));
-  nsCOMPtr<nsINetUtil> netUtil = do_GetNetUtil();
+  nsCOMPtr<nsINetUtil> netUtil52 = do_GetNetUtil();
+  nsCOMPtr<nsINetUtil153> netUtil = do_QueryInterface(netUtil52);
   bool isLoadable = false;
   nsresult rv =
-      netUtil->ProtocolHasFlags(innerURI, URI_LOADABLE_BY_ANYONE, &isLoadable);
+      netUtil->ProtocolHasFlags153(innerURI, nsIProtocolHandler153::URI_LOADABLE_BY_ANYONE, &isLoadable);
   NS_ENSURE_SUCCESS(rv, rv);
   if (isLoadable) {
-    *result |= URI_LOADABLE_BY_EXTENSIONS;
+    *result |= nsIProtocolHandler153::URI_LOADABLE_BY_EXTENSIONS;
   }
   return NS_OK;
 }

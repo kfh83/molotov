@@ -106,7 +106,7 @@ add_task(async function testStatusBoxRedesignPane() {
   }
 
   info("Active DoH should show the active status with the provider name");
-  Services.prefs.setIntPref(TRR_MODE_PREF, Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref(TRR_MODE_PREF, Ci.nsIDNSService153.MODE_TRRFIRST);
   Services.prefs.setStringPref(TRR_URI_PREF, FIRST_RESOLVER_VALUE);
   await withStatusBox(async statusBox => {
     let expectedName = DoHConfigController.currentConfig.providerList[0].UIName;
@@ -190,7 +190,7 @@ add_task(async function testFallbackIfCustomMatchesTRRMode() {
   }
 
   info("TRRFIRST (mode 2) is the with-fallback mode; checkbox should be off");
-  Services.prefs.setIntPref(TRR_MODE_PREF, Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref(TRR_MODE_PREF, Ci.nsIDNSService153.MODE_TRRFIRST);
   await withFallbackSetting(setting => {
     is(
       setting.value,
@@ -202,7 +202,7 @@ add_task(async function testFallbackIfCustomMatchesTRRMode() {
   info(
     "TRRONLY (mode 3) is the strict, no-fallback mode; checkbox should be on"
   );
-  Services.prefs.setIntPref(TRR_MODE_PREF, Ci.nsIDNSService.MODE_TRRONLY);
+  Services.prefs.setIntPref(TRR_MODE_PREF, Ci.nsIDNSService153.MODE_TRRONLY);
   await withFallbackSetting(setting => {
     is(
       setting.value,
@@ -212,12 +212,12 @@ add_task(async function testFallbackIfCustomMatchesTRRMode() {
   });
 
   info("Checking the fallback checkbox from TRRFIRST should switch to TRRONLY");
-  Services.prefs.setIntPref(TRR_MODE_PREF, Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref(TRR_MODE_PREF, Ci.nsIDNSService153.MODE_TRRFIRST);
   await withFallbackSetting(setting => {
     setting.userChange(true);
     is(
       Services.prefs.getIntPref(TRR_MODE_PREF),
-      Ci.nsIDNSService.MODE_TRRONLY,
+      Ci.nsIDNSService153.MODE_TRRONLY,
       "Checking dohFallbackIfCustom moves mode from TRRFIRST to TRRONLY"
     );
   });
@@ -225,12 +225,12 @@ add_task(async function testFallbackIfCustomMatchesTRRMode() {
   info(
     "Unchecking the fallback checkbox from TRRONLY should switch to TRRFIRST"
   );
-  Services.prefs.setIntPref(TRR_MODE_PREF, Ci.nsIDNSService.MODE_TRRONLY);
+  Services.prefs.setIntPref(TRR_MODE_PREF, Ci.nsIDNSService153.MODE_TRRONLY);
   await withFallbackSetting(setting => {
     setting.userChange(false);
     is(
       Services.prefs.getIntPref(TRR_MODE_PREF),
-      Ci.nsIDNSService.MODE_TRRFIRST,
+      Ci.nsIDNSService153.MODE_TRRFIRST,
       "Unchecking dohFallbackIfCustom moves mode from TRRONLY to TRRFIRST"
     );
   });
@@ -264,7 +264,7 @@ add_task(async function testProviderSelectFallsBackToCustom() {
     id: "global",
   });
 
-  Services.prefs.setIntPref(TRR_MODE_PREF, Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref(TRR_MODE_PREF, Ci.nsIDNSService153.MODE_TRRFIRST);
   Services.prefs.setStringPref(TRR_URI_PREF, FIRST_RESOLVER_VALUE);
 
   await openPreferencesViaOpenPreferencesAPI("dnsOverHttps", {
@@ -334,7 +334,7 @@ add_task(async function testCustomProviderTextbox() {
 
   const CUSTOM_URI = "https://custom-provider.example/dns-query";
 
-  Services.prefs.setIntPref(TRR_MODE_PREF, Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref(TRR_MODE_PREF, Ci.nsIDNSService153.MODE_TRRFIRST);
   Services.prefs.setStringPref(TRR_CUSTOM_URI_PREF, CUSTOM_URI);
   Services.prefs.setStringPref(TRR_URI_PREF, CUSTOM_URI);
 
@@ -452,7 +452,7 @@ add_task(async function testCustomProviderStaysInSync() {
     id: "global",
   });
 
-  Services.prefs.setIntPref(TRR_MODE_PREF, Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref(TRR_MODE_PREF, Ci.nsIDNSService153.MODE_TRRFIRST);
   Services.prefs.setStringPref(TRR_URI_PREF, FIRST_RESOLVER_VALUE);
 
   await openPreferencesViaOpenPreferencesAPI("dnsOverHttps", {

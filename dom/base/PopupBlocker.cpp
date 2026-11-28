@@ -117,7 +117,7 @@ PopupBlocker::GetPopupControlState() {
 /* static */
 uint32_t PopupBlocker::GetPopupPermission(nsIPrincipal* aPrincipal) {
   uint32_t permit = nsIPermissionManager::UNKNOWN_ACTION;
-  nsCOMPtr<nsIPermissionManager> permissionManager =
+  nsCOMPtr<nsIPermissionManager153> permissionManager =
       components::PermissionManager::Service();
 
   if (permissionManager) {

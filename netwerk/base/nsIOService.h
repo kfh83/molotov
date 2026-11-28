@@ -49,22 +49,59 @@ class SocketProcessMemoryReporter;
 union NetAddr;
 
 class nsIOService final : public nsIIOService,
+                          public nsIIOService153,
                           public nsIObserver,
                           public nsINetUtil,
+                          public nsINetUtil153,
                           public nsISpeculativeConnect,
+                          public nsISpeculativeConnect153,
                           public nsSupportsWeakReference,
                           public nsIIOServiceInternal,
                           public nsIObserverService,
                           public nsIObserverService153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIIOSERVICE
+  // Serves nsIIOService too where the C++ signatures are the same.
+  NS_DECL_NSIIOSERVICE153
   NS_DECL_NSIOBSERVER
-  NS_DECL_NSINETUTIL
-  NS_DECL_NSISPECULATIVECONNECT
+  // Serves nsINetUtil too where the C++ signatures are the same.
+  NS_DECL_NSINETUTIL153
+  NS_DECL_NSISPECULATIVECONNECT153
+  NS_DECL_NSISPECULATIVECONNECT_52ADAPTERS
   NS_DECL_NSIIOSERVICEINTERNAL
   // Serves nsIObserverService too: its members have the same C++ signatures.
   NS_DECL_NSIOBSERVERSERVICE153
+
+  // nsIIOService members only the 52 declaration has.
+  NS_IMETHOD GetProtocolHandler(const char* aScheme,
+                                nsIProtocolHandler** _retval) override;
+  NS_IMETHOD GetProtocolFlags(const char* aScheme, uint32_t* _retval) override;
+  NS_IMETHOD NewChannelFromURI2(nsIURI* aURI, nsIDOMNode* aLoadingNode,
+                                nsIPrincipal* aLoadingPrincipal,
+                                nsIPrincipal* aTriggeringPrincipal,
+                                uint32_t aSecurityFlags,
+                                uint32_t aContentPolicyType,
+                                nsIChannel** _retval) override;
+  NS_IMETHOD NewChannel2(const nsACString& aSpec, const char* aOriginCharset,
+                         nsIURI* aBaseURI, nsIDOMNode* aLoadingNode,
+                         nsIPrincipal* aLoadingPrincipal,
+                         nsIPrincipal* aTriggeringPrincipal,
+                         uint32_t aSecurityFlags, uint32_t aContentPolicyType,
+                         nsIChannel** _retval) override;
+  NS_IMETHOD NewChannelFromURI(nsIURI* aURI, nsIChannel** _retval) override;
+  NS_IMETHOD NewChannel(const nsACString& aSpec, const char* aOriginCharset,
+                        nsIURI* aBaseURI, nsIChannel** _retval) override;
+
+  // nsINetUtil members only the 52 declaration has, or whose flags are
+  // nsIProtocolHandler (52) flags.
+  NS_IMETHOD ProtocolHasFlags(nsIURI* aURI, uint32_t aFlag,
+                              bool* _retval) override;
+  NS_IMETHOD URIChainHasFlags(nsIURI* aURI, uint32_t aFlags,
+                              bool* _retval) override;
+  NS_IMETHOD ToImmutableURI(nsIURI* aURI, nsIURI** _retval) override;
+  NS_IMETHOD NewSimpleNestedURI(nsIURI* aURI, nsIURI** _retval) override;
+  NS_IMETHOD ParseAttributePolicyString(const nsAString& aPolicyString,
+                                        uint32_t* _retval) override;
 
   // Gets the singleton instance of the IO Service, creating it as needed
   // Returns nullptr on out of memory or failure to initialize.
@@ -130,6 +167,13 @@ class nsIOService final : public nsIIOService,
   // Lookup the ProtocolHandlerInfo based on a given scheme.
   // Safe to call from any thread.
   ProtocolHandlerInfo LookupProtocolHandler(const nsACString& aScheme);
+
+  // Creates a URI through the newURI of a handler that only implements the
+  // 52 nsIProtocolHandler (registered by contract ID). Returns
+  // NS_ERROR_UNKNOWN_PROTOCOL when aScheme has no such handler. Main thread.
+  nsresult NewLegacyHandlerURI(const nsACString& aScheme,
+                               const nsACString& aSpec, const char* aCharset,
+                               nsIURI* aBaseURI, nsIURI** aResult);
 
   static void OnTLSPrefChange(const char* aPref, void* aSelf);
 
@@ -203,6 +247,11 @@ class nsIOService final : public nsIIOService,
 
   bool UsesExternalProtocolHandler(const nsACString& aScheme)
       MOZ_REQUIRES_SHARED(mLock);
+
+  // Registers a handler that only implements the 52 nsIProtocolHandler and
+  // is registered by contract ID. Main thread.
+  Maybe<RuntimeProtocolHandler> LookupLegacyProtocolHandler(
+      const nsACString& aScheme);
 
   void UpdateAddressSpaceOverrideList(const char* aPrefName,
                                       nsTArray<nsCString>& aTargetList);

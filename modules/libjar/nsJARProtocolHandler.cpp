@@ -57,7 +57,9 @@ already_AddRefed<nsIMIMEService> nsJARProtocolHandler::GetMimeService() {
 }
 
 NS_IMPL_ISUPPORTS(nsJARProtocolHandler, nsIProtocolHandler,
-                  nsISupportsWeakReference)
+                  nsIProtocolHandler153, nsISupportsWeakReference)
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS(nsJARProtocolHandler)
 
 already_AddRefed<nsJARProtocolHandler> nsJARProtocolHandler::GetSingleton() {
   if (!gJarHandler) {

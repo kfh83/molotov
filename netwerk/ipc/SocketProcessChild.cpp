@@ -494,7 +494,7 @@ SocketProcessChild::AllocPAltSvcTransactionChild(
 already_AddRefed<PDNSRequestChild> SocketProcessChild::AllocPDNSRequestChild(
     const nsACString& aHost, const nsACString& aTrrServer, const int32_t& aPort,
     const uint16_t& aType, const OriginAttributes& aOriginAttributes,
-    const nsIDNSService::DNSFlags& aFlags) {
+    const nsIDNSService153::DNSFlags& aFlags) {
   RefPtr<DNSRequestHandler> handler = new DNSRequestHandler();
   RefPtr<DNSRequestChild> actor = new DNSRequestChild(handler);
   return actor.forget();
@@ -504,7 +504,7 @@ mozilla::ipc::IPCResult SocketProcessChild::RecvPDNSRequestConstructor(
     PDNSRequestChild* aActor, const nsACString& aHost,
     const nsACString& aTrrServer, const int32_t& aPort, const uint16_t& aType,
     const OriginAttributes& aOriginAttributes,
-    const nsIDNSService::DNSFlags& aFlags) {
+    const nsIDNSService153::DNSFlags& aFlags) {
   RefPtr<DNSRequestChild> actor = static_cast<DNSRequestChild*>(aActor);
   RefPtr<DNSRequestHandler> handler =
       actor->GetDNSRequest()->AsDNSRequestHandler();
@@ -644,7 +644,7 @@ mozilla::ipc::IPCResult SocketProcessChild::RecvGetSocketData(
 mozilla::ipc::IPCResult SocketProcessChild::RecvGetDNSCacheEntries(
     GetDNSCacheEntriesResolver&& aResolve) {
   nsresult rv = NS_OK;
-  nsCOMPtr<nsIDNSService> dns;
+  nsCOMPtr<nsIDNSService153> dns;
   dns = mozilla::components::DNS::Service(&rv);
   if (NS_FAILED(rv)) {
     aResolve(nsTArray<DNSCacheEntries>());

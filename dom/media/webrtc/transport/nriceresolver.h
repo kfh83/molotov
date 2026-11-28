@@ -107,7 +107,7 @@ class NrIceResolver {
 
   nr_resolver_vtbl* vtbl_;
   nsCOMPtr<nsIEventTarget> sts_thread_;
-  nsCOMPtr<nsIDNSService> dns_;
+  nsCOMPtr<nsIDNSService153> dns_;
 #ifdef DEBUG
   int allocated_resolvers_;
 #endif

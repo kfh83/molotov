@@ -66,7 +66,7 @@ ContentPrincipal::ContentPrincipal(nsIURI* aURI,
   bool hasFlag = false;
   MOZ_DIAGNOSTIC_ASSERT(
       NS_SUCCEEDED(NS_URIChainHasFlags(
-          aURI, nsIProtocolHandler::URI_INHERITS_SECURITY_CONTEXT, &hasFlag)) &&
+          aURI, nsIProtocolHandler153::URI_INHERITS_SECURITY_CONTEXT, &hasFlag)) &&
       !hasFlag);
 #endif
 }
@@ -112,7 +112,7 @@ nsresult ContentPrincipal::GenerateOriginNoSuffixFromURI(
 // NB: This is only compiled for Thunderbird/Suite.
 #if IS_ORIGIN_IS_FULL_SPEC_DEFINED
   bool fullSpec = false;
-  rv = NS_URIChainHasFlags(origin, nsIProtocolHandler::ORIGIN_IS_FULL_SPEC,
+  rv = NS_URIChainHasFlags(origin, nsIProtocolHandler153::ORIGIN_IS_FULL_SPEC,
                            &fullSpec);
   NS_ENSURE_SUCCESS(rv, rv);
   if (fullSpec) {
@@ -360,7 +360,7 @@ static nsresult GetSpecialBaseDomain(const nsCOMPtr<nsIURI>& aURI,
   }
 
   bool hasNoRelativeFlag;
-  nsresult rv = NS_URIChainHasFlags(aURI, nsIProtocolHandler::URI_NORELATIVE,
+  nsresult rv = NS_URIChainHasFlags(aURI, nsIProtocolHandler153::URI_NORELATIVE,
                                     &hasNoRelativeFlag);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
@@ -377,7 +377,7 @@ static nsresult GetSpecialBaseDomain(const nsCOMPtr<nsIURI>& aURI,
   // For local resources we can't get a meaningful base domain.
   bool isUIResource = false;
   if (NS_SUCCEEDED(NS_URIChainHasFlags(
-          aURI, nsIProtocolHandler::URI_IS_UI_RESOURCE, &isUIResource)) &&
+          aURI, nsIProtocolHandler153::URI_IS_UI_RESOURCE, &isUIResource)) &&
       isUIResource) {
     *aHandled = true;
     return aURI->GetPrePath(aBaseDomain);

@@ -78,13 +78,13 @@ struct nsHostKey {
   const nsCString host;
   const nsCString mTrrServer;
   uint16_t type = 0;
-  mozilla::Atomic<nsIDNSService::DNSFlags> flags{
-      nsIDNSService::RESOLVE_DEFAULT_FLAGS};
+  mozilla::Atomic<nsIDNSService153::DNSFlags> flags{
+      nsIDNSService153::RESOLVE_DEFAULT_FLAGS};
   uint16_t af = 0;
   bool pb = false;
   const nsCString originSuffix;
   explicit nsHostKey(const nsACString& host, const nsACString& aTrrServer,
-                     uint16_t type, nsIDNSService::DNSFlags flags, uint16_t af,
+                     uint16_t type, nsIDNSService153::DNSFlags flags, uint16_t af,
                      bool pb, const nsACString& originSuffix);
   explicit nsHostKey(const nsHostKey& other);
   bool operator==(const nsHostKey& other) const;
@@ -108,7 +108,7 @@ class nsHostRecord : public mozilla::LinkedListElement<RefPtr<nsHostRecord>>,
   }
 
   // Returns the TRR mode encoded by the flags
-  nsIRequest::TRRMode TRRMode();
+  nsIRequest153::TRRMode TRRMode();
 
   // Records the first reason that caused TRR to be skipped or to fail.
   void RecordReason(TRRSkippedReason reason) {
@@ -118,8 +118,8 @@ class nsHostRecord : public mozilla::LinkedListElement<RefPtr<nsHostRecord>>,
   }
 
   enum DnsPriority {
-    DNS_PRIORITY_LOW = nsIDNSService::RESOLVE_PRIORITY_LOW,
-    DNS_PRIORITY_MEDIUM = nsIDNSService::RESOLVE_PRIORITY_MEDIUM,
+    DNS_PRIORITY_LOW = nsIDNSService153::RESOLVE_PRIORITY_LOW,
+    DNS_PRIORITY_MEDIUM = nsIDNSService153::RESOLVE_PRIORITY_MEDIUM,
     DNS_PRIORITY_HIGH,
   };
 
@@ -153,21 +153,21 @@ class nsHostRecord : public mozilla::LinkedListElement<RefPtr<nsHostRecord>>,
 
   // Checks if the record is usable (not expired and has a value)
   bool HasUsableResult(const mozilla::TimeStamp& now,
-                       nsIDNSService::DNSFlags queryFlags =
-                           nsIDNSService::RESOLVE_DEFAULT_FLAGS) const;
+                       nsIDNSService153::DNSFlags queryFlags =
+                           nsIDNSService153::RESOLVE_DEFAULT_FLAGS) const;
 
-  static DnsPriority GetPriority(nsIDNSService::DNSFlags aFlags);
+  static DnsPriority GetPriority(nsIDNSService153::DNSFlags aFlags);
 
   virtual void Cancel();
   virtual bool HasUsableResultInternal(
       const mozilla::TimeStamp& now,
-      nsIDNSService::DNSFlags queryFlags) const = 0;
+      nsIDNSService153::DNSFlags queryFlags) const = 0;
   virtual bool RefreshForNegativeResponse() const { return true; }
 
   mozilla::LinkedList<RefPtr<nsResolveHostCallback>> mCallbacks;
 
   bool IsAddrRecord() const {
-    return type == nsIDNSService::RESOLVE_TYPE_DEFAULT;
+    return type == nsIDNSService153::RESOLVE_TYPE_DEFAULT;
   }
 
   virtual void Reset() {
@@ -208,8 +208,8 @@ class nsHostRecord : public mozilla::LinkedListElement<RefPtr<nsHostRecord>>,
   // default resolver and the TRRMode encoded in the flags.
   // The mode into account if the TRR service is disabled,
   // parental controls are on, domain matches exclusion list, etc.
-  mozilla::Atomic<nsIRequest::TRRMode> mEffectiveTRRMode{
-      nsIRequest::TRR_DEFAULT_MODE};
+  mozilla::Atomic<nsIRequest153::TRRMode> mEffectiveTRRMode{
+      nsIRequest153::TRR_DEFAULT_MODE};
 
   mozilla::Atomic<TRRSkippedReason> mTRRSkippedReason{
       TRRSkippedReason::TRR_UNSET};
@@ -296,7 +296,7 @@ class AddrHostRecord final : public nsHostRecord {
 
   size_t SizeOfIncludingThis(mozilla::MallocSizeOf mallocSizeOf) const override;
 
-  nsIRequest::TRRMode EffectiveTRRMode() const { return mEffectiveTRRMode; }
+  nsIRequest153::TRRMode EffectiveTRRMode() const { return mEffectiveTRRMode; }
   nsITRRSkipReason::value TrrSkipReason() const { return mTRRSkippedReason; }
 
   nsresult GetTtl(uint32_t* aResult);
@@ -314,7 +314,7 @@ class AddrHostRecord final : public nsHostRecord {
   // Checks if the record is usable (not expired and has a value).
   bool HasUsableResultInternal(
       const mozilla::TimeStamp& now,
-      nsIDNSService::DNSFlags queryFlags) const override;
+      nsIDNSService153::DNSFlags queryFlags) const override;
 
   bool RemoveOrRefresh(bool aTrrToo);  // Mark records currently being resolved
                                        // as needed to resolve again.
@@ -323,7 +323,7 @@ class AddrHostRecord final : public nsHostRecord {
   // it to prepare for a retry attempt.
   void NotifyRetryingTrr();
 
-  static DnsPriority GetPriority(nsIDNSService::DNSFlags aFlags);
+  static DnsPriority GetPriority(nsIDNSService153::DNSFlags aFlags);
 
   virtual void Reset() override {
     nsHostRecord::Reset();
@@ -373,7 +373,7 @@ class TypeHostRecord final : public nsHostRecord,
   // Checks if the record is usable (not expired and has a value)
   bool HasUsableResultInternal(
       const mozilla::TimeStamp& now,
-      nsIDNSService::DNSFlags queryFlags) const override;
+      nsIDNSService153::DNSFlags queryFlags) const override;
   bool RefreshForNegativeResponse() const override;
 
   void ResolveComplete() override;
@@ -386,16 +386,16 @@ class TypeHostRecord final : public nsHostRecord,
   bool mAllRecordsExcluded = false;
 };
 
-static inline bool IsHighPriority(nsIDNSService::DNSFlags flags) {
+static inline bool IsHighPriority(nsIDNSService153::DNSFlags flags) {
   return !(flags & (nsHostRecord::DNS_PRIORITY_LOW |
                     nsHostRecord::DNS_PRIORITY_MEDIUM));
 }
 
-static inline bool IsMediumPriority(nsIDNSService::DNSFlags flags) {
+static inline bool IsMediumPriority(nsIDNSService153::DNSFlags flags) {
   return flags & nsHostRecord::DNS_PRIORITY_MEDIUM;
 }
 
-static inline bool IsLowPriority(nsIDNSService::DNSFlags flags) {
+static inline bool IsLowPriority(nsIDNSService153::DNSFlags flags) {
   return flags & nsHostRecord::DNS_PRIORITY_LOW;
 }
 

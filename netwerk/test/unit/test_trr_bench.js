@@ -123,7 +123,7 @@ function averageTimes(timesArray) {
 }
 
 add_task(async function checkSeveral() {
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRONLY);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRONLY);
   const NUM_OF_RUNS = 9;
   const LOW_CONTENTION_EXTRA_REQUESTS = 5; // times two. This simmulates a not very busy load.
   const NUM_OF_EXTRA_REQ = 50; // times two.

@@ -38,7 +38,9 @@ registerCleanupFunction(() => {
   Services.prefs.clearUserPref("network.proxy.allow_hijacking_localhost");
 });
 
-const pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService();
+const pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
+  Ci.nsIProtocolProxyService153
+);
 const { NodeServer } = ChromeUtils.importESModule(
   "resource://testing-common/NodeServer.sys.mjs"
 );
@@ -57,11 +59,11 @@ class ProxyFilter {
     this._host = host;
     this._port = port;
     this._flags = flags;
-    this.QueryInterface = ChromeUtils.generateQI(["nsIProtocolProxyFilter"]);
+    this.QueryInterface = ChromeUtils.generateQI(["nsIProtocolProxyFilter153"]);
   }
-  applyFilter(uri, pi, cb) {
+  applyFilter153(uri, pi, cb) {
     cb.onProxyFilterResult(
-      pps.newProxyInfo(
+      pps.newProxyInfo153(
         this._type,
         this._host,
         this._port,
@@ -377,7 +379,7 @@ add_task(async function setup() {
   Services.prefs.setBoolPref("network.dns.native-is-localhost", true);
 
   filter = new ProxyFilter("https", "localhost", proxy_port, 0);
-  pps.registerFilter(filter, 10);
+  pps.registerFilter153(filter, 10);
 
   initial_session_count = await proxy_session_counter();
   info(`Initial proxy session count = ${initial_session_count}`);
@@ -388,7 +390,7 @@ registerCleanupFunction(async () => {
   Services.prefs.clearUserPref("network.http.http2.enabled");
   Services.prefs.clearUserPref("network.dns.native-is-localhost");
 
-  pps.unregisterFilter(filter);
+  pps.unregisterFilter153(filter);
 
   await NodeServer.execute(processId, `http2ProxyCode.closeProxy()`);
   await NodeServer.kill(processId);

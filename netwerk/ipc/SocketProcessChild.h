@@ -94,12 +94,12 @@ class SocketProcessChild final : public PSocketProcessChild {
       const nsACString& aHost, const nsACString& aTrrServer,
       const int32_t& aPort, const uint16_t& aType,
       const OriginAttributes& aOriginAttributes,
-      const nsIDNSService::DNSFlags& aFlags);
+      const nsIDNSService153::DNSFlags& aFlags);
   mozilla::ipc::IPCResult RecvPDNSRequestConstructor(
       PDNSRequestChild* aActor, const nsACString& aHost,
       const nsACString& aTrrServer, const int32_t& aPort, const uint16_t& aType,
       const OriginAttributes& aOriginAttributes,
-      const nsIDNSService::DNSFlags& aFlags) override;
+      const nsIDNSService153::DNSFlags& aFlags) override;
 
   void AddDataBridgeToMap(uint64_t aChannelId,
                           BackgroundDataBridgeParent* aActor);

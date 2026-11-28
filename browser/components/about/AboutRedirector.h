@@ -10,10 +10,11 @@
 namespace mozilla {
 namespace browser {
 
-class AboutRedirector : public nsIAboutModule {
+class AboutRedirector : public nsIAboutModule153 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIABOUTMODULE
+  NS_DECL_NSIABOUTMODULE153
 
   AboutRedirector() = default;
 

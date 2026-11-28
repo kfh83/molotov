@@ -82,7 +82,7 @@ mozilla::ipc::IPCResult WebIdentityParent::RecvPreventSilentAccess(
   }
   nsIPrincipal* principal = manager->DocumentPrincipal();
   if (principal) {
-    nsCOMPtr<nsIPermissionManager> permissionManager =
+    nsCOMPtr<nsIPermissionManager153> permissionManager =
         components::PermissionManager::Service();
     if (permissionManager) {
       permissionManager->RemoveFromPrincipal(
@@ -160,7 +160,7 @@ nsresult CanSilentlyCollect(nsIPrincipal* aPrincipal,
   NS_ENSURE_SUCCESS(rv, rv);
 
   uint32_t permit = nsIPermissionManager::UNKNOWN_ACTION;
-  nsCOMPtr<nsIPermissionManager> permissionManager =
+  nsCOMPtr<nsIPermissionManager153> permissionManager =
       components::PermissionManager::Service();
   if (!permissionManager) {
     return NS_ERROR_SERVICE_NOT_AVAILABLE;
@@ -642,7 +642,7 @@ RefPtr<GetRootManifestPromise> FetchRootManifest(
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return GetRootManifestPromise::CreateAndReject(rv, __func__);
   }
-  RefPtr<nsIEffectiveTLDService> etld =
+  RefPtr<nsIEffectiveTLDService153> etld =
       mozilla::components::EffectiveTLD::Service();
   if (!etld) {
     return GetRootManifestPromise::CreateAndReject(
@@ -1253,7 +1253,7 @@ nsresult LinkAccount(nsIPrincipal* aPrincipal, const nsCString& aAccountId,
   // Mark as logged in and return
   icStorageService->SetState(aPrincipal, idpPrincipal, aAccountId, true, true);
 
-  nsCOMPtr<nsIPermissionManager> permissionManager =
+  nsCOMPtr<nsIPermissionManager153> permissionManager =
       components::PermissionManager::Service();
 
   if (NS_WARN_IF(!permissionManager)) {

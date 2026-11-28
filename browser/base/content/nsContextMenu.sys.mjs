@@ -2462,7 +2462,7 @@ export class nsContextMenu {
       let module = lazy.E10SUtils.getAboutModule(currentURI);
       if (module) {
         let flags = module.getURIFlags(currentURI);
-        return !!(flags & Ci.nsIAboutModule.IS_SECURE_CHROME_UI);
+        return !!(flags & Ci.nsIAboutModule153.IS_SECURE_CHROME_UI);
       }
     }
     return false;

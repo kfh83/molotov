@@ -15,10 +15,12 @@
    0x11b2,                                    \
    {0x8c, 0xd5, 0xc4, 0x8e, 0xe0, 0xc5, 0x03, 0x07}}
 
-class nsTLSSocketProvider : public nsISocketProvider {
+class nsTLSSocketProvider : public nsISocketProvider,
+                            public nsISocketProvider153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSISOCKETPROVIDER
+  NS_DECL_NSISOCKETPROVIDER153
+  NS_DECL_NSISOCKETPROVIDER_52_ADAPTERS
 
   // nsTLSSocketProvider methods:
   nsTLSSocketProvider();

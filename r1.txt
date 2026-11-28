@@ -1,0 +1,273 @@
+== FAIL netwerk/base/nsSocketTransport2.cpp
+G:\Source\molotov\netwerk\base\nsNetUtil.h(895,1): error: no type named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::CrossOriginEmbedderPolicy'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1202,1): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1205,33): error: use of undeclared identifier 'aParentIPAddressSpace'; did you mean 'GetParentIPAddressSpace'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1205,5): error: no member named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1206,5): error: no member named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1208,11): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1209,11): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1210,30): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1211,30): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(549,43): error: no member named 'CrossOriginOpenerPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(551,34): error: unknown type name 'IntegralType'; did you mean 'nsContentPolicyTypeValidator::IntegralType'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(563,13): error: unknown type name 'IntegralType'; did you mean 'nsContentPolicyTypeValidator::IntegralType'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(564,13): error: no type named 'CrossOriginOpenerPolicy' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::CrossOriginOpenerPolicy'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(552,38): error: no member named 'OPENER_POLICY_UNSAFE_NONE' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::OPENER_POLICY_UNSAFE_NONE'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(553,38): error: no member named 'OPENER_POLICY_SAME_ORIGIN' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(555,19): error: no member named 'OPENER_POLICY_SAME_ORIGIN_ALLOW_POPUPS' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN_ALLOW_POPUPS'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(557,19): error: no member named 'OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(565,32): error: unknown type name 'IntegralType'; did you mean 'nsContentPolicyTypeValidator::IntegralType'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(570,33): error: no member named 'CrossOriginOpenerPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(571,35): error: no member named 'CrossOriginOpenerPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(576,43): error: no member named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(578,34): error: unknown type name 'IntegralType'; did you mean 'nsContentPolicyTypeValidator::IntegralType'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(588,13): error: unknown type name 'IntegralType'; did you mean 'nsContentPolicyTypeValidator::IntegralType'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(589,13): error: no type named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::CrossOriginEmbedderPolicy'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(579,38): error: no member named 'EMBEDDER_POLICY_NULL' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::EMBEDDER_POLICY_NULL'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(581,35): error: no member named 'EMBEDDER_POLICY_REQUIRE_CORP' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::EMBEDDER_POLICY_REQUIRE_CORP'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(583,35): error: no member named 'EMBEDDER_POLICY_CREDENTIALLESS' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::EMBEDDER_POLICY_CREDENTIALLESS'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(590,32): error: unknown type name 'IntegralType'; did you mean 'nsContentPolicyTypeValidator::IntegralType'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(595,33): error: no member named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(596,35): error: no member named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(715,33): error: no member named 'IPAddressSpace' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(716,52): error: no member named 'IPAddressSpace' in 'nsILoadInfo'
+G:\Source\molotov\netwerk\protocol\http\nsHttp.h(530,1): error: no type named 'ProxyDNSStrategy' in 'nsIHttpChannelInternal'; did you mean 'nsIHttpChannelInternal153::ProxyDNSStrategy'?
+G:\Source\molotov\obj-molotov\dist\include\mozilla\net\DNS.h(159,3): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\obj-molotov\dist\include\mozilla\net\ClassOfService.h(32,22): error: no type named 'FetchPriority' in 'nsIClassOfService'
+G:\Source\molotov\obj-molotov\dist\include\mozilla\net\ClassOfService.h(33,44): error: no type named 'FetchPriority' in 'nsIClassOfService'
+G:\Source\molotov\obj-molotov\dist\include\mozilla\net\ClassOfService.h(48,22): error: no type named 'FetchPriority' in 'nsIClassOfService'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\dom\DOMTypes.h(921,13): error: no type named 'SchemelessInputType' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::SchemelessInputType'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\dom\DOMTypes.h(923,13): error: no type named 'HTTPSUpgradeTelemetryType' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::HTTPSUpgradeTelemetryType'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\ipc\PBackgroundSharedTypes.h(1168,13): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(1060,13): error: no type named 'SchemelessInputType' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::SchemelessInputType'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(1061,13): error: no type named 'HTTPSUpgradeTelemetryType' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::HTTPSUpgradeTelemetryType'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(1068,13): error: no type named 'StoragePermissionState' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::StoragePermissionState'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(1069,13): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(1071,13): error: no type named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::CrossOriginEmbedderPolicy'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(2505,13): error: no type named 'SchemelessInputType' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::SchemelessInputType'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(2506,13): error: no type named 'HTTPSUpgradeTelemetryType' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::HTTPSUpgradeTelemetryType'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(2511,28): error: no type named 'StoragePermissionState' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(4221,19): error: use of undeclared identifier 'mVHttpChannelOpenArgs'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(4226,19): error: use of undeclared identifier 'mVHttpChannelOpenArgs'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(4231,19): error: use of undeclared identifier 'mVHttpChannelConnectArgs'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(4236,19): error: use of undeclared identifier 'mVHttpChannelConnectArgs'
+G:\Source\molotov\obj-molotov\dist\include\mozilla\Maybe.h(381,34): error: 'mIsSome' is a protected member of 'mozilla::detail::MaybeStorage<mozilla::dom::ReplacementChannelConfigInit>'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PNecko.h(40,30): error: no type named 'DNSFlags' in 'nsIDNSService'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PNeckoChild.h(382,28): error: no type named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PNeckoChild.h(383,30): error: no type named 'DNSFlags' in 'nsIDNSService'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PNeckoChild.h(400,28): error: no type named 'HTTPSUpgradeTelemetryType' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PNeckoChild.h(408,28): error: no type named 'IPAddressSpace' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PNeckoChild.h(468,28): error: no type named 'SchemelessInputType' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PNeckoChild.h(472,28): error: no type named 'StoragePermissionState' in 'nsILoadInfo'
+G:\Source\molotov\netwerk\base\nsIOService.h(194,20): error: no type named 'IPAddressSpace' in 'nsILoadInfo'
+== FAIL netwerk/base/Dashboard.cpp
+G:\Source\molotov\netwerk\base\nsNetUtil.h(895,1): error: no type named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::CrossOriginEmbedderPolicy'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1202,1): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1205,33): error: use of undeclared identifier 'aParentIPAddressSpace'; did you mean 'GetParentIPAddressSpace'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1205,5): error: no member named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1206,5): error: no member named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1208,11): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1209,11): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1210,30): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1211,30): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(549,43): error: no member named 'CrossOriginOpenerPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(551,34): error: unknown type name 'IntegralType'; did you mean 'nsContentPolicyTypeValidator::IntegralType'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(563,13): error: unknown type name 'IntegralType'; did you mean 'nsContentPolicyTypeValidator::IntegralType'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(564,13): error: no type named 'CrossOriginOpenerPolicy' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::CrossOriginOpenerPolicy'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(552,38): error: no member named 'OPENER_POLICY_UNSAFE_NONE' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::OPENER_POLICY_UNSAFE_NONE'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(553,38): error: no member named 'OPENER_POLICY_SAME_ORIGIN' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(555,19): error: no member named 'OPENER_POLICY_SAME_ORIGIN_ALLOW_POPUPS' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN_ALLOW_POPUPS'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(557,19): error: no member named 'OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(565,32): error: unknown type name 'IntegralType'; did you mean 'nsContentPolicyTypeValidator::IntegralType'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(570,33): error: no member named 'CrossOriginOpenerPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(571,35): error: no member named 'CrossOriginOpenerPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(576,43): error: no member named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(578,34): error: unknown type name 'IntegralType'; did you mean 'nsContentPolicyTypeValidator::IntegralType'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(588,13): error: unknown type name 'IntegralType'; did you mean 'nsContentPolicyTypeValidator::IntegralType'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(589,13): error: no type named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::CrossOriginEmbedderPolicy'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(579,38): error: no member named 'EMBEDDER_POLICY_NULL' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::EMBEDDER_POLICY_NULL'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(581,35): error: no member named 'EMBEDDER_POLICY_REQUIRE_CORP' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::EMBEDDER_POLICY_REQUIRE_CORP'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(583,35): error: no member named 'EMBEDDER_POLICY_CREDENTIALLESS' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::EMBEDDER_POLICY_CREDENTIALLESS'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(590,32): error: unknown type name 'IntegralType'; did you mean 'nsContentPolicyTypeValidator::IntegralType'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(595,33): error: no member named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(596,35): error: no member named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(715,33): error: no member named 'IPAddressSpace' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(716,52): error: no member named 'IPAddressSpace' in 'nsILoadInfo'
+G:\Source\molotov\netwerk\protocol\http\nsHttp.h(530,1): error: no type named 'ProxyDNSStrategy' in 'nsIHttpChannelInternal'; did you mean 'nsIHttpChannelInternal153::ProxyDNSStrategy'?
+G:\Source\molotov\obj-molotov\dist\include\mozilla\net\DNS.h(159,3): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\obj-molotov\dist\include\mozilla\net\ClassOfService.h(32,22): error: no type named 'FetchPriority' in 'nsIClassOfService'
+G:\Source\molotov\obj-molotov\dist\include\mozilla\net\ClassOfService.h(33,44): error: no type named 'FetchPriority' in 'nsIClassOfService'
+G:\Source\molotov\obj-molotov\dist\include\mozilla\net\ClassOfService.h(48,22): error: no type named 'FetchPriority' in 'nsIClassOfService'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\dom\DOMTypes.h(921,13): error: no type named 'SchemelessInputType' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::SchemelessInputType'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\dom\DOMTypes.h(923,13): error: no type named 'HTTPSUpgradeTelemetryType' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::HTTPSUpgradeTelemetryType'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\ipc\PBackgroundSharedTypes.h(1168,13): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(1060,13): error: no type named 'SchemelessInputType' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::SchemelessInputType'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(1061,13): error: no type named 'HTTPSUpgradeTelemetryType' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::HTTPSUpgradeTelemetryType'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(1068,13): error: no type named 'StoragePermissionState' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::StoragePermissionState'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(1069,13): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(1071,13): error: no type named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::CrossOriginEmbedderPolicy'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(2505,13): error: no type named 'SchemelessInputType' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::SchemelessInputType'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(2506,13): error: no type named 'HTTPSUpgradeTelemetryType' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::HTTPSUpgradeTelemetryType'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(2511,28): error: no type named 'StoragePermissionState' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(4221,19): error: use of undeclared identifier 'mVHttpChannelOpenArgs'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(4226,19): error: use of undeclared identifier 'mVHttpChannelOpenArgs'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(4231,19): error: use of undeclared identifier 'mVHttpChannelConnectArgs'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(4236,19): error: use of undeclared identifier 'mVHttpChannelConnectArgs'
+G:\Source\molotov\obj-molotov\dist\include\mozilla\Maybe.h(381,34): error: 'mIsSome' is a protected member of 'mozilla::detail::MaybeStorage<mozilla::dom::ReplacementChannelConfigInit>'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PSocketProcessParent.h(322,28): error: no type named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PSocketProcessParent.h(324,30): error: no type named 'DNSFlags' in 'nsIDNSService'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PSocketProcessParent.h(341,28): error: no type named 'HTTPSUpgradeTelemetryType' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PSocketProcessParent.h(353,28): error: no type named 'IPAddressSpace' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PSocketProcessParent.h(416,28): error: no type named 'SchemelessInputType' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PSocketProcessParent.h(422,28): error: no type named 'StoragePermissionState' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\mozilla\net\SocketProcessParent.h(61,35): error: 'RecvPDNSRequestConstructor' marked 'override' but does not override any member functions
+G:\Source\molotov\netwerk\protocol\http\nsAHttpTransaction.h(191,20): error: no type named 'IPAddressSpace' in 'nsILoadInfo'
+G:\Source\molotov\netwerk\protocol\http\nsHttpHandler.h(374,21): error: cannot initialize a parameter of type 'nsIChannel *' with an lvalue of type 'nsIIdentChannel *'
+G:\Source\molotov\netwerk\protocol\http\nsHttpHandler.h(388,21): error: cannot initialize a parameter of type 'nsIChannel *' with an lvalue of type 'nsIIdentChannel *'
+G:\Source\molotov\netwerk\base\nsIOService.h(194,20): error: no type named 'IPAddressSpace' in 'nsILoadInfo'
+== FAIL dom/media/webrtc/transport/ipc/WebrtcTCPSocket.cpp
+G:\Source\molotov\netwerk\base\nsNetUtil.h(895,1): error: no type named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::CrossOriginEmbedderPolicy'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1202,1): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1205,33): error: use of undeclared identifier 'aParentIPAddressSpace'; did you mean 'GetParentIPAddressSpace'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1205,5): error: no member named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1206,5): error: no member named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1208,11): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1209,11): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1210,30): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\netwerk\base\nsNetUtil.h(1211,30): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(549,43): error: no member named 'CrossOriginOpenerPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(551,34): error: unknown type name 'IntegralType'; did you mean 'nsContentPolicyTypeValidator::IntegralType'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(563,13): error: unknown type name 'IntegralType'; did you mean 'nsContentPolicyTypeValidator::IntegralType'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(564,13): error: no type named 'CrossOriginOpenerPolicy' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::CrossOriginOpenerPolicy'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(552,38): error: no member named 'OPENER_POLICY_UNSAFE_NONE' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::OPENER_POLICY_UNSAFE_NONE'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(553,38): error: no member named 'OPENER_POLICY_SAME_ORIGIN' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(555,19): error: no member named 'OPENER_POLICY_SAME_ORIGIN_ALLOW_POPUPS' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN_ALLOW_POPUPS'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(557,19): error: no member named 'OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(565,32): error: unknown type name 'IntegralType'; did you mean 'nsContentPolicyTypeValidator::IntegralType'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(570,33): error: no member named 'CrossOriginOpenerPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(571,35): error: no member named 'CrossOriginOpenerPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(576,43): error: no member named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(578,34): error: unknown type name 'IntegralType'; did you mean 'nsContentPolicyTypeValidator::IntegralType'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(588,13): error: unknown type name 'IntegralType'; did you mean 'nsContentPolicyTypeValidator::IntegralType'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(589,13): error: no type named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::CrossOriginEmbedderPolicy'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(579,38): error: no member named 'EMBEDDER_POLICY_NULL' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::EMBEDDER_POLICY_NULL'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(581,35): error: no member named 'EMBEDDER_POLICY_REQUIRE_CORP' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::EMBEDDER_POLICY_REQUIRE_CORP'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(583,35): error: no member named 'EMBEDDER_POLICY_CREDENTIALLESS' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::EMBEDDER_POLICY_CREDENTIALLESS'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(590,32): error: unknown type name 'IntegralType'; did you mean 'nsContentPolicyTypeValidator::IntegralType'?
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(595,33): error: no member named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(596,35): error: no member named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(715,33): error: no member named 'IPAddressSpace' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\ipc\IPCMessageUtilsSpecializations.h(716,52): error: no member named 'IPAddressSpace' in 'nsILoadInfo'
+G:\Source\molotov\netwerk\protocol\http\nsHttp.h(530,1): error: no type named 'ProxyDNSStrategy' in 'nsIHttpChannelInternal'; did you mean 'nsIHttpChannelInternal153::ProxyDNSStrategy'?
+G:\Source\molotov\obj-molotov\dist\include\mozilla\net\ClassOfService.h(32,22): error: no type named 'FetchPriority' in 'nsIClassOfService'
+G:\Source\molotov\obj-molotov\dist\include\mozilla\net\ClassOfService.h(33,44): error: no type named 'FetchPriority' in 'nsIClassOfService'
+G:\Source\molotov\obj-molotov\dist\include\mozilla\net\ClassOfService.h(48,22): error: no type named 'FetchPriority' in 'nsIClassOfService'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\dom\DOMTypes.h(921,13): error: no type named 'SchemelessInputType' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::SchemelessInputType'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\dom\DOMTypes.h(923,13): error: no type named 'HTTPSUpgradeTelemetryType' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::HTTPSUpgradeTelemetryType'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\ipc\PBackgroundSharedTypes.h(1168,13): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(1060,13): error: no type named 'SchemelessInputType' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::SchemelessInputType'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(1061,13): error: no type named 'HTTPSUpgradeTelemetryType' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::HTTPSUpgradeTelemetryType'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(1068,13): error: no type named 'StoragePermissionState' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::StoragePermissionState'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(1069,13): error: no type named 'IPAddressSpace' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::IPAddressSpace'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(1071,13): error: no type named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::CrossOriginEmbedderPolicy'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(2505,13): error: no type named 'SchemelessInputType' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::SchemelessInputType'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(2506,13): error: no type named 'HTTPSUpgradeTelemetryType' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::HTTPSUpgradeTelemetryType'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(2511,13): error: no type named 'StoragePermissionState' in 'nsILoadInfo'; did you mean 'nsILoadInfo153::StoragePermissionState'?
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(4221,19): error: use of undeclared identifier 'mVHttpChannelOpenArgs'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(4226,19): error: use of undeclared identifier 'mVHttpChannelOpenArgs'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(4231,19): error: use of undeclared identifier 'mVHttpChannelConnectArgs'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\NeckoChannelParams.h(4236,19): error: use of undeclared identifier 'mVHttpChannelConnectArgs'
+G:\Source\molotov\obj-molotov\dist\include\mozilla\Maybe.h(381,34): error: 'mIsSome' is a protected member of 'mozilla::detail::MaybeStorage<mozilla::dom::ReplacementChannelConfigInit>'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\dom\PBrowserBridgeParent.h(153,28): error: no type named 'HTTPSUpgradeTelemetryType' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\dom\PBrowserBridgeParent.h(186,28): error: no type named 'SchemelessInputType' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\dom\PBrowserParent.h(522,28): error: no type named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\dom\PBrowserParent.h(554,28): error: no type named 'HTTPSUpgradeTelemetryType' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\dom\PBrowserParent.h(568,28): error: no type named 'IPAddressSpace' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\dom\PBrowserParent.h(682,28): error: no type named 'SchemelessInputType' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\dom\PBrowserParent.h(698,28): error: no type named 'StoragePermissionState' in 'nsILoadInfo'
+G:\Source\molotov\netwerk\protocol\http\nsAHttpTransaction.h(191,20): error: no type named 'IPAddressSpace' in 'nsILoadInfo'
+G:\Source\molotov\netwerk\protocol\http\OpaqueResponseUtils.h(186,23): error: no member named 'SetHasContentDecompressed' in 'nsIEncodedChannel'
+G:\Source\molotov\obj-molotov\dist\include\mozilla\net\DNS.h(159,16): error: no type named 'IPAddressSpace' in 'nsILoadInfo'
+G:\Source\molotov\netwerk\protocol\http\nsHttpHandler.h(374,21): error: cannot initialize a parameter of type 'nsIChannel *' with an lvalue of type 'nsIIdentChannel *'
+G:\Source\molotov\netwerk\protocol\http\nsHttpHandler.h(388,21): error: cannot initialize a parameter of type 'nsIChannel *' with an lvalue of type 'nsIIdentChannel *'
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(840,12): error: use of undeclared identifier 'nsIRequestContext153'
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(116,3): error: static_cast from 'mozilla::net::HttpBaseChannel *' to 'nsIUploadChannel2153 *', which are not related by inheritance, is not allowed
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(118,3): error: static_cast from 'mozilla::net::HttpBaseChannel *' to 'nsITraceableChannel153 *', which are not related by inheritance, is not allowed
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(120,3): error: static_cast from 'mozilla::net::HttpBaseChannel *' to 'nsITimedChannel153 *', which are not related by inheritance, is not allowed
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(120,3): error: static_cast from 'mozilla::net::HttpBaseChannel *' to 'nsITimedChannel153 *', which are not related by inheritance, is not allowed
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(121,3): error: static_cast from 'mozilla::net::HttpBaseChannel *' to 'nsIChannel153 *', which are not related by inheritance, is not allowed
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(121,3): error: static_cast from 'mozilla::net::HttpBaseChannel *' to 'nsIChannel153 *', which are not related by inheritance, is not allowed
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(121,3): error: static_cast from 'mozilla::net::HttpBaseChannel *' to 'nsIChannel153 *', which are not related by inheritance, is not allowed
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(121,3): error: static_cast from 'mozilla::net::HttpBaseChannel *' to 'nsIChannel153 *', which are not related by inheritance, is not allowed
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(121,3): error: static_cast from 'mozilla::net::HttpBaseChannel *' to 'nsIChannel153 *', which are not related by inheritance, is not allowed
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(121,3): error: static_cast from 'mozilla::net::HttpBaseChannel *' to 'nsIChannel153 *', which are not related by inheritance, is not allowed
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(122,3): error: static_cast from 'mozilla::net::HttpBaseChannel *' to 'nsIEncodedChannel153 *', which are not related by inheritance, is not allowed
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(123,3): error: cannot initialize a parameter of type 'nsIHttpChannel153 *' with an rvalue of type 'mozilla::net::HttpBaseChannel *'
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(123,3): error: cannot initialize a parameter of type 'nsIHttpChannel153 *' with an rvalue of type 'mozilla::net::HttpBaseChannel *'
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(123,3): error: cannot initialize a parameter of type 'nsIHttpChannel153 *' with an rvalue of type 'mozilla::net::HttpBaseChannel *'
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(123,3): error: cannot initialize a parameter of type 'nsIHttpChannel153 *' with an rvalue of type 'mozilla::net::HttpBaseChannel *'
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(123,3): error: cannot initialize a parameter of type 'nsIHttpChannel153 *' with an rvalue of type 'mozilla::net::HttpBaseChannel *'
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(123,3): error: cannot initialize a parameter of type 'nsIHttpChannel153 *' with an rvalue of type 'mozilla::net::HttpBaseChannel *'
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(123,3): error: cannot initialize a parameter of type 'nsIHttpChannel153 *' with an rvalue of type 'mozilla::net::HttpBaseChannel *'
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(123,3): error: cannot initialize a parameter of type 'nsIHttpChannel153 *' with an rvalue of type 'mozilla::net::HttpBaseChannel *'
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(123,3): error: cannot initialize a parameter of type 'nsIHttpChannel153 *' with an rvalue of type 'mozilla::net::HttpBaseChannel *'
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(124,3): error: cannot initialize a parameter of type 'nsIHttpChannelInternal153 *' with an rvalue of type 'mozilla::net::HttpBaseChannel *'
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(124,3): error: cannot initialize a parameter of type 'nsIHttpChannelInternal153 *' with an rvalue of type 'mozilla::net::HttpBaseChannel *'
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(124,3): error: cannot initialize a parameter of type 'nsIHttpChannelInternal153 *' with an rvalue of type 'mozilla::net::HttpBaseChannel *'
+G:\Source\molotov\netwerk\protocol\http\HttpBaseChannel.h(682,35): error: cannot initialize a parameter of type 'nsIHttpChannel *' with an rvalue of type 'mozilla::net::HttpBaseChannel *'
+G:\Source\molotov\netwerk\protocol\http\HttpTransactionShell.h(98,20): error: no type named 'IPAddressSpace' in 'nsILoadInfo'
+G:\Source\molotov\netwerk\protocol\http\HttpTransactionShell.h(128,24): error: no type named 'IPAddressSpace' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PNecko.h(40,30): error: no type named 'DNSFlags' in 'nsIDNSService'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PNeckoParent.h(382,28): error: no type named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PNeckoParent.h(383,30): error: no type named 'DNSFlags' in 'nsIDNSService'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PNeckoParent.h(400,28): error: no type named 'HTTPSUpgradeTelemetryType' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PNeckoParent.h(408,28): error: no type named 'IPAddressSpace' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PNeckoParent.h(468,28): error: no type named 'SchemelessInputType' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PNeckoParent.h(472,28): error: no type named 'StoragePermissionState' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\mozilla\net\NeckoParent.h(136,35): error: 'RecvPDNSRequestConstructor' marked 'override' but does not override any member functions
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PDocumentChannelParent.h(184,28): error: no type named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PDocumentChannelParent.h(211,28): error: no type named 'HTTPSUpgradeTelemetryType' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PDocumentChannelParent.h(221,28): error: no type named 'IPAddressSpace' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PDocumentChannelParent.h(282,28): error: no type named 'SchemelessInputType' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\net\PDocumentChannelParent.h(291,28): error: no type named 'StoragePermissionState' in 'nsILoadInfo'
+G:\Source\molotov\obj-molotov\dist\include\mozilla\dom\CacheablePerformanceTimingData.h(77,20): error: no type named 'BodyInfoAccess' in 'nsITimedChannel'
+G:\Source\molotov\obj-molotov\dist\include\mozilla\dom\CacheablePerformanceTimingData.h(94,20): error: no type named 'BodyInfoAccess' in 'nsITimedChannel'
+G:\Source\molotov\obj-molotov\dist\include\mozilla\dom\CacheablePerformanceTimingData.h(111,20): error: no type named 'BodyInfoAccess' in 'nsITimedChannel'
+G:\Source\molotov\obj-molotov\dist\include\mozilla\dom\Document.h(514,5): error: 'OnProgress' marked 'override' but does not override any member functions
+G:\Source\molotov\obj-molotov\dist\include\mozilla\dom\Document.h(514,5): error: 'OnStatus' marked 'override' but does not override any member functions
+G:\Source\molotov\obj-molotov\dist\include\mozilla\dom\Document.h(514,5): error: too many arguments to function call, expected 3, have 4
+G:\Source\molotov\obj-molotov\dist\include\mozilla\dom\Document.h(514,5): error: too many arguments to function call, expected 3, have 4
+G:\Source\molotov\obj-molotov\dist\include\mozilla\Maybe.h(381,34): error: 'mIsSome' is a protected member of 'mozilla::detail::MaybeStorage<mozilla::dom::CacheablePerformanceTimingData>'
+G:\Source\molotov\obj-molotov\dist\include\nsINetworkInterceptController.h(285,52): error: no member named 'LoadInfo' in 'nsIChannel'
+G:\Source\molotov\obj-molotov\dist\include\mozilla\dom\PerformanceTimingIPCUtils.h(12,37): error: no member named 'BodyInfoAccess' in 'nsITimedChannel'
+G:\Source\molotov\obj-molotov\dist\include\mozilla\dom\PerformanceTimingIPCUtils.h(14,28): error: no member named 'BodyInfoAccess' in 'nsITimedChannel'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\dom\PerformanceTimingTypes.h(143,32): error: no type named 'BodyInfoAccess' in 'nsITimedChannel'
+G:\Source\molotov\obj-molotov\ipc\ipdl\_ipdlheaders\mozilla\dom\FetchTypes.h(661,28): error: no type named 'CrossOriginEmbedderPolicy' in 'nsILoadInfo'
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(82,3): error: 'GetCacheTokenFetchCount' marked 'override' but does not override any member functions
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(82,3): error: 'HasCacheEntry' marked 'override' but does not override any member functions
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(82,3): error: 'GetCacheEntryId' marked 'override' but does not override any member functions
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(82,3): error: 'GetCacheKey' marked 'override' but does not override any member functions
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(82,3): error: 'SetCacheKey' marked 'override' but does not override any member functions
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(82,3): error: 'GetPreferCacheLoadOverBypass' marked 'override' but does not override any member functions
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(82,3): error: 'SetPreferCacheLoadOverBypass' marked 'override' but does not override any member functions
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(82,3): error: 'GetForceValidateCacheContent' marked 'override' but does not override any member functions
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(82,3): error: 'SetForceValidateCacheContent' marked 'override' but does not override any member functions
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(82,3): error: 'PreferAlternativeDataType' marked 'override' but does not override any member functions
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(82,3): error: 'PreferredAlternativeDataTypes' marked 'override' but does not override any member functions
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(82,3): error: 'GetAlternativeDataInputStream' marked 'override' but does not override any member functions
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(82,3): error: 'GetOriginalInputStream' marked 'override' but does not override any member functions
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(82,3): error: 'GetCacheEntryWriteHandle' marked 'override' but does not override any member functions
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(82,3): error: 'OpenAlternativeOutputStream' marked 'override' but does not override any member functions
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(82,3): error: 'GetCacheDisposition' marked 'override' but does not override any member functions
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(87,3): error: 'GetHttpProxyConnectResponseCode' marked 'override' but does not override any member functions
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(87,3): error: 'GetHttpProxyResponseHeader' marked 'override' but does not override any member functions
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(89,3): error: 'RetargetDeliveryTo' marked 'override' but does not override any member functions
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(89,3): error: 'GetDeliveryTarget' marked 'override' but does not override any member functions
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(285,3): error: unknown type name 'CacheDisposition'
+G:\Source\molotov\netwerk\protocol\http\nsHttpChannel.h(974,10): error: static_cast from 'mozilla::net::nsHttpChannel *' to 'nsIHttpChannel *', which are not related by inheritance, is not allowed
+G:\Source\molotov\dom\media\webrtc\transport\ipc\WebrtcTCPSocket.cpp(428,7): error: cannot initialize a parameter of type 'mozilla::dom::Node *' with an rvalue of type 'nsINode *'
+G:\Source\molotov\dom\media\webrtc\transport\ipc\WebrtcTCPSocket.cpp(468,43): error: no member named 'DontThrottle' in 'nsIClassOfService'
+G:\Source\molotov\dom\media\webrtc\transport\ipc\WebrtcTCPSocket.cpp(474,21): error: no matching member function for call to 'HTTPUpgrade'
+G:\Source\molotov\dom\media\webrtc\transport\ipc\WebrtcTCPSocket.cpp(478,8): error: cannot initialize object parameter of type 'mozilla::net::HttpBaseChannel' with an expression of type 'mozilla::net::nsHttpChannel'
+G:\Source\molotov\dom\media\webrtc\transport\ipc\WebrtcTCPSocket.cpp(630,18): error: out-of-line definition of 'OnUpgradeFailed' does not match any declaration in 'mozilla::net::WebrtcTCPSocket'
+G:\Source\molotov\dom\media\webrtc\transport\ipc\WebrtcTCPSocket.cpp(647,18): error: out-of-line definition of 'OnWebSocketConnectionAvailable' does not match any declaration in 'mozilla::net::WebrtcTCPSocket'

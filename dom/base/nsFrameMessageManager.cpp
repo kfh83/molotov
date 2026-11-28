@@ -1045,7 +1045,7 @@ nsMessageManagerScriptExecutor::TryCacheLoadAndCompileScript(
   }
 
   bool hasFlags;
-  rv = NS_URIChainHasFlags(uri, nsIProtocolHandler::URI_IS_LOCAL_RESOURCE,
+  rv = NS_URIChainHasFlags(uri, nsIProtocolHandler153::URI_IS_LOCAL_RESOURCE,
                            &hasFlags);
   if (NS_FAILED(rv) || !hasFlags) {
     NS_WARNING("Will not load a frame script!");

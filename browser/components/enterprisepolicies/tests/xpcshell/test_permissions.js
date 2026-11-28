@@ -153,7 +153,7 @@ function checkPermission(url, expected, permissionName) {
     ok(permission, "Permission object exists");
     equal(
       permission.expireType,
-      Ci.nsIPermissionManager.EXPIRE_POLICY,
+      Ci.nsIPermissionManager153.EXPIRE_POLICY,
       "Permission expireType is correct"
     );
   }

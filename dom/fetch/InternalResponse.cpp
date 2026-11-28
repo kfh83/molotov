@@ -290,7 +290,7 @@ nsresult InternalResponse::GeneratePaddingInfo() {
   // Utilize random generator to generator a random number
   nsresult rv;
   uint32_t randomNumber = 0;
-  nsCOMPtr<nsIRandomGenerator> randomGenerator =
+  nsCOMPtr<nsIRandomGenerator153> randomGenerator =
       do_GetService("@mozilla.org/security/random-generator;1", &rv);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     Maybe<uint64_t> maybeRandomNum = RandomUint64();

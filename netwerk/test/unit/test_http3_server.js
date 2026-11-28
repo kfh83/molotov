@@ -115,7 +115,7 @@ add_task(async function testHttp3ServerAsReverseProxy() {
   });
 
   await new TRRDNSListener("test.h3_example.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   let server = new NodeHTTPServer();

@@ -45,7 +45,7 @@ add_task(function testRemovePermissionsByOriginAttributes() {
 
   Assert.equal(pm.all.length, 4, "Check all permissions added");
 
-  pm.removePermissionsWithAttributes(JSON.stringify(attrs1), [], []);
+  pm.removePermissionsWithAttributes153(JSON.stringify(attrs1), [], []);
 
   // check exact match removed
   Assert.equal(
@@ -87,7 +87,7 @@ add_task(function testRemovePermissionsByOriginAttributes() {
     Ci.nsIPermissionManager.ALLOW_ACTION
   );
 
-  pm.removePermissionsWithAttributes(JSON.stringify({}), [], []);
+  pm.removePermissionsWithAttributes153(JSON.stringify({}), [], []);
 
   // check all removed
   Assert.equal(pm.all.length, 0, "All permissions should be removed");
@@ -150,7 +150,7 @@ add_task(function testRemovePermissionsByOriginAttributesWithExceptions() {
   Assert.equal(pm.all.length, 8, "Check all permissions added");
 
   // remove all of type "apple" with originAttributes attrs
-  pm.removePermissionsWithAttributes(JSON.stringify(attrs), ["apple"], []);
+  pm.removePermissionsWithAttributes153(JSON.stringify(attrs), ["apple"], []);
   Assert.equal(
     pm.all.length,
     6,
@@ -190,7 +190,11 @@ add_task(function testRemovePermissionsByOriginAttributesWithExceptions() {
   );
 
   // remove rest except for perm with type "watermelon"
-  pm.removePermissionsWithAttributes(JSON.stringify(attrs), [], ["watermelon"]);
+  pm.removePermissionsWithAttributes153(
+    JSON.stringify(attrs),
+    [],
+    ["watermelon"]
+  );
   Assert.equal(
     pm.all.length,
     3,
@@ -212,6 +216,6 @@ add_task(function testRemovePermissionsByOriginAttributesWithExceptions() {
   );
 
   // remove all
-  pm.removePermissionsWithAttributes(JSON.stringify({}), [], []);
+  pm.removePermissionsWithAttributes153(JSON.stringify({}), [], []);
   Assert.equal(pm.all.length, 0, "All permissions should be removed");
 });

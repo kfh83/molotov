@@ -46,7 +46,7 @@ using mozilla::net::DNSCacheEntries from "mozilla/net/DashboardTypes.h";
 using mozilla::net::HttpRetParams from "mozilla/net/DashboardTypes.h";
 using mozilla::net::Http3ConnectionStatsParams from "mozilla/net/DashboardTypes.h";
 using mozilla::net::NetAddr from "mozilla/net/DNS.h";
-using nsIDNSService::DNSFlags from "nsIDNSService.h";
+using nsIDNSService153::DNSFlags from "nsIDNSService.h";
 
 #if defined(XP_WIN)
 [MoveOnly] using mozilla::UntrustedModulesData from "mozilla/UntrustedModulesData.h";

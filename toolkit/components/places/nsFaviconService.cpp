@@ -284,7 +284,7 @@ nsFaviconService::SetFaviconForPage(nsIURI* aPageURI, nsIURI* aFaviconURI,
       nsIContentPolicy::TYPE_INTERNAL_IMAGE_FAVICON));
 
   nsCOMPtr<nsIChannel> channel;
-  rv = protocolHandler->NewChannel(aDataURL, loadInfo, getter_AddRefs(channel));
+  rv = protocolHandler->NewChannel2(aDataURL, loadInfo, getter_AddRefs(channel));
   NS_ENSURE_SUCCESS(rv, rv);
 
   // Blocking stream is OK for data URIs.

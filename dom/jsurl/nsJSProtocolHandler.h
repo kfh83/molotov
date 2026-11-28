@@ -36,12 +36,14 @@
 #define NS_JSPROTOCOLHANDLER_CONTRACTID \
   NS_NETWORK_PROTOCOL_CONTRACTID_PREFIX "javascript"
 
-class nsJSProtocolHandler : public nsIProtocolHandler {
+class nsJSProtocolHandler : public nsIProtocolHandler,
+                            public nsIProtocolHandler153 {
  public:
   NS_DECL_ISUPPORTS
 
   // nsIProtocolHandler methods:
-  NS_DECL_NSIPROTOCOLHANDLER
+  NS_DECL_NSIPROTOCOLHANDLER153
+  NS_DECL_NSIPROTOCOLHANDLER_52ADAPTERS
 
   // nsJSProtocolHandler methods:
   nsJSProtocolHandler();

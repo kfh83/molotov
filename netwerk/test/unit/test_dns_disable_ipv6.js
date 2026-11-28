@@ -34,9 +34,9 @@ const defaultOriginAttributes = {};
 function run_test() {
   do_test_pending();
   try {
-    Services.dns.asyncResolve(
+    Services.dns.asyncResolve153(
       "example.com",
-      Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+      Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
       Ci.nsIDNSService.RESOLVE_DISABLE_IPV6,
       null, // resolverInfo
       listener,

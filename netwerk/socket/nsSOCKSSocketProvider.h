@@ -11,10 +11,12 @@
 // values for ctor's |version| argument
 enum { NS_SOCKS_VERSION_4 = 4, NS_SOCKS_VERSION_5 = 5 };
 
-class nsSOCKSSocketProvider : public nsISocketProvider {
+class nsSOCKSSocketProvider : public nsISocketProvider,
+                              public nsISocketProvider153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSISOCKETPROVIDER
+  NS_DECL_NSISOCKETPROVIDER153
+  NS_DECL_NSISOCKETPROVIDER_52_ADAPTERS
 
   explicit nsSOCKSSocketProvider(uint32_t version) : mVersion(version) {}
 

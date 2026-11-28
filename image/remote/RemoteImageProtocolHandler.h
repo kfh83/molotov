@@ -17,10 +17,12 @@
 namespace mozilla::image {
 
 class RemoteImageProtocolHandler : public nsIProtocolHandler,
+                                   public nsIProtocolHandler153,
                                    public nsSupportsWeakReference {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIPROTOCOLHANDLER
+  NS_DECL_NSIPROTOCOLHANDLER153
+  NS_DECL_NSIPROTOCOLHANDLER_52ADAPTERS
 
   static already_AddRefed<RemoteImageProtocolHandler> GetSingleton() {
     MOZ_ASSERT(NS_IsMainThread());

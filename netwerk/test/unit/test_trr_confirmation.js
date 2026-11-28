@@ -112,10 +112,10 @@ add_task(async function confirm_off() {
   );
   Services.prefs.setIntPref(
     "network.trr.mode",
-    Ci.nsIDNSService.MODE_NATIVEONLY
+    Ci.nsIDNSService153.MODE_NATIVEONLY
   );
   equal(Services.dns.currentTrrConfirmationState, CONFIRM_OFF);
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRROFF);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRROFF);
   equal(Services.dns.currentTrrConfirmationState, CONFIRM_OFF);
 });
 
@@ -124,10 +124,10 @@ add_task(async function confirm_disabled() {
     "network.trr.confirmationNS",
     "confirm.example.com"
   );
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRONLY);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRONLY);
   equal(Services.dns.currentTrrConfirmationState, CONFIRM_DISABLED);
   Services.prefs.setCharPref("network.trr.confirmationNS", "skip");
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRFIRST);
   equal(Services.dns.currentTrrConfirmationState, CONFIRM_DISABLED);
 });
 
@@ -153,7 +153,7 @@ add_task(async function confirm_ok() {
     "network.trr.uri",
     `https://foo.example.com:${trrServer.port()}/dns-query`
   );
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRFIRST);
   equal(
     Services.dns.currentTrrConfirmationState,
     CONFIRM_TRYING_OK,
@@ -166,9 +166,9 @@ add_task(async function confirm_ok() {
   await registerNS(500);
   Services.prefs.setIntPref(
     "network.trr.mode",
-    Ci.nsIDNSService.MODE_NATIVEONLY
+    Ci.nsIDNSService153.MODE_NATIVEONLY
   );
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRFIRST);
   equal(
     Services.dns.currentTrrConfirmationState,
     CONFIRM_TRYING_OK,
@@ -186,11 +186,11 @@ add_task(async function confirm_ok() {
 add_task(async function confirm_timeout() {
   Services.prefs.setIntPref(
     "network.trr.mode",
-    Ci.nsIDNSService.MODE_NATIVEONLY
+    Ci.nsIDNSService153.MODE_NATIVEONLY
   );
   equal(Services.dns.currentTrrConfirmationState, CONFIRM_OFF);
   await registerNS(7000);
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRFIRST);
   equal(
     Services.dns.currentTrrConfirmationState,
     CONFIRM_TRYING_OK,
@@ -205,13 +205,13 @@ add_task(async function confirm_timeout() {
 add_task(async function confirm_fail_fast() {
   Services.prefs.setIntPref(
     "network.trr.mode",
-    Ci.nsIDNSService.MODE_NATIVEONLY
+    Ci.nsIDNSService153.MODE_NATIVEONLY
   );
   equal(Services.dns.currentTrrConfirmationState, CONFIRM_OFF);
   await trrServer.registerDoHAnswers("confirm.example.com", "NS", {
     error: 404,
   });
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRFIRST);
   equal(
     Services.dns.currentTrrConfirmationState,
     CONFIRM_TRYING_OK,
@@ -223,13 +223,13 @@ add_task(async function confirm_fail_fast() {
 add_task(async function multiple_failures() {
   Services.prefs.setIntPref(
     "network.trr.mode",
-    Ci.nsIDNSService.MODE_NATIVEONLY
+    Ci.nsIDNSService153.MODE_NATIVEONLY
   );
   Services.prefs.setIntPref("network.trr.max-retry-timeout-ms", 8000);
   equal(Services.dns.currentTrrConfirmationState, CONFIRM_OFF);
 
   await registerNS(100);
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRFIRST);
   equal(
     Services.dns.currentTrrConfirmationState,
     CONFIRM_TRYING_OK,
@@ -262,13 +262,13 @@ add_task(async function test_connectivity_change() {
   await registerNS(100);
   Services.prefs.setIntPref(
     "network.trr.mode",
-    Ci.nsIDNSService.MODE_NATIVEONLY
+    Ci.nsIDNSService153.MODE_NATIVEONLY
   );
   let confirmationCount = await trrServer.requestCount(
     "confirm.example.com",
     "NS"
   );
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRFIRST);
   equal(
     Services.dns.currentTrrConfirmationState,
     CONFIRM_TRYING_OK,
@@ -415,7 +415,7 @@ add_task(async function confirm_start_in_failed_state() {
   // Use a clean, reachable TRR config independent of the preceding tests.
   Services.prefs.setIntPref(
     "network.trr.mode",
-    Ci.nsIDNSService.MODE_NATIVEONLY
+    Ci.nsIDNSService153.MODE_NATIVEONLY
   );
   Services.prefs.setCharPref(
     "network.trr.confirmationNS",
@@ -432,7 +432,7 @@ add_task(async function confirm_start_in_failed_state() {
     "network.trr.start-confirmation-in-failed-state",
     true
   );
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRFIRST);
   // With the pref set the confirmation context starts in CONFIRM_FAILED, so the
   // pending confirmation is CONFIRM_TRYING_FAILED instead of the optimistic
   // CONFIRM_TRYING_OK. While in this state TRRService::Enabled() returns false,
@@ -449,6 +449,6 @@ add_task(async function confirm_start_in_failed_state() {
   );
   Services.prefs.setIntPref(
     "network.trr.mode",
-    Ci.nsIDNSService.MODE_NATIVEONLY
+    Ci.nsIDNSService153.MODE_NATIVEONLY
   );
 });

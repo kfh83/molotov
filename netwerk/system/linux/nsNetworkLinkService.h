@@ -11,11 +11,12 @@
 #include "mozilla/Atomics.h"
 
 class nsNetworkLinkService : public nsINetworkLinkService,
+                             public nsINetworkLinkService153,
                              public nsIObserver,
                              public mozilla::net::NetlinkServiceListener {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSINETWORKLINKSERVICE
+  NS_DECL_NSINETWORKLINKSERVICE153
   NS_DECL_NSIOBSERVER
 
   nsNetworkLinkService();

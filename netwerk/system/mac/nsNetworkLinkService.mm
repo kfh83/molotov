@@ -90,8 +90,9 @@ static void CFReleaseSafe(CFTypeRef cf) {
 
 mozilla::Atomic<bool, mozilla::MemoryOrdering::Relaxed> sHasNonLocalIPv6{true};
 
-NS_IMPL_ISUPPORTS(nsNetworkLinkService, nsINetworkLinkService, nsIObserver,
-                  nsITimerCallback, nsINamed)
+NS_IMPL_ISUPPORTS(nsNetworkLinkService, nsINetworkLinkService,
+                  nsINetworkLinkService153, nsIObserver, nsITimerCallback,
+                  nsINamed)
 
 nsNetworkLinkService::nsNetworkLinkService()
     : mLinkUp(true),
@@ -1041,6 +1042,6 @@ void nsNetworkLinkService::ReachabilityChanged(SCNetworkReachabilityRef target,
 }
 
 // static
-bool nsINetworkLinkService::HasNonLocalIPv6Address() {
+bool nsINetworkLinkService153::HasNonLocalIPv6Address() {
   return sHasNonLocalIPv6;
 }

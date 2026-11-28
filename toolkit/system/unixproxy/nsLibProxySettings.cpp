@@ -13,10 +13,11 @@ extern "C" {
 #include <proxy.h>
 }
 
-class nsUnixSystemProxySettings : public nsISystemProxySettings {
+class nsUnixSystemProxySettings : public nsISystemProxySettings,
+                                  public nsISystemProxySettings153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSISYSTEMPROXYSETTINGS
+  NS_DECL_NSISYSTEMPROXYSETTINGS153
 
   nsUnixSystemProxySettings() { mProxyFactory = nullptr; }
 
@@ -28,7 +29,8 @@ class nsUnixSystemProxySettings : public nsISystemProxySettings {
   pxProxyFactory* mProxyFactory;
 };
 
-NS_IMPL_ISUPPORTS(nsUnixSystemProxySettings, nsISystemProxySettings)
+NS_IMPL_ISUPPORTS(nsUnixSystemProxySettings, nsISystemProxySettings,
+                  nsISystemProxySettings153)
 
 NS_IMETHODIMP
 nsUnixSystemProxySettings::GetMainThreadOnly(bool* aMainThreadOnly) {
@@ -119,5 +121,6 @@ nsUnixSystemProxySettings::GetSystemProxyDirect(bool* aResult) {
 }
 
 NS_IMPL_COMPONENT_FACTORY(nsUnixSystemProxySettings) {
-  return do_AddRef(new nsUnixSystemProxySettings()).downcast<nsISupports>();
+  return do_AddRef(new nsUnixSystemProxySettings())
+      .downcast<nsISystemProxySettings>();
 }

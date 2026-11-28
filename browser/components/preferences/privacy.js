@@ -392,17 +392,17 @@ var gPrivacyPane = {
     function computeStatus() {
       let mode = Services.dns.currentTrrMode;
       if (
-        mode == Ci.nsIDNSService.MODE_TRRFIRST ||
-        mode == Ci.nsIDNSService.MODE_TRRONLY
+        mode == Ci.nsIDNSService153.MODE_TRRFIRST ||
+        mode == Ci.nsIDNSService153.MODE_TRRONLY
       ) {
         if (lazy.gParentalControlsService?.parentalControlsEnabled) {
           return "preferences-doh-status-not-active";
         }
         let confirmationState = Services.dns.currentTrrConfirmationState;
         switch (confirmationState) {
-          case Ci.nsIDNSService.CONFIRM_TRYING_OK:
-          case Ci.nsIDNSService.CONFIRM_OK:
-          case Ci.nsIDNSService.CONFIRM_DISABLED:
+          case Ci.nsIDNSService153.CONFIRM_TRYING_OK:
+          case Ci.nsIDNSService153.CONFIRM_OK:
+          case Ci.nsIDNSService153.CONFIRM_DISABLED:
             return "preferences-doh-status-active";
           default:
             return "preferences-doh-status-not-active";
@@ -416,8 +416,8 @@ var gPrivacyPane = {
     let confirmationStatus = Services.dns.lastConfirmationStatus;
     let mode = Services.dns.currentTrrMode;
     if (
-      (mode == Ci.nsIDNSService.MODE_TRRFIRST ||
-        mode == Ci.nsIDNSService.MODE_TRRONLY) &&
+      (mode == Ci.nsIDNSService153.MODE_TRRFIRST ||
+        mode == Ci.nsIDNSService153.MODE_TRRONLY) &&
       lazy.gParentalControlsService?.parentalControlsEnabled
     ) {
       errReason = Services.dns.getTRRSkipReasonName(
@@ -480,16 +480,16 @@ var gPrivacyPane = {
     offOption.classList.remove("selected");
 
     switch (value) {
-      case Ci.nsIDNSService.MODE_NATIVEONLY:
+      case Ci.nsIDNSService153.MODE_NATIVEONLY:
         defaultOption.classList.add("selected");
         break;
-      case Ci.nsIDNSService.MODE_TRRFIRST:
+      case Ci.nsIDNSService153.MODE_TRRFIRST:
         enabledOption.classList.add("selected");
         break;
-      case Ci.nsIDNSService.MODE_TRRONLY:
+      case Ci.nsIDNSService153.MODE_TRRONLY:
         strictOption.classList.add("selected");
         break;
-      case Ci.nsIDNSService.MODE_TRROFF:
+      case Ci.nsIDNSService153.MODE_TRROFF:
         offOption.classList.add("selected");
         break;
       default:
@@ -502,7 +502,7 @@ var gPrivacyPane = {
 
     // When the mode is set to 0 we need to clear the URI so
     // doh-rollout can kick in.
-    if (value == Ci.nsIDNSService.MODE_NATIVEONLY) {
+    if (value == Ci.nsIDNSService153.MODE_NATIVEONLY) {
       Services.prefs.clearUserPref("network.trr.uri");
       Services.prefs.clearUserPref("doh-rollout.disable-heuristics");
     }
@@ -512,8 +512,8 @@ var gPrivacyPane = {
     // In this case, we need to update network.trr.uri to default to fallbackProviderURI.
     // This occurs when the mode is previously set to 0 (Default Protection).
     if (
-      value == Ci.nsIDNSService.MODE_TRRFIRST ||
-      value == Ci.nsIDNSService.MODE_TRRONLY
+      value == Ci.nsIDNSService153.MODE_TRRFIRST ||
+      value == Ci.nsIDNSService153.MODE_TRRONLY
     ) {
       if (!Services.prefs.getStringPref("network.trr.uri")) {
         Services.prefs.setStringPref(
@@ -526,7 +526,7 @@ var gPrivacyPane = {
     // Bug 1900672
     // When the mode is set to 5, clear the pref to ensure that
     // network.trr.uri is set to fallbackProviderURIwhen the mode is set to 2 or 3 afterwards
-    if (value == Ci.nsIDNSService.MODE_TRROFF) {
+    if (value == Ci.nsIDNSService153.MODE_TRROFF) {
       Services.prefs.clearUserPref("network.trr.uri");
     }
 

@@ -20,7 +20,7 @@ add_setup(async function setup() {
     "network.trr.uri",
     `https://foo.example.com:${trrServer.port()}/dns-query?conncycle=true`
   );
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRONLY);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRONLY);
 
   for (const [domain, ip] of [
     ["before.example.com", "1.2.3.4"],

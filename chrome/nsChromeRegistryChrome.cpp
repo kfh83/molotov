@@ -304,7 +304,7 @@ void nsChromeRegistryChrome::ChromePackageFromPackageEntry(
 static bool CanLoadResource(nsIURI* aResourceURI) {
   bool isLocalResource = false;
   (void)NS_URIChainHasFlags(aResourceURI,
-                            nsIProtocolHandler::URI_IS_LOCAL_RESOURCE,
+                            nsIProtocolHandler153::URI_IS_LOCAL_RESOURCE,
                             &isLocalResource);
   return isLocalResource;
 }
@@ -624,7 +624,7 @@ void nsChromeRegistryChrome::ManifestResource(ManifestProcessingContext& cx,
   nsresult rv = io->GetProtocolHandler("resource", getter_AddRefs(ph));
   if (NS_FAILED(rv)) return;
 
-  nsCOMPtr<nsIResProtocolHandler> rph = do_QueryInterface(ph);
+  nsCOMPtr<nsIResProtocolHandler153> rph = do_QueryInterface(ph);
 
   nsCOMPtr<nsIURI> resolved = cx.ResolveURI(uri);
   if (!resolved) {

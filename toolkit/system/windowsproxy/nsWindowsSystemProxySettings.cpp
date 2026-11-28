@@ -15,7 +15,8 @@
 #include "ProxyUtils.h"
 #include "nsWindowsSystemProxySettings.h"
 
-NS_IMPL_ISUPPORTS(nsWindowsSystemProxySettings, nsISystemProxySettings)
+NS_IMPL_ISUPPORTS(nsWindowsSystemProxySettings, nsISystemProxySettings,
+                  nsISystemProxySettings153)
 
 NS_IMETHODIMP nsWindowsSystemProxySettings::GetMainThreadOnly(
     bool* aMainThreadOnly) {
@@ -237,5 +238,5 @@ NS_IMETHODIMP nsWindowsSystemProxySettings::GetSystemProxyDirect(
 
 NS_IMPL_COMPONENT_FACTORY(nsWindowsSystemProxySettings) {
   return mozilla::MakeAndAddRef<nsWindowsSystemProxySettings>()
-      .downcast<nsISupports>();
+      .downcast<nsISystemProxySettings>();
 }

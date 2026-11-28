@@ -9,11 +9,11 @@ interface nsIChannel;
 interface nsILoadInfo;
 
 [scriptable, uuid(c0c19db9-1b5a-4ac5-b656-ed6f8149fa48)]
-interface nsIAboutModule : nsISupports
+interface nsIAboutModule : nsISupports 
 {
 
     /**
-     * Constructs a new channel for the about protocol module.
+     * Constructs a new channel for the about protocol module. 
      *
      * @param aURI the uri of the new channel
      * @param aLoadInfo the loadinfo of the new channel
@@ -67,12 +67,25 @@ interface nsIAboutModule : nsISupports
     /**
      * A flag that indicates that this URI should be linkable from content.
      * Ignored unless URI_SAFE_FOR_UNTRUSTED_CONTENT is also specified.
-     *
-     * When adding a new about module with this flag make sure to also update
-     * IsSafeToLinkForUntrustedContent() in nsAboutProtocolHandler.cpp
      */
     const unsigned long MAKE_LINKABLE = (1 << 7);
 
+    /**
+     * A method to get the flags that apply to a given about: URI.  The URI
+     * passed in is guaranteed to be one of the URIs that this module
+     * registered to deal with.
+     */
+    unsigned long getURIFlags(in nsIURI aURI);
+};
+
+/**
+ * nsIAboutModule as later versions declare it. It derives from the 52
+ * nsIAboutModule, whose vtable is a prefix of the later one: newChannel,
+ * getURIFlags and the older flags are inherited from it.
+ */
+[scriptable, uuid(203af9a5-a78a-4988-8804-38c61626a75b)]
+interface nsIAboutModule153 : nsIAboutModule
+{
     /**
      * A flag that indicates that this URI can be loaded in the privileged
      * activity stream content process if said process is enabled. Ignored unless
@@ -89,13 +102,6 @@ interface nsIAboutModule : nsISupports
      * A flag that indicates that this about: URI is a secure chrome UI
      */
     const unsigned long IS_SECURE_CHROME_UI = (1 << 10);
-
-    /**
-     * A method to get the flags that apply to a given about: URI.  The URI
-     * passed in is guaranteed to be one of the URIs that this module
-     * registered to deal with.
-     */
-    unsigned long getURIFlags(in nsIURI aURI);
 
     /**
      * A method to get the chrome URI that corresponds to a given about URI.

@@ -385,7 +385,7 @@ uint32_t AutoplayPolicy::GetSiteAutoplayPermission(nsIPrincipal* aPrincipal) {
     return nsIPermissionManager::DENY_ACTION;
   }
 
-  nsCOMPtr<nsIPermissionManager> permMgr =
+  nsCOMPtr<nsIPermissionManager153> permMgr =
       components::PermissionManager::Service();
   if (!permMgr) {
     return nsIPermissionManager::DENY_ACTION;

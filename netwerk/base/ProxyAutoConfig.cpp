@@ -228,7 +228,7 @@ ProxyAutoConfig::ProxyAutoConfig()
 
 bool ProxyAutoConfig::ResolveAddress(const nsACString& aHostName,
                                      NetAddr* aNetAddr, unsigned int aTimeout) {
-  nsCOMPtr<nsIDNSService> dns = do_GetService(NS_DNSSERVICE_CONTRACTID);
+  nsCOMPtr<nsIDNSService153> dns = do_GetService(NS_DNSSERVICE_CONTRACTID);
   if (!dns) return false;
 
   RefPtr<PACResolver> helper = new PACResolver(mMainThreadEventTarget);
@@ -237,12 +237,12 @@ bool ProxyAutoConfig::ResolveAddress(const nsACString& aHostName,
   // When the PAC script attempts to resolve a domain, we must make sure we
   // don't use TRR, otherwise the TRR channel might also attempt to resolve
   // a name and we'll have a deadlock.
-  nsIDNSService::DNSFlags flags =
-      nsIDNSService::RESOLVE_PRIORITY_MEDIUM |
-      nsIDNSService::GetFlagsFromTRRMode(nsIRequest::TRR_DISABLED_MODE);
+  nsIDNSService153::DNSFlags flags =
+      nsIDNSService153::RESOLVE_PRIORITY_MEDIUM |
+      nsIDNSService153::GetFlagsFromTRRMode(nsIRequest153::TRR_DISABLED_MODE);
 
   if (NS_FAILED(dns->AsyncResolveNative(
-          aHostName, nsIDNSService::RESOLVE_TYPE_DEFAULT, flags, nullptr,
+          aHostName, nsIDNSService153::RESOLVE_TYPE_DEFAULT, flags, nullptr,
           helper, GetCurrentSerialEventTarget(), attrs,
           getter_AddRefs(helper->mRequest)))) {
     return false;
@@ -827,7 +827,7 @@ bool ProxyAutoConfig::MyIPAddress(const JS::CallArgs& aArgs) {
 
   // finally, use the old algorithm based on the local hostname
   nsAutoCString hostName;
-  nsCOMPtr<nsIDNSService> dns = do_GetService(NS_DNSSERVICE_CONTRACTID);
+  nsCOMPtr<nsIDNSService153> dns = do_GetService(NS_DNSSERVICE_CONTRACTID);
   // without multihomedDNS use such a short timeout that we are basically
   // just looking at the cache for raw dotted decimals
   uint32_t timeout = useMultihomedDNS ? kTimeout : 1;

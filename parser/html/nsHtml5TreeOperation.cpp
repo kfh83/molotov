@@ -1332,7 +1332,7 @@ nsresult nsHtml5TreeOperation::Perform(nsHtml5TreeOpExecutor* aBuilder,
       // security risk.  Just return the empty string in this case.
       bool openingExecutesScript = false;
       rv = NS_URIChainHasFlags(uri,
-                               nsIProtocolHandler::URI_OPENING_EXECUTES_SCRIPT,
+                               nsIProtocolHandler153::URI_OPENING_EXECUTES_SCRIPT,
                                &openingExecutesScript);
       if (NS_FAILED(rv) || openingExecutesScript) {
         return NS_OK;

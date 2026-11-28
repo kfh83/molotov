@@ -111,7 +111,7 @@ class TRRDNSListener {
         trrServer: args[4] ?? "",
         expectEarlyFail: args[5] ?? "",
         flags: args[6] ?? 0,
-        type: args[7] ?? Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+        type: args[7] ?? Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
         port: args[8] ?? -1,
       };
     }
@@ -121,7 +121,7 @@ class TRRDNSListener {
     this.promise = new Promise(resolve => {
       this.resolve = resolve;
     });
-    this.type = this.options.type ?? Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT;
+    this.type = this.options.type ?? Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT;
     let trrServer = this.options.trrServer || "";
     let port = this.options.port || -1;
 
@@ -137,7 +137,7 @@ class TRRDNSListener {
         ? null
         : Services.dns.newAdditionalInfo(trrServer, port);
     try {
-      this.request = Services.dns.asyncResolve(
+      this.request = Services.dns.asyncResolve153(
         this.name,
         this.type,
         this.options.flags || 0,
@@ -169,7 +169,7 @@ class TRRDNSListener {
 
     Assert.equal(inStatus, Cr.NS_OK, "Checking status");
 
-    if (this.type != Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT) {
+    if (this.type != Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT) {
       this.resolve({ inRequest, inRecord, inStatus });
       return;
     }
@@ -228,7 +228,7 @@ class TRRDNSListener {
   }
 
   cancel(aStatus = Cr.NS_ERROR_ABORT) {
-    Services.dns.cancelAsyncResolve(
+    Services.dns.cancelAsyncResolve153(
       this.name,
       this.type,
       this.options.flags || 0,

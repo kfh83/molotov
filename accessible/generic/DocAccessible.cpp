@@ -341,7 +341,7 @@ void DocAccessible::URL(nsAString& aURL) const {
     return;
   }
 
-  nsCOMPtr<nsIIOService> io = mozilla::components::IO::Service();
+  nsCOMPtr<nsIIOService153> io = mozilla::components::IO::Service();
   if (NS_WARN_IF(!io)) {
     return;
   }

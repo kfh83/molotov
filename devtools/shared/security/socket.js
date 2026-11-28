@@ -72,7 +72,7 @@ DevToolsUtils.defineLazyGetter(this, "nsFile", () => {
 
 DevToolsUtils.defineLazyGetter(this, "socketTransportService", () => {
   return Cc["@mozilla.org/network/socket-transport-service;1"].getService(
-    Ci.nsISocketTransportService
+    Ci.nsISocketTransportService153
   );
 });
 
@@ -233,7 +233,7 @@ var _attemptTransport = async function (settings) {
  *         The socket's output stream.
  */
 var _attemptConnect = async function ({ host, port }) {
-  const s = socketTransportService.createTransport([], host, port, null, null);
+  const s = socketTransportService.createTransport153([], host, port, null, null);
 
   // Force disabling IPV6 if we aren't explicitely connecting to an IPv6 address
   // It fails intermitently on MacOS when opening the Browser Toolbox (bug 1615412)

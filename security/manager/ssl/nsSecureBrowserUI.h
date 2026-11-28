@@ -26,13 +26,19 @@ class CanonicalBrowsingContext;
   {0xcc75499a, 0x1dd1, 0x11b2, {0x8a, 0x82, 0xca, 0x41, 0x0a, 0xc9, 0x07, 0xb8}}
 
 class nsSecureBrowserUI : public nsISecureBrowserUI,
+                          public nsISecureBrowserUI153,
                           public nsSupportsWeakReference {
  public:
   explicit nsSecureBrowserUI(
       mozilla::dom::CanonicalBrowsingContext* aBrowsingContext);
+  // For @mozilla.org/secure_browser_ui;1 (52); bound by Init/SetDocShell.
+  nsSecureBrowserUI();
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSISECUREBROWSERUI
+  NS_DECL_NSISECUREBROWSERUI153
+  // nsISecureBrowserUI (52); GetState is declared above.
+  NS_IMETHOD Init(mozIDOMWindowProxy* aWindow) override;
+  NS_IMETHOD SetDocShell(nsIDocShell* aDocShell) override;
 
   void RecomputeSecurityFlags();
 
@@ -43,6 +49,8 @@ class nsSecureBrowserUI : public nsISecureBrowserUI,
 
   uint32_t mState;
   uint64_t mBrowsingContextId;
+  // Created by contract ID rather than owned by a CanonicalBrowsingContext.
+  const bool mStandalone;
 };
 
 #endif  // nsSecureBrowserUIImpl_h

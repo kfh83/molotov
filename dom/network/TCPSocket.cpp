@@ -251,7 +251,7 @@ nsresult TCPSocket::Init(nsIProxyInfo* aProxyInfo) {
     return NS_OK;
   }
 
-  nsCOMPtr<nsISocketTransportService> sts =
+  nsCOMPtr<nsISocketTransportService153> sts =
       do_GetService("@mozilla.org/network/socket-transport-service;1");
 
   AutoTArray<nsCString, 1> socketTypes;
@@ -260,13 +260,14 @@ nsresult TCPSocket::Init(nsIProxyInfo* aProxyInfo) {
   } else {
     socketTypes.AppendElement("starttls"_ns);
   }
-  nsCOMPtr<nsISocketTransport> transport;
+  nsCOMPtr<nsISocketTransport153> transport;
   nsresult rv =
       sts->CreateTransport(socketTypes, NS_ConvertUTF16toUTF8(mHost), mPort,
                            aProxyInfo, nullptr, getter_AddRefs(transport));
   NS_ENSURE_SUCCESS(rv, rv);
 
-  return InitWithUnconnectedTransport(transport);
+  nsCOMPtr<nsISocketTransport> transport52 = do_QueryInterface(transport);
+  return InitWithUnconnectedTransport(transport52);
 }
 
 void TCPSocket::InitWithSocketChild(TCPSocketChild* aSocketBridge) {
@@ -508,7 +509,10 @@ void TCPSocket::DiscardPendingInput() {
 
 void TCPSocket::ActivateTLSHelper() {
   nsCOMPtr<nsITLSSocketControl> tlsSocketControl;
-  mTransport->GetTlsSocketControl(getter_AddRefs(tlsSocketControl));
+  nsCOMPtr<nsISocketTransport153> transport = do_QueryInterface(mTransport);
+  if (transport) {
+    transport->GetTlsSocketControl(getter_AddRefs(tlsSocketControl));
+  }
   if (tlsSocketControl) {
     tlsSocketControl->StartTLS();
   }
@@ -981,7 +985,7 @@ nsresult TCPSocket::ResolveProxy() {
 
   rv = pps->AsyncResolve(channel,
                          nsIProtocolProxyService::RESOLVE_PREFER_SOCKS_PROXY,
-                         this, nullptr, getter_AddRefs(mProxyRequest));
+                         this, getter_AddRefs(mProxyRequest));
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
   }
@@ -1034,7 +1038,7 @@ NS_IMETHODIMP
 TCPSocket::OnTransportStatus(nsITransport* aTransport, nsresult aStatus,
                              int64_t aProgress, int64_t aProgressMax) {
   if (static_cast<uint32_t>(aStatus) !=
-      static_cast<uint32_t>(nsISocketTransport::STATUS_CONNECTED_TO)) {
+      static_cast<uint32_t>(nsISocketTransport153::STATUS_CONNECTED_TO)) {
     return NS_OK;
   }
 

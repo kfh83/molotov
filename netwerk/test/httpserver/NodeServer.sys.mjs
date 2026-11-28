@@ -842,21 +842,25 @@ class BaseProxyCode {
 class BaseHTTPProxy extends BaseNodeServer {
   registerFilter() {
     const pps =
-      Cc["@mozilla.org/network/protocol-proxy-service;1"].getService();
+      Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
+        Ci.nsIProtocolProxyService153
+      );
     this.filter = new NodeProxyFilter(
       this.protocol(),
       "localhost",
       this.port(),
       0
     );
-    pps.registerFilter(this.filter, 10);
+    pps.registerFilter153(this.filter, 10);
   }
 
   unregisterFilter() {
     const pps =
-      Cc["@mozilla.org/network/protocol-proxy-service;1"].getService();
+      Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
+        Ci.nsIProtocolProxyService153
+      );
     if (this.filter) {
-      pps.unregisterFilter(this.filter);
+      pps.unregisterFilter153(this.filter);
       this.filter = undefined;
     }
   }
@@ -880,13 +884,15 @@ export class NodeProxyFilter {
     this._host = host;
     this._port = port;
     this._flags = flags;
-    this.QueryInterface = ChromeUtils.generateQI(["nsIProtocolProxyFilter"]);
+    this.QueryInterface = ChromeUtils.generateQI(["nsIProtocolProxyFilter153"]);
   }
-  applyFilter(uri, pi, cb) {
+  applyFilter153(uri, pi, cb) {
     const pps =
-      Cc["@mozilla.org/network/protocol-proxy-service;1"].getService();
+      Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
+        Ci.nsIProtocolProxyService153
+      );
     cb.onProxyFilterResult(
-      pps.newProxyInfo(
+      pps.newProxyInfo153(
         this._type,
         this._host,
         this._port,
@@ -907,11 +913,13 @@ export class Http3ProxyFilter {
     this._flags = flags;
     this._masqueTemplate = masqueTemplate;
     this._auth = auth;
-    this.QueryInterface = ChromeUtils.generateQI(["nsIProtocolProxyFilter"]);
+    this.QueryInterface = ChromeUtils.generateQI(["nsIProtocolProxyFilter153"]);
   }
-  applyFilter(uri, pi, cb) {
+  applyFilter153(uri, pi, cb) {
     const pps =
-      Cc["@mozilla.org/network/protocol-proxy-service;1"].getService();
+      Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
+        Ci.nsIProtocolProxyService153
+      );
     cb.onProxyFilterResult(
       pps.newMASQUEProxyInfo(
         this._host,

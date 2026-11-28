@@ -164,7 +164,7 @@ export function addPolicyPermission(origin, permissionName, permission) {
         prin,
         permissionName,
         permission,
-        Ci.nsIPermissionManager.EXPIRE_POLICY
+        Ci.nsIPermissionManager153.EXPIRE_POLICY
       );
     }
   }
@@ -223,7 +223,7 @@ function principalHost(aPrincipal) {
  */
 export function isTrailingDotPolicyDuplicate(aPermission) {
   if (
-    aPermission.expireType != Ci.nsIPermissionManager.EXPIRE_POLICY ||
+    aPermission.expireType != Ci.nsIPermissionManager153.EXPIRE_POLICY ||
     !principalHost(aPermission.principal).endsWith(".")
   ) {
     return false;
@@ -235,7 +235,7 @@ export function isTrailingDotPolicyDuplicate(aPermission) {
     Services.perms.getPermissionObject(barePrincipal, aPermission.type, true);
 
   return (
-    barePermission?.expireType == Ci.nsIPermissionManager.EXPIRE_POLICY &&
+    barePermission?.expireType == Ci.nsIPermissionManager153.EXPIRE_POLICY &&
     barePermission.capability == aPermission.capability
   );
 }

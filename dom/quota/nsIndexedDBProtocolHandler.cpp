@@ -20,7 +20,9 @@ nsIndexedDBProtocolHandler::nsIndexedDBProtocolHandler() = default;
 nsIndexedDBProtocolHandler::~nsIndexedDBProtocolHandler() = default;
 
 NS_IMPL_ISUPPORTS(nsIndexedDBProtocolHandler, nsIProtocolHandler,
-                  nsISupportsWeakReference)
+                  nsIProtocolHandler153, nsISupportsWeakReference)
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS(nsIndexedDBProtocolHandler)
 
 NS_IMETHODIMP nsIndexedDBProtocolHandler::GetScheme(nsACString& aScheme) {
   aScheme.AssignLiteral("indexeddb");

@@ -54,35 +54,35 @@ async function trrLookup(mode, rolloutMode) {
 }
 
 add_task(async function test_trr_lookup_mode_2() {
-  await trrLookup(Ci.nsIDNSService.MODE_TRRFIRST);
+  await trrLookup(Ci.nsIDNSService153.MODE_TRRFIRST);
 });
 
 add_task(async function test_trr_lookup_mode_3() {
-  await trrLookup(Ci.nsIDNSService.MODE_TRRONLY);
+  await trrLookup(Ci.nsIDNSService153.MODE_TRRONLY);
 });
 
 add_task(async function test_trr_lookup_mode_0() {
   await trrLookup(
-    Ci.nsIDNSService.MODE_NATIVEONLY,
-    Ci.nsIDNSService.MODE_TRRFIRST
+    Ci.nsIDNSService153.MODE_NATIVEONLY,
+    Ci.nsIDNSService153.MODE_TRRFIRST
   );
 });
 
 async function trrByTypeLookup(trrURI, expectedSuccess, expectedSkipReason) {
   Services.prefs.setIntPref(
     "doh-rollout.mode",
-    Ci.nsIDNSService.MODE_NATIVEONLY
+    Ci.nsIDNSService153.MODE_NATIVEONLY
   );
 
   let expectedKey = `(other)_2`;
   let metric = Glean.dns.trrRelevantSkipReasonTrrFirstTypeRec[expectedKey];
   let baseline = metric.testGetValue();
 
-  setModeAndURI(Ci.nsIDNSService.MODE_TRRFIRST, trrURI);
+  setModeAndURI(Ci.nsIDNSService153.MODE_TRRFIRST, trrURI);
 
   Services.dns.clearCache(true);
   await new TRRDNSListener("test.httpssvc.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
     expectedSuccess,
   });
 

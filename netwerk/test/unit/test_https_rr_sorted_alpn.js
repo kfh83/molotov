@@ -78,7 +78,7 @@ add_task(async function testSortedAlpnH3() {
   });
 
   let { inRecord } = await new TRRDNSListener("test.alpn.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   checkResult(inRecord, false, false, {
@@ -197,7 +197,7 @@ add_task(async function testSortedAlpnH2() {
   });
 
   let { inRecord } = await new TRRDNSListener("test.alpn_2.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   checkResult(inRecord, false, false, {

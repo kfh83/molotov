@@ -12,10 +12,12 @@
 #define NS_SSLSOCKETPROVIDER_CID \
   {0x217d014a, 0x1dd2, 0x11b2, {0x99, 0x9c, 0xb0, 0xc4, 0xdf, 0x79, 0xb3, 0x24}}
 
-class nsSSLSocketProvider : public nsISocketProvider {
+class nsSSLSocketProvider : public nsISocketProvider,
+                            public nsISocketProvider153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSISOCKETPROVIDER
+  NS_DECL_NSISOCKETPROVIDER153
+  NS_DECL_NSISOCKETPROVIDER_52_ADAPTERS
 
   // nsSSLSocketProvider methods:
   nsSSLSocketProvider();

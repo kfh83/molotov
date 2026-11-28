@@ -18,7 +18,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "IDNService",
   "@mozilla.org/network/idn-service;1",
-  Ci.nsIIDNService
+  Ci.nsIIDNService153
 );
 
 const QRCodeDialog = {

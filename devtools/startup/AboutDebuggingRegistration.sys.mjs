@@ -25,7 +25,7 @@ export class AboutDebugging {
   }
 
   getURIFlags() {
-    return nsIAboutModule.ALLOW_SCRIPT | nsIAboutModule.IS_SECURE_CHROME_UI;
+    return nsIAboutModule.ALLOW_SCRIPT | Ci.nsIAboutModule153.IS_SECURE_CHROME_UI;
   }
 
   getChromeURI(_uri) {

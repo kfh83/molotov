@@ -39,7 +39,7 @@ add_task(async function intermittent_dns_mode3() {
     "network.trr.uri",
     `https://foo.example.com:${trrServer.port()}/dns-query`
   );
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRONLY);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRONLY);
   await trrServer.registerDoHAnswers("example.com", "A", {
     answers: [
       {
@@ -83,13 +83,13 @@ add_task(async function intermittent_dns_mode2() {
   Services.dns.clearCache(true);
   Services.prefs.setIntPref(
     "network.trr.mode",
-    Ci.nsIDNSService.MODE_NATIVEONLY
+    Ci.nsIDNSService153.MODE_NATIVEONLY
   );
   Services.prefs.setCharPref(
     "network.trr.uri",
     `https://foo.example.com:${trrServer.port()}/dns-query`
   );
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRFIRST);
   await trrServer.registerDoHAnswers("example.com", "A", {
     answers: [
       {

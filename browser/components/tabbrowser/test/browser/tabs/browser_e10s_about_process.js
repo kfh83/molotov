@@ -18,12 +18,12 @@ const CANPRIVILEGEDREMOTE = {
   path: "test-canprivilegedremote",
   flags:
     Ci.nsIAboutModule.URI_MUST_LOAD_IN_CHILD |
-    Ci.nsIAboutModule.URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS,
+    Ci.nsIAboutModule153.URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS,
 };
 const MUSTEXTENSION = {
   id: "f7a1798f-965b-49e9-be83-ec6ee4d7d675",
   path: "test-mustextension",
-  flags: Ci.nsIAboutModule.URI_MUST_LOAD_IN_EXTENSION_PROCESS,
+  flags: Ci.nsIAboutModule153.URI_MUST_LOAD_IN_EXTENSION_PROCESS,
 };
 
 const TEST_MODULES = [

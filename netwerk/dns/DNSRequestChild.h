@@ -29,7 +29,7 @@ class DNSRequestChild final : public DNSRequestActor, public PDNSRequestChild {
       const nsCString& hostName, const nsCString& trrServer,
       const int32_t& port, const uint16_t& type,
       const OriginAttributes& originAttributes,
-      const nsIDNSService::DNSFlags& flags, const nsresult& reason);
+      const nsIDNSService153::DNSFlags& flags, const nsresult& reason);
   mozilla::ipc::IPCResult RecvLookupCompleted(const DNSRequestResponse& reply);
   virtual void ActorDestroy(ActorDestroyReason why) override;
 };

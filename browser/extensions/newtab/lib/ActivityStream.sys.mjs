@@ -62,7 +62,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "ProxyService",
   "@mozilla.org/network/protocol-proxy-service;1",
-  Ci.nsIProtocolProxyService
+  Ci.nsIProtocolProxyService153
 );
 
 // NB: Eagerly load modules that will be loaded/constructed/initialized in the
@@ -2199,7 +2199,7 @@ export class ActivityStream {
   registerNetworkProxy() {
     const enabled = Services.prefs.getBoolPref(PREF_IMAGE_PROXY_ENABLED, false);
     if (!this._proxyRegistered && enabled) {
-      lazy.ProxyService.registerChannelFilter(this, 0);
+      lazy.ProxyService.registerChannelFilter153(this, 0);
       this._proxyRegistered = true;
     }
   }
@@ -2209,7 +2209,7 @@ export class ActivityStream {
    */
   unregisterNetworkProxy() {
     if (this._proxyRegistered) {
-      lazy.ProxyService.unregisterChannelFilter(this);
+      lazy.ProxyService.unregisterChannelFilter153(this);
       this._proxyRegistered = false;
     }
   }
@@ -2260,14 +2260,14 @@ export class ActivityStream {
   }
 
   /**
-   * nsIProtocolProxyChannelFilter implementation. Applies MASQUE proxy
+   * nsIProtocolProxyChannelFilter153 implementation. Applies MASQUE proxy
    * to image requests from newtab when configured.
    *
    * @param {nsIChannel} channel
    * @param {nsIProxyInfo} proxyInfo
    * @param {nsIProtocolProxyChannelFilter} callback
    */
-  applyFilter(channel, proxyInfo, callback) {
+  applyFilter153(channel, proxyInfo, callback) {
     const { browsingContext } = channel.loadInfo;
     let browser = browsingContext?.top?.embedderElement;
 
@@ -2288,7 +2288,7 @@ export class ActivityStream {
       channel.URI?.scheme === "https"
     ) {
       callback.onProxyFilterResult(
-        lazy.ProxyService.newProxyInfo(
+        lazy.ProxyService.newProxyInfo153(
           "https" /* aType */,
           config.proxyHost /* aHost */,
           config.proxyPort /* aPort */,
@@ -2304,7 +2304,9 @@ export class ActivityStream {
     }
   }
 
-  QueryInterface = ChromeUtils.generateQI([Ci.nsIProtocolProxyChannelFilter]);
+  QueryInterface = ChromeUtils.generateQI([
+    Ci.nsIProtocolProxyChannelFilter153,
+  ]);
 
   /**
    * Check if an old pref has a custom value to migrate. Clears the pref so that

@@ -484,7 +484,8 @@ nsresult LookupHelper::ConstructHTTPSRRAnswer(LookupArgument* aArgument) {
   return NS_OK;
 }
 
-NS_IMPL_ISUPPORTS(Dashboard, nsIDashboard, nsIDashboardEventNotifier)
+NS_IMPL_ISUPPORTS(Dashboard, nsIDashboard, nsIDashboard153,
+                  nsIDashboardEventNotifier)
 
 Dashboard::Dashboard() { mEnableLogging = false; }
 
@@ -1050,7 +1051,7 @@ nsresult Dashboard::GetDNSCacheEntries(DnsData* dnsData) {
     }
 
     entry.mType = dnsData->mData[i].resolveType;
-    if (entry.mType == nsIDNSService::RESOLVE_TYPE_DEFAULT) {
+    if (entry.mType == nsIDNSService153::RESOLVE_TYPE_DEFAULT) {
       if (dnsData->mData[i].family == PR_AF_INET6) {
         entry.mFamily.AssignLiteral(u"ipv6");
       } else {
@@ -1090,8 +1091,8 @@ Dashboard::RequestDNSLookup(const nsACString& aHost,
   helper->mEventTarget = GetCurrentSerialEventTarget();
   OriginAttributes attrs;
   rv = mDnsService->AsyncResolveNative(
-      aHost, nsIDNSService::RESOLVE_TYPE_DEFAULT,
-      nsIDNSService::RESOLVE_DEFAULT_FLAGS, nullptr, helper.get(),
+      aHost, nsIDNSService153::RESOLVE_TYPE_DEFAULT,
+      nsIDNSService153::RESOLVE_DEFAULT_FLAGS, nullptr, helper.get(),
       NS_GetCurrentThread(), attrs, getter_AddRefs(helper->mCancel));
   return rv;
 }
@@ -1114,8 +1115,8 @@ Dashboard::RequestDNSHTTPSRRLookup(const nsACString& aHost,
   helper->mEventTarget = GetCurrentSerialEventTarget();
   OriginAttributes attrs;
   rv = mDnsService->AsyncResolveNative(
-      aHost, nsIDNSService::RESOLVE_TYPE_HTTPSSVC,
-      nsIDNSService::RESOLVE_DEFAULT_FLAGS, nullptr, helper.get(),
+      aHost, nsIDNSService153::RESOLVE_TYPE_HTTPSSVC,
+      nsIDNSService153::RESOLVE_DEFAULT_FLAGS, nullptr, helper.get(),
       NS_GetCurrentThread(), attrs, getter_AddRefs(helper->mCancel));
   return rv;
 }
@@ -1205,14 +1206,14 @@ nsresult Dashboard::TestNewConnection(ConnectionData* aConnectionData) {
   }
 
   if (connectionData->mProtocol.EqualsLiteral("ssl")) {
-    AutoTArray<nsCString, 1> socketTypes = {connectionData->mProtocol};
+    const char* socketType = connectionData->mProtocol.get();
     rv = gSocketTransportService->CreateTransport(
-        socketTypes, connectionData->mHost, connectionData->mPort, nullptr,
-        nullptr, getter_AddRefs(connectionData->mSocket));
+        &socketType, 1, connectionData->mHost, connectionData->mPort, nullptr,
+        getter_AddRefs(connectionData->mSocket));
   } else {
     rv = gSocketTransportService->CreateTransport(
-        nsTArray<nsCString>(), connectionData->mHost, connectionData->mPort,
-        nullptr, nullptr, getter_AddRefs(connectionData->mSocket));
+        nullptr, 0, connectionData->mHost, connectionData->mPort, nullptr,
+        getter_AddRefs(connectionData->mSocket));
   }
   if (NS_FAILED(rv)) {
     return rv;

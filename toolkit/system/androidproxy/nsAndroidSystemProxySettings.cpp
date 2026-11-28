@@ -64,10 +64,11 @@ bool SystemProxyConfig::IsInExceptionList(const nsACString& aHost) {
   return false;
 }
 
-class nsAndroidSystemProxySettings : public nsISystemProxySettings {
+class nsAndroidSystemProxySettings : public nsISystemProxySettings,
+                                     public nsISystemProxySettings153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSISYSTEMPROXYSETTINGS
+  NS_DECL_NSISYSTEMPROXYSETTINGS153
 
   nsAndroidSystemProxySettings() {};
 
@@ -77,7 +78,8 @@ class nsAndroidSystemProxySettings : public nsISystemProxySettings {
   mozilla::Maybe<SystemProxyConfig> mSystemProxyConfig;
 };
 
-NS_IMPL_ISUPPORTS(nsAndroidSystemProxySettings, nsISystemProxySettings)
+NS_IMPL_ISUPPORTS(nsAndroidSystemProxySettings, nsISystemProxySettings,
+                  nsISystemProxySettings153)
 
 NS_IMETHODIMP
 nsAndroidSystemProxySettings::GetMainThreadOnly(bool* aMainThreadOnly) {
@@ -130,5 +132,5 @@ NS_IMETHODIMP nsAndroidSystemProxySettings::GetSystemProxyDirect(
 
 NS_IMPL_COMPONENT_FACTORY(nsAndroidSystemProxySettings) {
   return mozilla::MakeAndAddRef<nsAndroidSystemProxySettings>()
-      .downcast<nsISupports>();
+      .downcast<nsISystemProxySettings>();
 }

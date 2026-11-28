@@ -25,7 +25,7 @@ add_task(async function checkBlocklisting() {
     "network.trr.uri",
     `https://foo.example.com:${trrServer.port()}/dns-query`
   );
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRFIRST);
 
   // Check that we properly fallback to native DNS for a variety of DNS rcodes
   for (let i = 0; i <= 5; i++) {

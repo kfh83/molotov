@@ -13,7 +13,7 @@ const certOverrideService = Cc[
 add_setup(async function setup() {
   trr_test_setup();
 
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRFIRST);
   Services.prefs.setBoolPref("network.dns.upgrade_with_https_rr", true);
   Services.prefs.setBoolPref("network.dns.use_https_rr_as_altsvc", true);
   Services.prefs.setBoolPref("network.dns.echconfig.enabled", true);
@@ -125,7 +125,7 @@ add_task(async function testRetryWithoutECH() {
   });
 
   await new TRRDNSListener("delegated-disabled.example.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   let chan = makeChan(`https://delegated-disabled.example.com`);

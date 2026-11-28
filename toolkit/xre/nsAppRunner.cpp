@@ -5994,7 +5994,7 @@ nsresult XREMain::XRE_mainRun() {
 #endif
 
     if (mStartOffline) {
-      nsCOMPtr<nsIIOService> io(
+      nsCOMPtr<nsIIOService153> io(
           do_GetService("@mozilla.org/network/io-service;1"));
       NS_ENSURE_TRUE(io, NS_ERROR_FAILURE);
       io->SetManageOfflineStatus(false);

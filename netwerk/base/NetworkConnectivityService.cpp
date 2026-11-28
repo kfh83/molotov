@@ -369,30 +369,30 @@ NetworkConnectivityService::RecheckDNS() {
   }
 
   nsresult rv;
-  nsCOMPtr<nsIDNSService> dns = do_GetService(NS_DNSSERVICE_CONTRACTID);
+  nsCOMPtr<nsIDNSService153> dns = do_GetService(NS_DNSSERVICE_CONTRACTID);
   OriginAttributes attrs;
   nsAutoCString host;
   Preferences::GetCString("network.connectivity-service.DNSv4.domain", host);
 
-  rv = dns->AsyncResolveNative(host, nsIDNSService::RESOLVE_TYPE_DEFAULT,
-                               nsIDNSService::RESOLVE_DISABLE_IPV6 |
-                                   nsIDNSService::RESOLVE_TRR_DISABLED_MODE,
+  rv = dns->AsyncResolveNative(host, nsIDNSService153::RESOLVE_TYPE_DEFAULT,
+                               nsIDNSService153::RESOLVE_DISABLE_IPV6 |
+                                   nsIDNSService153::RESOLVE_TRR_DISABLED_MODE,
                                nullptr, this, NS_GetCurrentThread(), attrs,
                                getter_AddRefs(mDNSv4Request));
   NS_ENSURE_SUCCESS(rv, rv);
 
   Preferences::GetCString("network.connectivity-service.DNSv6.domain", host);
-  rv = dns->AsyncResolveNative(host, nsIDNSService::RESOLVE_TYPE_DEFAULT,
-                               nsIDNSService::RESOLVE_DISABLE_IPV4 |
-                                   nsIDNSService::RESOLVE_TRR_DISABLED_MODE,
+  rv = dns->AsyncResolveNative(host, nsIDNSService153::RESOLVE_TYPE_DEFAULT,
+                               nsIDNSService153::RESOLVE_DISABLE_IPV4 |
+                                   nsIDNSService153::RESOLVE_TRR_DISABLED_MODE,
                                nullptr, this, NS_GetCurrentThread(), attrs,
                                getter_AddRefs(mDNSv6Request));
   NS_ENSURE_SUCCESS(rv, rv);
 
   Preferences::GetCString("network.connectivity-service.DNS_HTTPS.domain",
                           host);
-  rv = dns->AsyncResolveNative(host, nsIDNSService::RESOLVE_TYPE_HTTPSSVC,
-                               nsIDNSService::RESOLVE_TRR_DISABLED_MODE,
+  rv = dns->AsyncResolveNative(host, nsIDNSService153::RESOLVE_TYPE_HTTPSSVC,
+                               nsIDNSService153::RESOLVE_TRR_DISABLED_MODE,
                                nullptr, this, NS_GetCurrentThread(), attrs,
                                getter_AddRefs(mDNS_HTTPSRequest));
   if (NS_FAILED(rv)) {
@@ -401,9 +401,9 @@ NetworkConnectivityService::RecheckDNS() {
 
   if (StaticPrefs::network_connectivity_service_nat64_check()) {
     rv = dns->AsyncResolveNative("ipv4only.arpa"_ns,
-                                 nsIDNSService::RESOLVE_TYPE_DEFAULT,
-                                 nsIDNSService::RESOLVE_DISABLE_IPV4 |
-                                     nsIDNSService::RESOLVE_TRR_DISABLED_MODE,
+                                 nsIDNSService153::RESOLVE_TYPE_DEFAULT,
+                                 nsIDNSService153::RESOLVE_DISABLE_IPV4 |
+                                     nsIDNSService153::RESOLVE_TRR_DISABLED_MODE,
                                  nullptr, this, NS_GetCurrentThread(), attrs,
                                  getter_AddRefs(mNAT64Request));
     NS_ENSURE_SUCCESS(rv, rv);
@@ -621,7 +621,7 @@ NetworkConnectivityService::OnDataAvailable(nsIRequest* aRequest,
   // OnStopRequest. That would cause us to report a missing networkID, even
   // though it was not empty while receiving data.
   if (aRequest == mIPv4Channel && !mCheckedNetworkId) {
-    nsCOMPtr<nsINetworkLinkService> nls =
+    nsCOMPtr<nsINetworkLinkService153> nls =
         do_GetService(NS_NETWORK_LINK_SERVICE_CONTRACTID);
     nsAutoCString networkId;
     if (nls) {

@@ -17,7 +17,7 @@ struct StaticProtocolHandler;
 namespace net {
 
 struct RuntimeProtocolHandler {
-  nsMainThreadPtrHandle<nsIProtocolHandler> mHandler;
+  nsMainThreadPtrHandle<nsIProtocolHandler153> mHandler;
   uint32_t mProtocolFlags;
   int32_t mDefaultPort;
 };
@@ -51,8 +51,8 @@ class ProtocolHandlerInfo {
   nsresult DynamicProtocolFlags(nsIURI* aURI, uint32_t* aFlags) const
       MOZ_REQUIRES(sMainThreadCapability);
 
-  // Get the main-thread-only nsIProtocolHandler instance.
-  already_AddRefed<nsIProtocolHandler> Handler() const
+  // Get the main-thread-only nsIProtocolHandler153 instance.
+  already_AddRefed<nsIProtocolHandler153> Handler() const
       MOZ_REQUIRES(sMainThreadCapability);
 
  private:

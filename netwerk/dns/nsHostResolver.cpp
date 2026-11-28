@@ -55,8 +55,8 @@
 #  include "mozilla/jni/Utils.h"
 #endif
 
-#define IS_ADDR_TYPE(_type) ((_type) == nsIDNSService::RESOLVE_TYPE_DEFAULT)
-#define IS_OTHER_TYPE(_type) ((_type) != nsIDNSService::RESOLVE_TYPE_DEFAULT)
+#define IS_ADDR_TYPE(_type) ((_type) == nsIDNSService153::RESOLVE_TYPE_DEFAULT)
+#define IS_OTHER_TYPE(_type) ((_type) != nsIDNSService153::RESOLVE_TYPE_DEFAULT)
 
 using namespace mozilla;
 using namespace mozilla::net;
@@ -319,7 +319,7 @@ void nsHostResolver::Shutdown() {
 
 nsresult nsHostResolver::GetHostRecord(
     const nsACString& host, const nsACString& aTrrServer, uint16_t type,
-    nsIDNSService::DNSFlags flags, uint16_t af, bool pb,
+    nsIDNSService153::DNSFlags flags, uint16_t af, bool pb,
     const nsCString& originSuffix, nsHostRecord** result) {
   mozilla::AutoWriteLock dbLock(mDBLock);
   nsHostKey key(host, aTrrServer, type, flags, af, pb, originSuffix);
@@ -406,7 +406,7 @@ already_AddRefed<nsHostRecord> nsHostResolver::InitLoopbackRecord(
 already_AddRefed<nsHostRecord> nsHostResolver::InitMockHTTPSRecord(
     const nsHostKey& key) {
   MOZ_ASSERT(IS_OTHER_TYPE(key.type));
-  if (key.type != nsIDNSService::RESOLVE_TYPE_HTTPSSVC) {
+  if (key.type != nsIDNSService153::RESOLVE_TYPE_HTTPSSVC) {
     return nullptr;
   }
 
@@ -447,7 +447,7 @@ nsresult nsHostResolver::ResolveHost(const nsACString& aHost,
                                      const nsACString& aTrrServer,
                                      int32_t aPort, uint16_t type,
                                      const OriginAttributes& aOriginAttributes,
-                                     nsIDNSService::DNSFlags flags, uint16_t af,
+                                     nsIDNSService153::DNSFlags flags, uint16_t af,
                                      nsResolveHostCallback* aCallback) {
   nsAutoCString host(aHost);
   NS_ENSURE_TRUE(!host.IsEmpty(), NS_ERROR_UNEXPECTED);
@@ -456,14 +456,14 @@ nsresult nsHostResolver::ResolveHost(const nsACString& aHost,
   aOriginAttributes.CreateSuffix(originSuffix);
   LOG(("Resolving host [%s]<%s>%s%s type %d. [this=%p]\n", host.get(),
        originSuffix.get(),
-       flags & nsIDNSService::RESOLVE_BYPASS_CACHE ? " - bypassing cache" : "",
-       flags & nsIDNSService::RESOLVE_REFRESH_CACHE ? " - refresh cache" : "",
+       flags & nsIDNSService153::RESOLVE_BYPASS_CACHE ? " - bypassing cache" : "",
+       flags & nsIDNSService153::RESOLVE_REFRESH_CACHE ? " - refresh cache" : "",
        type, this));
 
   // When this pref is set, we always set the flag, to make sure consumers
   // that forget to set the flag don't end up being a cache miss.
   if (StaticPrefs::network_dns_always_ai_canonname()) {
-    flags |= nsIDNSService::RESOLVE_CANONICAL_NAME;
+    flags |= nsIDNSService153::RESOLVE_CANONICAL_NAME;
   }
 
   // ensure that we are working with a valid hostname before proceeding.  see
@@ -474,7 +474,7 @@ nsresult nsHostResolver::ResolveHost(const nsACString& aHost,
 
   // If TRR is disabled we can return immediately if the native API is disabled
   if (!IsNativeHTTPSEnabled() && IS_OTHER_TYPE(type) &&
-      Mode() == nsIDNSService::MODE_TRROFF) {
+      Mode() == nsIDNSService153::MODE_TRROFF) {
     return NS_ERROR_UNKNOWN_HOST;
   }
 
@@ -507,7 +507,7 @@ nsresult nsHostResolver::ResolveHost(const nsACString& aHost,
 
     Maybe<nsCString> originHost;
     if (StaticPrefs::network_dns_port_prefixed_qname_https_rr() &&
-        type == nsIDNSService::RESOLVE_TYPE_HTTPSSVC && aPort != -1 &&
+        type == nsIDNSService153::RESOLVE_TYPE_HTTPSSVC && aPort != -1 &&
         aPort != 443) {
       originHost = Some(host);
       host = nsPrintfCString("_%d._https.%s", aPort, host.get());
@@ -517,9 +517,9 @@ nsresult nsHostResolver::ResolveHost(const nsACString& aHost,
     bool excludedFromTRR = false;
     if (TRRService::Get() &&
         TRRService::Get()->IsExcludedFromTRR(
-            host, nsIDNSService::GetTRRModeFromFlags(flags))) {
-      flags |= nsIDNSService::RESOLVE_DISABLE_TRR;
-      flags |= nsIDNSService::RESOLVE_DISABLE_NATIVE_HTTPS_QUERY;
+            host, nsIDNSService153::GetTRRModeFromFlags(flags))) {
+      flags |= nsIDNSService153::RESOLVE_DISABLE_TRR;
+      flags |= nsIDNSService153::RESOLVE_DISABLE_NATIVE_HTTPS_QUERY;
       excludedFromTRR = true;
 
       if (!aTrrServer.IsEmpty()) {
@@ -539,7 +539,7 @@ nsresult nsHostResolver::ResolveHost(const nsACString& aHost,
         return initRv;
       }
       MOZ_ASSERT(result);
-    } else if (flags & nsIDNSService::RESOLVE_CREATE_MOCK_HTTPS_RR) {
+    } else if (flags & nsIDNSService153::RESOLVE_CREATE_MOCK_HTTPS_RR) {
       result = InitMockHTTPSRecord(key);
       status = result ? NS_OK : NS_ERROR_UNKNOWN_HOST;
     } else {
@@ -561,7 +561,7 @@ nsresult nsHostResolver::ResolveHost(const nsACString& aHost,
         rec->RecordReason(TRRSkippedReason::TRR_EXCLUDED);
       }
 
-      if (!(flags & nsIDNSService::RESOLVE_BYPASS_CACHE) &&
+      if (!(flags & nsIDNSService153::RESOLVE_BYPASS_CACHE) &&
           rec->HasUsableResult(TimeStamp::NowLoRes(), flags)) {
         result = FromCache(rec, host, type, status);
       } else if (addrRec && addrRec->addr) {
@@ -588,7 +588,7 @@ nsresult nsHostResolver::ResolveHost(const nsACString& aHost,
         rv = NS_ERROR_DNS_LOOKUP_QUEUE_FULL;
 
         // Check if the offline flag is set.
-      } else if (flags & nsIDNSService::RESOLVE_OFFLINE) {
+      } else if (flags & nsIDNSService153::RESOLVE_OFFLINE) {
         LOG(("  Offline request for host [%s]; ignoring.\n", host.get()));
         rv = NS_ERROR_OFFLINE;
 
@@ -606,7 +606,7 @@ nsresult nsHostResolver::ResolveHost(const nsACString& aHost,
           LOG(("  No usable record in cache for host [%s] type %d.", host.get(),
                type));
 
-          if (flags & nsIDNSService::RESOLVE_REFRESH_CACHE) {
+          if (flags & nsIDNSService153::RESOLVE_REFRESH_CACHE) {
             rec->Invalidate();
           }
 
@@ -718,17 +718,17 @@ already_AddRefed<nsHostRecord> nsHostResolver::FromIPLiteral(
 already_AddRefed<nsHostRecord> nsHostResolver::FromUnspecEntry(
     nsHostRecord* aRec, const nsACString& aHost, const nsACString& aTrrServer,
     const nsACString& aOriginSuffix, uint16_t aType,
-    nsIDNSService::DNSFlags aFlags, uint16_t af, bool aPb, nsresult& aStatus) {
+    nsIDNSService153::DNSFlags aFlags, uint16_t af, bool aPb, nsresult& aStatus) {
   RefPtr<nsHostRecord> result = nullptr;
   // If this is an IPV4 or IPV6 specific request, check if there is
   // an AF_UNSPEC entry we can use. Otherwise, hit the resolver...
   RefPtr<AddrHostRecord> addrRec = do_QueryObject(aRec);
-  if (addrRec && !(aFlags & nsIDNSService::RESOLVE_BYPASS_CACHE) &&
+  if (addrRec && !(aFlags & nsIDNSService153::RESOLVE_BYPASS_CACHE) &&
       ((af == PR_AF_INET) || (af == PR_AF_INET6))) {
     // Check for an AF_UNSPEC entry.
 
     const nsHostKey unspecKey(aHost, aTrrServer,
-                              nsIDNSService::RESOLVE_TYPE_DEFAULT, aFlags,
+                              nsIDNSService153::RESOLVE_TYPE_DEFAULT, aFlags,
                               PR_AF_UNSPEC, aPb, aOriginSuffix);
     RefPtr<nsHostRecord> unspecRec = mRecordDB.Get(unspecKey);
 
@@ -816,7 +816,7 @@ already_AddRefed<nsHostRecord> nsHostResolver::FromUnspecEntry(
 
 void nsHostResolver::DetachCallback(
     const nsACString& host, const nsACString& aTrrServer, uint16_t aType,
-    const OriginAttributes& aOriginAttributes, nsIDNSService::DNSFlags flags,
+    const OriginAttributes& aOriginAttributes, nsIDNSService153::DNSFlags flags,
     uint16_t af, nsResolveHostCallback* aCallback, nsresult status) {
   RefPtr<nsHostRecord> rec;
   RefPtr<nsResolveHostCallback> callback(aCallback);
@@ -906,7 +906,7 @@ void nsHostResolver::MaybeRenewHostRecord(nsHostRecord* aRec) {
 
 bool nsHostResolver::TRRServiceEnabledForRecord(nsHostRecord* aRec) {
   MOZ_ASSERT(aRec, "Record must not be empty");
-  MOZ_ASSERT(aRec->mEffectiveTRRMode != nsIRequest::TRR_DEFAULT_MODE,
+  MOZ_ASSERT(aRec->mEffectiveTRRMode != nsIRequest153::TRR_DEFAULT_MODE,
              "effective TRR mode must be computed before this call");
   if (!TRRService::Get()) {
     aRec->RecordReason(TRRSkippedReason::TRR_NO_GSERVICE);
@@ -918,7 +918,7 @@ bool nsHostResolver::TRRServiceEnabledForRecord(nsHostRecord* aRec) {
     return true;
   }
 
-  nsIRequest::TRRMode reqMode = aRec->mEffectiveTRRMode;
+  nsIRequest153::TRRMode reqMode = aRec->mEffectiveTRRMode;
   if (TRRService::Get()->Enabled(reqMode)) {
     return true;
   }
@@ -973,7 +973,7 @@ bool nsHostResolver::TRRServiceEnabledForRecord(nsHostRecord* aRec) {
 // returns error if no TRR resolve is issued
 // it is impt this is not called while a native lookup is going on
 nsresult nsHostResolver::TrrLookup(nsHostRecord* aRec, TRR* pushedTRR) {
-  if (Mode() == nsIDNSService::MODE_TRROFF ||
+  if (Mode() == nsIDNSService153::MODE_TRROFF ||
       StaticPrefs::network_dns_disabled()) {
     return NS_ERROR_UNKNOWN_HOST;
   }
@@ -1030,7 +1030,7 @@ nsresult nsHostResolver::NativeLookup(nsHostRecord* aRec) {
   MOZ_ASSERT(aRec->IsAddrRecord() || IsNativeHTTPSEnabled());
   mQueue.mLock.AssertCurrentThreadOwns();
 
-  if (aRec->type == nsIDNSService::RESOLVE_TYPE_HTTPSSVC &&
+  if (aRec->type == nsIDNSService153::RESOLVE_TYPE_HTTPSSVC &&
       TRRService::Get()->IsExcludedFromTRR(aRec->host, aRec->TRRMode())) {
     // If the host should be excluded from TRR
     // (meaning it's a local domain or in /etc/hosts)
@@ -1061,24 +1061,24 @@ nsresult nsHostResolver::NativeLookup(nsHostRecord* aRec) {
 }
 
 // static
-nsIDNSService::ResolverMode nsHostResolver::Mode() {
+nsIDNSService153::ResolverMode nsHostResolver::Mode() {
   if (TRRService::Get()) {
     return TRRService::Get()->Mode();
   }
 
   // If we don't have a TRR service just return MODE_TRROFF so we don't make
   // any TRR requests by mistake.
-  return nsIDNSService::MODE_TRROFF;
+  return nsIDNSService153::MODE_TRROFF;
 }
 
-nsIRequest::TRRMode nsHostRecord::TRRMode() {
-  return nsIDNSService::GetTRRModeFromFlags(flags);
+nsIRequest153::TRRMode nsHostRecord::TRRMode() {
+  return nsIDNSService153::GetTRRModeFromFlags(flags);
 }
 
 // static
 void nsHostResolver::ComputeEffectiveTRRMode(nsHostRecord* aRec) {
-  nsIDNSService::ResolverMode resolverMode = nsHostResolver::Mode();
-  nsIRequest::TRRMode requestMode = aRec->TRRMode();
+  nsIDNSService153::ResolverMode resolverMode = nsHostResolver::Mode();
+  nsIRequest153::TRRMode requestMode = aRec->TRRMode();
 
   // For domains that are excluded from TRR or when parental control is enabled,
   // we fallback to NativeLookup. This happens even in MODE_TRRONLY. By default
@@ -1092,50 +1092,50 @@ void nsHostResolver::ComputeEffectiveTRRMode(nsHostRecord* aRec) {
   }
 
   if (!aRec->mTrrServer.IsEmpty()) {
-    aRec->mEffectiveTRRMode = nsIRequest::TRR_ONLY_MODE;
+    aRec->mEffectiveTRRMode = nsIRequest153::TRR_ONLY_MODE;
     return;
   }
 
   if (TRRService::Get()->IsExcludedFromTRR(aRec->host, requestMode)) {
     aRec->RecordReason(TRRSkippedReason::TRR_EXCLUDED);
-    aRec->mEffectiveTRRMode = nsIRequest::TRR_DISABLED_MODE;
+    aRec->mEffectiveTRRMode = nsIRequest153::TRR_DISABLED_MODE;
     return;
   }
 
   if (TRRService::Get()->ParentalControlEnabled()) {
     aRec->RecordReason(TRRSkippedReason::TRR_PARENTAL_CONTROL);
-    aRec->mEffectiveTRRMode = nsIRequest::TRR_DISABLED_MODE;
+    aRec->mEffectiveTRRMode = nsIRequest153::TRR_DISABLED_MODE;
     return;
   }
 
-  if (resolverMode == nsIDNSService::MODE_TRROFF) {
+  if (resolverMode == nsIDNSService153::MODE_TRROFF) {
     aRec->RecordReason(TRRSkippedReason::TRR_OFF_EXPLICIT);
-    aRec->mEffectiveTRRMode = nsIRequest::TRR_DISABLED_MODE;
+    aRec->mEffectiveTRRMode = nsIRequest153::TRR_DISABLED_MODE;
     return;
   }
 
-  if (requestMode == nsIRequest::TRR_DISABLED_MODE) {
+  if (requestMode == nsIRequest153::TRR_DISABLED_MODE) {
     aRec->RecordReason(TRRSkippedReason::TRR_REQ_MODE_DISABLED);
-    aRec->mEffectiveTRRMode = nsIRequest::TRR_DISABLED_MODE;
+    aRec->mEffectiveTRRMode = nsIRequest153::TRR_DISABLED_MODE;
     return;
   }
 
-  if ((requestMode == nsIRequest::TRR_DEFAULT_MODE &&
-       resolverMode == nsIDNSService::MODE_NATIVEONLY)) {
+  if ((requestMode == nsIRequest153::TRR_DEFAULT_MODE &&
+       resolverMode == nsIDNSService153::MODE_NATIVEONLY)) {
     aRec->RecordReason(TRRSkippedReason::TRR_MODE_NOT_ENABLED);
-    aRec->mEffectiveTRRMode = nsIRequest::TRR_DISABLED_MODE;
+    aRec->mEffectiveTRRMode = nsIRequest153::TRR_DISABLED_MODE;
     return;
   }
 
-  if (requestMode == nsIRequest::TRR_DEFAULT_MODE &&
-      resolverMode == nsIDNSService::MODE_TRRFIRST) {
-    aRec->mEffectiveTRRMode = nsIRequest::TRR_FIRST_MODE;
+  if (requestMode == nsIRequest153::TRR_DEFAULT_MODE &&
+      resolverMode == nsIDNSService153::MODE_TRRFIRST) {
+    aRec->mEffectiveTRRMode = nsIRequest153::TRR_FIRST_MODE;
     return;
   }
 
-  if (requestMode == nsIRequest::TRR_DEFAULT_MODE &&
-      resolverMode == nsIDNSService::MODE_TRRONLY) {
-    aRec->mEffectiveTRRMode = nsIRequest::TRR_ONLY_MODE;
+  if (requestMode == nsIRequest153::TRR_DEFAULT_MODE &&
+      resolverMode == nsIDNSService153::MODE_TRRONLY) {
+    aRec->mEffectiveTRRMode = nsIRequest153::TRR_ONLY_MODE;
     return;
   }
 
@@ -1147,8 +1147,8 @@ nsresult nsHostResolver::NameLookup(nsHostRecord* rec) {
   LOG(("NameLookup host:%s af:%" PRId16, rec->host.get(), rec->af));
   mQueue.mLock.AssertCurrentThreadOwns();
 
-  if (rec->flags & nsIDNSService::RESOLVE_IP_HINT) {
-    LOG(("Skip lookup if nsIDNSService::RESOLVE_IP_HINT is set\n"));
+  if (rec->flags & nsIDNSService153::RESOLVE_IP_HINT) {
+    LOG(("Skip lookup if nsIDNSService153::RESOLVE_IP_HINT is set\n"));
     return NS_ERROR_UNKNOWN_HOST;
   }
 
@@ -1166,11 +1166,11 @@ nsresult nsHostResolver::NameLookup(nsHostRecord* rec) {
 
   if (!rec->mTrrServer.IsEmpty()) {
     LOG(("NameLookup: %s use trr:%s", rec->host.get(), rec->mTrrServer.get()));
-    if (rec->mEffectiveTRRMode != nsIRequest::TRR_ONLY_MODE) {
+    if (rec->mEffectiveTRRMode != nsIRequest153::TRR_ONLY_MODE) {
       return NS_ERROR_UNKNOWN_HOST;
     }
 
-    if (rec->flags & nsIDNSService::RESOLVE_DISABLE_TRR) {
+    if (rec->flags & nsIDNSService153::RESOLVE_DISABLE_TRR) {
       LOG(("TRR with server and DISABLE_TRR flag. Returning error."));
       return NS_ERROR_UNKNOWN_HOST;
     }
@@ -1178,31 +1178,31 @@ nsresult nsHostResolver::NameLookup(nsHostRecord* rec) {
   }
 
   LOG(("NameLookup: %s effectiveTRRmode: %d flags: %X", rec->host.get(),
-       static_cast<nsIRequest::TRRMode>(rec->mEffectiveTRRMode),
+       static_cast<nsIRequest153::TRRMode>(rec->mEffectiveTRRMode),
        static_cast<uint32_t>(rec->flags)));
 
-  if (rec->flags & nsIDNSService::RESOLVE_DISABLE_TRR) {
+  if (rec->flags & nsIDNSService153::RESOLVE_DISABLE_TRR) {
     rec->RecordReason(TRRSkippedReason::TRR_DISABLED_FLAG);
   }
 
   bool serviceNotReady = !TRRServiceEnabledForRecord(rec);
 
-  if (rec->mEffectiveTRRMode != nsIRequest::TRR_DISABLED_MODE &&
-      !((rec->flags & nsIDNSService::RESOLVE_DISABLE_TRR)) &&
+  if (rec->mEffectiveTRRMode != nsIRequest153::TRR_DISABLED_MODE &&
+      !((rec->flags & nsIDNSService153::RESOLVE_DISABLE_TRR)) &&
       !serviceNotReady) {
     rv = TrrLookup(rec);
   }
 
-  if (rec->mEffectiveTRRMode == nsIRequest::TRR_DISABLED_MODE ||
-      (rec->mEffectiveTRRMode == nsIRequest::TRR_FIRST_MODE &&
-       (rec->flags & nsIDNSService::RESOLVE_DISABLE_TRR || serviceNotReady ||
+  if (rec->mEffectiveTRRMode == nsIRequest153::TRR_DISABLED_MODE ||
+      (rec->mEffectiveTRRMode == nsIRequest153::TRR_FIRST_MODE &&
+       (rec->flags & nsIDNSService153::RESOLVE_DISABLE_TRR || serviceNotReady ||
         NS_FAILED(rv)))) {
     if (!rec->IsAddrRecord()) {
       if (!IsNativeHTTPSEnabled()) {
         return NS_ERROR_UNKNOWN_HOST;
       }
 
-      if (rec->flags & nsIDNSService::RESOLVE_DISABLE_NATIVE_HTTPS_QUERY) {
+      if (rec->flags & nsIDNSService153::RESOLVE_DISABLE_NATIVE_HTTPS_QUERY) {
         return NS_ERROR_UNKNOWN_HOST;
       }
     }
@@ -1330,14 +1330,14 @@ bool nsHostResolver::MaybeRetryTRRLookup(
   if (NS_FAILED(aFirstAttemptStatus) &&
       (aChannelStatus == NS_ERROR_PROXY_UNAUTHORIZED ||
        aChannelStatus == NS_ERROR_PROXY_AUTHENTICATION_FAILED) &&
-      aAddrRec->mEffectiveTRRMode == nsIRequest::TRR_ONLY_MODE) {
+      aAddrRec->mEffectiveTRRMode == nsIRequest153::TRR_ONLY_MODE) {
     LOG(("MaybeRetryTRRLookup retry because of proxy connect failed"));
     TRRService::Get()->DontUseTRRThread();
     return DoRetryTRR(aAddrRec);
   }
 
   if (NS_SUCCEEDED(aFirstAttemptStatus) ||
-      aAddrRec->mEffectiveTRRMode != nsIRequest::TRR_FIRST_MODE ||
+      aAddrRec->mEffectiveTRRMode != nsIRequest153::TRR_FIRST_MODE ||
       aFirstAttemptStatus == NS_ERROR_DEFINITIVE_UNKNOWN_HOST) {
     return false;
   }
@@ -1591,8 +1591,8 @@ nsHostResolver::LookupStatus nsHostResolver::CompleteLookupLocked(
     LOG(("Issuing second async lookup for TTL for host [%s].",
          addrRec->host.get()));
     addrRec->flags =
-        (addrRec->flags & ~nsIDNSService::RESOLVE_PRIORITY_MEDIUM) |
-        nsIDNSService::RESOLVE_PRIORITY_LOW;
+        (addrRec->flags & ~nsIDNSService153::RESOLVE_PRIORITY_MEDIUM) |
+        nsIDNSService153::RESOLVE_PRIORITY_LOW;
     DebugOnly<nsresult> rv = NativeLookup(rec);
     NS_WARNING_ASSERTION(NS_SUCCEEDED(rv),
                          "Could not issue second async lookup for TTL.");
@@ -1713,7 +1713,7 @@ void nsHostResolver::OnResolveComplete(nsHostRecord* aRec) {
 
 void nsHostResolver::CancelAsyncRequest(
     const nsACString& host, const nsACString& aTrrServer, uint16_t aType,
-    const OriginAttributes& aOriginAttributes, nsIDNSService::DNSFlags flags,
+    const OriginAttributes& aOriginAttributes, nsIDNSService153::DNSFlags flags,
     uint16_t af, nsIDNSListener* aListener, nsresult status)
 
 {

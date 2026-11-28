@@ -323,8 +323,8 @@ var trimHttpTests = [
       // Setup a valid intranet url that resolves but is not yet known.
       const proxyService = Cc[
         "@mozilla.org/network/protocol-proxy-service;1"
-      ].getService(Ci.nsIProtocolProxyService);
-      let proxyInfo = proxyService.newProxyInfo(
+      ].getService(Ci.nsIProtocolProxyService153);
+      let proxyInfo = proxyService.newProxyInfo153(
         "http",
         "localhost",
         8888,
@@ -335,16 +335,16 @@ var trimHttpTests = [
         null
       );
       this._proxyFilter = {
-        applyFilter(channel, defaultProxyInfo, callback) {
+        applyFilter153(channel, defaultProxyInfo, callback) {
           callback.onProxyFilterResult(
             channel.URI.host === "mytest" ? proxyInfo : defaultProxyInfo
           );
         },
       };
-      proxyService.registerChannelFilter(this._proxyFilter, 0);
+      proxyService.registerChannelFilter153(this._proxyFilter, 0);
       registerCleanupFunction(() => {
         if (this._proxyFilter) {
-          proxyService.unregisterChannelFilter(this._proxyFilter);
+          proxyService.unregisterChannelFilter153(this._proxyFilter);
         }
       });
     },
@@ -352,8 +352,8 @@ var trimHttpTests = [
       await SpecialPowers.popPrefEnv();
       const proxyService = Cc[
         "@mozilla.org/network/protocol-proxy-service;1"
-      ].getService(Ci.nsIProtocolProxyService);
-      proxyService.unregisterChannelFilter(this._proxyFilter);
+      ].getService(Ci.nsIProtocolProxyService153);
+      proxyService.unregisterChannelFilter153(this._proxyFilter);
       this._proxyFilter = null;
     },
     loadURL: "http://mytest/",

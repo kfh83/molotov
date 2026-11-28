@@ -57,12 +57,12 @@ class SocketProcessParent final
       const nsACString& aHost, const nsACString& aTrrServer,
       const int32_t& port, const uint16_t& aType,
       const OriginAttributes& aOriginAttributes,
-      const nsIDNSService::DNSFlags& aFlags);
+      const nsIDNSService153::DNSFlags& aFlags);
   virtual mozilla::ipc::IPCResult RecvPDNSRequestConstructor(
       PDNSRequestParent* actor, const nsACString& aHost,
       const nsACString& trrServer, const int32_t& port, const uint16_t& type,
       const OriginAttributes& aOriginAttributes,
-      const nsIDNSService::DNSFlags& flags) override;
+      const nsIDNSService153::DNSFlags& flags) override;
 
   void ActorDestroy(ActorDestroyReason aWhy) override;
   bool SendRequestMemoryReport(const uint32_t& aGeneration,

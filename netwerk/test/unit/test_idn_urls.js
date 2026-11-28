@@ -298,7 +298,7 @@ const testcases = [
 
 function run_test() {
   var idnService = Cc["@mozilla.org/network/idn-service;1"].getService(
-    Ci.nsIIDNService
+    Ci.nsIIDNService153
   );
 
   for (var j = 0; j < testcases.length; ++j) {
@@ -309,7 +309,7 @@ function run_test() {
 
     var result;
     try {
-      result = idnService.convertToDisplayIDN(URL);
+      result = idnService.convertToDisplayIDN153(URL);
     } catch (e) {
       result = ".com";
     }
@@ -324,7 +324,7 @@ function run_test() {
         expectedUnicode ? escape(URL) : escape(punycodeURL)
       );
 
-      result = idnService.convertToDisplayIDN(punycodeURL);
+      result = idnService.convertToDisplayIDN153(punycodeURL);
       Assert.equal(
         escape(result),
         expectedUnicode ? escape(URL) : escape(punycodeURL)

@@ -186,7 +186,7 @@ PeerConnectionIdp.prototype = {
       provider = provider.substring(0, providerPortIdx);
     }
     let idnService = Cc["@mozilla.org/network/idn-service;1"].getService(
-      Ci.nsIIDNService
+      Ci.nsIIDNService153
     );
     if (idnService.domainToASCII(tail) !== idnService.domainToASCII(provider)) {
       error('name "' + name + '" doesn\'t match IdP: "' + this.provider + '"');

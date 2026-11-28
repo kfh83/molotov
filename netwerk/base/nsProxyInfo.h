@@ -24,12 +24,12 @@ class ProxyInfoCloneArgs;
 
 // This class is exposed to other classes inside Necko for fast access
 // to the nsIProxyInfo attributes.
-class nsProxyInfo final : public nsIProxyInfo {
+class nsProxyInfo final : public nsIProxyInfo, public nsIProxyInfo153 {
  public:
   NS_INLINE_DECL_STATIC_IID(NS_PROXYINFO_IID)
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIPROXYINFO
+  NS_DECL_NSIPROXYINFO153
 
   // Cheap accessors for use within Necko
   const nsCString& Host() const { return mHost; }

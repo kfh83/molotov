@@ -174,7 +174,7 @@ async function loadTRRErrorPage() {
   }
 
   Services.prefs.setBoolPref("network.dns.native-is-localhost", true);
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRONLY);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRONLY);
   // Disable proxy, otherwise TRR isn't used for name resolution.
   Services.prefs.setIntPref("network.proxy.type", 0);
 

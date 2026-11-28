@@ -74,7 +74,7 @@ add_task(async function testPriorityAndECHConfig() {
   });
 
   let { inRecord } = await new TRRDNSListener("test.priority.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   let answer = inRecord.QueryInterface(Ci.nsIDNSHTTPSSVCRecord).records;
@@ -95,7 +95,7 @@ add_task(async function testPriorityAndECHConfig() {
   Services.prefs.setBoolPref("network.dns.echconfig.enabled", true);
   Services.dns.clearCache(true);
   ({ inRecord } = await new TRRDNSListener("test.priority.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   }));
 
   answer = inRecord.QueryInterface(Ci.nsIDNSHTTPSSVCRecord).records;

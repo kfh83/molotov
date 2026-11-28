@@ -24,7 +24,7 @@
 
 using namespace mozilla::net;
 
-NS_IMPL_ISUPPORTS(nsAboutCache, nsIAboutModule)
+NS_IMPL_ISUPPORTS(nsAboutCache, nsIAboutModule, nsIAboutModule153)
 NS_IMPL_ISUPPORTS(nsAboutCache::Channel, nsIChannel, nsIRequest,
                   nsICacheStorageVisitor)
 
@@ -520,7 +520,7 @@ nsresult nsAboutCache::Channel::FlushBuffer() {
 NS_IMETHODIMP
 nsAboutCache::GetURIFlags(nsIURI* aURI, uint32_t* result) {
   *result = nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT |
-            nsIAboutModule::IS_SECURE_CHROME_UI;
+            nsIAboutModule153::IS_SECURE_CHROME_UI;
   return NS_OK;
 }
 

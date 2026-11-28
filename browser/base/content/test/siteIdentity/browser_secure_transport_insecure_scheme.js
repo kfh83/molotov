@@ -148,7 +148,10 @@ add_task(async function () {
   );
   // Configure Firefox to use the proxy.
   let systemProxySettings = {
-    QueryInterface: ChromeUtils.generateQI(["nsISystemProxySettings"]),
+    QueryInterface: ChromeUtils.generateQI([
+      "nsISystemProxySettings",
+      "nsISystemProxySettings153",
+    ]),
     mainThreadOnly: true,
     PACURI: null,
     getProxyForURI: () => {

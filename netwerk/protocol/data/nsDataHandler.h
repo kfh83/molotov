@@ -10,6 +10,7 @@
 #include "nsWeakReference.h"
 
 class nsDataHandler : public nsIProtocolHandler,
+                      public nsIProtocolHandler153,
                       public nsSupportsWeakReference {
   virtual ~nsDataHandler() = default;
 
@@ -17,7 +18,8 @@ class nsDataHandler : public nsIProtocolHandler,
   NS_DECL_ISUPPORTS
 
   // nsIProtocolHandler methods:
-  NS_DECL_NSIPROTOCOLHANDLER
+  NS_DECL_NSIPROTOCOLHANDLER153
+  NS_DECL_NSIPROTOCOLHANDLER_52ADAPTERS
 
   // nsDataHandler methods:
   nsDataHandler() = default;

@@ -26,7 +26,8 @@ namespace net {
 // TLSServerSocket
 //-----------------------------------------------------------------------------
 
-NS_IMPL_ISUPPORTS_INHERITED(TLSServerSocket, nsServerSocket, nsITLSServerSocket)
+NS_IMPL_ISUPPORTS_INHERITED(TLSServerSocket, nsServerSocket, nsITLSServerSocket,
+                            nsITLSServerSocket153)
 
 nsresult TLSServerSocket::SetSocketDefaults() {
   // Set TLS options on the listening socket
@@ -45,7 +46,7 @@ nsresult TLSServerSocket::SetSocketDefaults() {
   SSL_OptionSet(mFD, SSL_ENABLE_RENEGOTIATION, SSL_RENEGOTIATE_NEVER);
 
   SetSessionTickets(true);
-  SetRequestClientCertificate(REQUEST_NEVER);
+  SetRequestClientCertificate(nsITLSServerSocket153::REQUEST_NEVER);
 
   return NS_OK;
 }
@@ -171,21 +172,59 @@ TLSServerSocket::SetRequestClientCertificate(uint32_t aMode) {
   if (NS_WARN_IF(HasListener())) {
     return NS_ERROR_IN_PROGRESS;
   }
-  SSL_OptionSet(mFD, SSL_REQUEST_CERTIFICATE, aMode != REQUEST_NEVER);
+  SSL_OptionSet(mFD, SSL_REQUEST_CERTIFICATE,
+                aMode != nsITLSServerSocket153::REQUEST_NEVER);
 
   switch (aMode) {
-    case REQUEST_ALWAYS:
+    case nsITLSServerSocket153::REQUEST_ALWAYS:
       SSL_OptionSet(mFD, SSL_REQUIRE_CERTIFICATE, SSL_REQUIRE_NO_ERROR);
       break;
-    case REQUIRE_FIRST_HANDSHAKE:
+    case nsITLSServerSocket153::REQUIRE_FIRST_HANDSHAKE:
       SSL_OptionSet(mFD, SSL_REQUIRE_CERTIFICATE, SSL_REQUIRE_FIRST_HANDSHAKE);
       break;
-    case REQUIRE_ALWAYS:
+    case nsITLSServerSocket153::REQUIRE_ALWAYS:
       SSL_OptionSet(mFD, SSL_REQUIRE_CERTIFICATE, SSL_REQUIRE_ALWAYS);
       break;
     default:
       SSL_OptionSet(mFD, SSL_REQUIRE_CERTIFICATE, SSL_REQUIRE_NEVER);
   }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+TLSServerSocket::SetSessionCache(bool aEnabled) {
+  // If AsyncListen was already called (and set mListener), it's too late to set
+  // this.
+  if (NS_WARN_IF(HasListener())) {
+    return NS_ERROR_IN_PROGRESS;
+  }
+  // The NSS server session ID cache is never configured, so the session cache
+  // stays off whatever the caller asks.
+  (void)aEnabled;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+TLSServerSocket::SetCipherSuites(uint16_t* aCipherSuites, uint32_t aLength) {
+  // If AsyncListen was already called (and set mListener), it's too late to set
+  // this.
+  if (NS_WARN_IF(HasListener())) {
+    return NS_ERROR_IN_PROGRESS;
+  }
+
+  for (uint16_t i = 0; i < SSL_NumImplementedCiphers; ++i) {
+    uint16_t cipher_id = SSL_ImplementedCiphers[i];
+    if (SSL_CipherPrefSet(mFD, cipher_id, false) != SECSuccess) {
+      return mozilla::psm::GetXPCOMFromNSSError(PR_GetError());
+    }
+  }
+
+  for (uint32_t i = 0; i < aLength; ++i) {
+    if (SSL_CipherPrefSet(mFD, aCipherSuites[i], true) != SECSuccess) {
+      return mozilla::psm::GetXPCOMFromNSSError(PR_GetError());
+    }
+  }
+
   return NS_OK;
 }
 

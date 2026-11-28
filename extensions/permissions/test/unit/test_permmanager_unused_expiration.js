@@ -1212,7 +1212,7 @@ add_task(
 
     await pm.testFlushPendingWrites();
 
-    pm.removePermissionsWithAttributes('{"userContextId":1}', [], []);
+    pm.removePermissionsWithAttributes153('{"userContextId":1}', [], []);
     await pm.testFlushPendingWrites();
 
     Assert.ok(

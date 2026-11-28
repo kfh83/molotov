@@ -187,7 +187,10 @@ function ensureThrows(func) {
  * Fake a PAC to prompt a channel replacement.
  */
 var PACSystemSettings = {
-  QueryInterface: ChromeUtils.generateQI(["nsISystemProxySettings"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsISystemProxySettings",
+    "nsISystemProxySettings153",
+  ]),
 
   // Replace this URI for each test to avoid caching. We want to ensure that
   // each test gets a completely fresh setup.

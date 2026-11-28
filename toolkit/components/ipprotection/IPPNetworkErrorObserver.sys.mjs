@@ -93,7 +93,9 @@ export class IPPNetworkErrorObserver {
         // No proxy info, nothing to do.
         return null;
       }
-      const isolationKey = proxyInfo.connectionIsolationKey;
+      const isolationKey = proxyInfo.QueryInterface(
+        Ci.nsIProxyInfo153
+      ).connectionIsolationKey;
       if (!isolationKey || !this.#isolationKeys.has(isolationKey)) {
         return null;
       }

@@ -7,7 +7,9 @@
 
 "use strict";
 
-var pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService();
+var pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
+  Ci.nsIProtocolProxyService153
+);
 
 /**
  * Test nsIProtocolHandler that allows proxying, but doesn't allow HTTP
@@ -87,14 +89,14 @@ TestFilter.prototype = {
   _async: false,
   _throwing: false,
 
-  QueryInterface: ChromeUtils.generateQI(["nsIProtocolProxyFilter"]),
+  QueryInterface: ChromeUtils.generateQI(["nsIProtocolProxyFilter153"]),
 
-  applyFilter(uri, pi, cb) {
+  applyFilter153(uri, pi, cb) {
     if (this._result == THROW) {
       throw Components.Exception("", Cr.NS_ERROR_FAILURE);
     }
 
-    var pi_tail = pps.newProxyInfo(
+    var pi_tail = pps.newProxyInfo153(
       this._type,
       this._host,
       this._port,
@@ -140,8 +142,8 @@ var filter3;
 function run_filter_test1() {
   filter1 = new TestFilter("http", "foo", 8080, 0, 10, ASYNC);
   filter2 = new TestFilter("http", "bar", 8090, 0, 10, ASYNC);
-  pps.registerFilter(filter1, 20);
-  pps.registerFilter(filter2, 10);
+  pps.registerFilter153(filter1, 20);
+  pps.registerFilter153(filter2, 10);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test1_1;
@@ -156,7 +158,7 @@ function filter_test1_1(pi) {
   check_proxy(pi, "http", "bar", 8090, 0, 10, true);
   check_proxy(pi.failoverProxy, "http", "foo", 8080, 0, 10, false);
 
-  pps.unregisterFilter(filter2);
+  pps.unregisterFilter153(filter2);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test1_2;
@@ -170,7 +172,7 @@ function filter_test1_1(pi) {
 function filter_test1_2(pi) {
   check_proxy(pi, "http", "foo", 8080, 0, 10, false);
 
-  pps.unregisterFilter(filter1);
+  pps.unregisterFilter153(filter1);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test1_3;
@@ -189,8 +191,8 @@ function filter_test1_3(pi) {
 function run_filter2_sync_async() {
   filter1 = new TestFilter("http", "foo", 8080, 0, 10, SYNC);
   filter2 = new TestFilter("http", "bar", 8090, 0, 10, ASYNC);
-  pps.registerFilter(filter1, 20);
-  pps.registerFilter(filter2, 10);
+  pps.registerFilter153(filter1, 20);
+  pps.registerFilter153(filter2, 10);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test2_1;
@@ -205,8 +207,8 @@ function filter_test2_1(pi) {
   check_proxy(pi, "http", "bar", 8090, 0, 10, true);
   check_proxy(pi.failoverProxy, "http", "foo", 8080, 0, 10, false);
 
-  pps.unregisterFilter(filter1);
-  pps.unregisterFilter(filter2);
+  pps.unregisterFilter153(filter1);
+  pps.unregisterFilter153(filter2);
 
   run_filter3_async_sync();
 }
@@ -214,8 +216,8 @@ function filter_test2_1(pi) {
 function run_filter3_async_sync() {
   filter1 = new TestFilter("http", "foo", 8080, 0, 10, ASYNC);
   filter2 = new TestFilter("http", "bar", 8090, 0, 10, SYNC);
-  pps.registerFilter(filter1, 20);
-  pps.registerFilter(filter2, 10);
+  pps.registerFilter153(filter1, 20);
+  pps.registerFilter153(filter2, 10);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test3_1;
@@ -230,8 +232,8 @@ function filter_test3_1(pi) {
   check_proxy(pi, "http", "bar", 8090, 0, 10, true);
   check_proxy(pi.failoverProxy, "http", "foo", 8080, 0, 10, false);
 
-  pps.unregisterFilter(filter1);
-  pps.unregisterFilter(filter2);
+  pps.unregisterFilter153(filter1);
+  pps.unregisterFilter153(filter2);
 
   run_filter4_throwing_sync_sync();
 }
@@ -240,9 +242,9 @@ function run_filter4_throwing_sync_sync() {
   filter1 = new TestFilter("", "", 0, 0, 0, THROW);
   filter2 = new TestFilter("http", "foo", 8080, 0, 10, SYNC);
   filter3 = new TestFilter("http", "bar", 8090, 0, 10, SYNC);
-  pps.registerFilter(filter1, 20);
-  pps.registerFilter(filter2, 10);
-  pps.registerFilter(filter3, 5);
+  pps.registerFilter153(filter1, 20);
+  pps.registerFilter153(filter2, 10);
+  pps.registerFilter153(filter3, 5);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test4_1;
@@ -257,9 +259,9 @@ function filter_test4_1(pi) {
   check_proxy(pi, "http", "bar", 8090, 0, 10, true);
   check_proxy(pi.failoverProxy, "http", "foo", 8080, 0, 10, false);
 
-  pps.unregisterFilter(filter1);
-  pps.unregisterFilter(filter2);
-  pps.unregisterFilter(filter3);
+  pps.unregisterFilter153(filter1);
+  pps.unregisterFilter153(filter2);
+  pps.unregisterFilter153(filter3);
 
   run_filter5_sync_sync_throwing();
 }
@@ -268,9 +270,9 @@ function run_filter5_sync_sync_throwing() {
   filter1 = new TestFilter("http", "foo", 8080, 0, 10, SYNC);
   filter2 = new TestFilter("http", "bar", 8090, 0, 10, SYNC);
   filter3 = new TestFilter("", "", 0, 0, 0, THROW);
-  pps.registerFilter(filter1, 20);
-  pps.registerFilter(filter2, 10);
-  pps.registerFilter(filter3, 5);
+  pps.registerFilter153(filter1, 20);
+  pps.registerFilter153(filter2, 10);
+  pps.registerFilter153(filter3, 5);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test5_1;
@@ -285,9 +287,9 @@ function filter_test5_1(pi) {
   check_proxy(pi, "http", "bar", 8090, 0, 10, true);
   check_proxy(pi.failoverProxy, "http", "foo", 8080, 0, 10, false);
 
-  pps.unregisterFilter(filter1);
-  pps.unregisterFilter(filter2);
-  pps.unregisterFilter(filter3);
+  pps.unregisterFilter153(filter1);
+  pps.unregisterFilter153(filter2);
+  pps.unregisterFilter153(filter3);
 
   run_filter5_2_throwing_async_async();
 }
@@ -296,9 +298,9 @@ function run_filter5_2_throwing_async_async() {
   filter1 = new TestFilter("", "", 0, 0, 0, THROW);
   filter2 = new TestFilter("http", "foo", 8080, 0, 10, ASYNC);
   filter3 = new TestFilter("http", "bar", 8090, 0, 10, ASYNC);
-  pps.registerFilter(filter1, 20);
-  pps.registerFilter(filter2, 10);
-  pps.registerFilter(filter3, 5);
+  pps.registerFilter153(filter1, 20);
+  pps.registerFilter153(filter2, 10);
+  pps.registerFilter153(filter3, 5);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test5_2;
@@ -313,9 +315,9 @@ function filter_test5_2(pi) {
   check_proxy(pi, "http", "bar", 8090, 0, 10, true);
   check_proxy(pi.failoverProxy, "http", "foo", 8080, 0, 10, false);
 
-  pps.unregisterFilter(filter1);
-  pps.unregisterFilter(filter2);
-  pps.unregisterFilter(filter3);
+  pps.unregisterFilter153(filter1);
+  pps.unregisterFilter153(filter2);
+  pps.unregisterFilter153(filter3);
 
   run_filter6_async_async_throwing();
 }
@@ -324,9 +326,9 @@ function run_filter6_async_async_throwing() {
   filter1 = new TestFilter("http", "foo", 8080, 0, 10, ASYNC);
   filter2 = new TestFilter("http", "bar", 8090, 0, 10, ASYNC);
   filter3 = new TestFilter("", "", 0, 0, 0, THROW);
-  pps.registerFilter(filter1, 20);
-  pps.registerFilter(filter2, 10);
-  pps.registerFilter(filter3, 5);
+  pps.registerFilter153(filter1, 20);
+  pps.registerFilter153(filter2, 10);
+  pps.registerFilter153(filter3, 5);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test6_1;
@@ -341,9 +343,9 @@ function filter_test6_1(pi) {
   check_proxy(pi, "http", "bar", 8090, 0, 10, true);
   check_proxy(pi.failoverProxy, "http", "foo", 8080, 0, 10, false);
 
-  pps.unregisterFilter(filter1);
-  pps.unregisterFilter(filter2);
-  pps.unregisterFilter(filter3);
+  pps.unregisterFilter153(filter1);
+  pps.unregisterFilter153(filter2);
+  pps.unregisterFilter153(filter3);
 
   run_filter7_async_throwing_async();
 }
@@ -352,9 +354,9 @@ function run_filter7_async_throwing_async() {
   filter1 = new TestFilter("http", "foo", 8080, 0, 10, ASYNC);
   filter2 = new TestFilter("", "", 0, 0, 0, THROW);
   filter3 = new TestFilter("http", "bar", 8090, 0, 10, ASYNC);
-  pps.registerFilter(filter1, 20);
-  pps.registerFilter(filter2, 10);
-  pps.registerFilter(filter3, 5);
+  pps.registerFilter153(filter1, 20);
+  pps.registerFilter153(filter2, 10);
+  pps.registerFilter153(filter3, 5);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test7_1;
@@ -369,9 +371,9 @@ function filter_test7_1(pi) {
   check_proxy(pi, "http", "bar", 8090, 0, 10, true);
   check_proxy(pi.failoverProxy, "http", "foo", 8080, 0, 10, false);
 
-  pps.unregisterFilter(filter1);
-  pps.unregisterFilter(filter2);
-  pps.unregisterFilter(filter3);
+  pps.unregisterFilter153(filter1);
+  pps.unregisterFilter153(filter2);
+  pps.unregisterFilter153(filter3);
 
   run_filter8_sync_throwing_sync();
 }
@@ -380,9 +382,9 @@ function run_filter8_sync_throwing_sync() {
   filter1 = new TestFilter("http", "foo", 8080, 0, 10, SYNC);
   filter2 = new TestFilter("", "", 0, 0, 0, THROW);
   filter3 = new TestFilter("http", "bar", 8090, 0, 10, SYNC);
-  pps.registerFilter(filter1, 20);
-  pps.registerFilter(filter2, 10);
-  pps.registerFilter(filter3, 5);
+  pps.registerFilter153(filter1, 20);
+  pps.registerFilter153(filter2, 10);
+  pps.registerFilter153(filter3, 5);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test8_1;
@@ -397,16 +399,16 @@ function filter_test8_1(pi) {
   check_proxy(pi, "http", "bar", 8090, 0, 10, true);
   check_proxy(pi.failoverProxy, "http", "foo", 8080, 0, 10, false);
 
-  pps.unregisterFilter(filter1);
-  pps.unregisterFilter(filter2);
-  pps.unregisterFilter(filter3);
+  pps.unregisterFilter153(filter1);
+  pps.unregisterFilter153(filter2);
+  pps.unregisterFilter153(filter3);
 
   run_filter9_throwing();
 }
 
 function run_filter9_throwing() {
   filter1 = new TestFilter("", "", 0, 0, 0, THROW);
-  pps.registerFilter(filter1, 20);
+  pps.registerFilter153(filter1, 20);
 
   var cb = new resolveCallback();
   cb.nextFunction = filter_test9_1;

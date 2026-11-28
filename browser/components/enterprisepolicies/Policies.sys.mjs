@@ -4167,7 +4167,7 @@ function blockAboutPage(manager, feature) {
 
   try {
     let aboutModule = Cc[ABOUT_CONTRACT + feature.split(":")[1]].getService(
-      Ci.nsIAboutModule
+      Ci.nsIAboutModule153
     );
     let chromeURL = aboutModule.getChromeURI(Services.io.newURI(feature)).spec;
     gBlockedAboutPages.push(chromeURL);

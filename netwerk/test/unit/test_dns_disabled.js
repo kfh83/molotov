@@ -34,9 +34,9 @@ function do_test({ dnsDisabled, mustBlock, testDomain, expectedAnswer }) {
   return new Promise(resolve => {
     Services.prefs.setBoolPref("network.dns.disabled", dnsDisabled);
     try {
-      Services.dns.asyncResolve(
+      Services.dns.asyncResolve153(
         testDomain,
-        Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+        Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
         0,
         null, // resolverInfo
         mustBlock

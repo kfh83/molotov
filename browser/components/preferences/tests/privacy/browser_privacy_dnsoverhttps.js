@@ -882,7 +882,7 @@ add_task(async function testRemoteSettingsEnable() {
   );
   is(
     Services.prefs.getIntPref("network.trr.mode"),
-    Ci.nsIDNSService.MODE_TRRFIRST
+    Ci.nsIDNSService153.MODE_TRRFIRST
   );
 
   option = doc.getElementById("dohOffRadio");
@@ -895,7 +895,7 @@ add_task(async function testRemoteSettingsEnable() {
   );
   is(
     Services.prefs.getIntPref("network.trr.mode"),
-    Ci.nsIDNSService.MODE_TRROFF
+    Ci.nsIDNSService153.MODE_TRROFF
   );
   is(provider.hidden, true, "Expecting provider to be hidden when DoH is off");
 

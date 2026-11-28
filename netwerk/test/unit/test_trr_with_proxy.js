@@ -22,7 +22,9 @@ var { setTimeout } = ChromeUtils.importESModule(
 let filter;
 let systemProxySettings;
 let trrProxy;
-const pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService();
+const pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
+  Ci.nsIProtocolProxyService153
+);
 
 let trrServer;
 add_setup(async function setup() {
@@ -53,11 +55,11 @@ class ProxyFilter {
     this._host = host;
     this._port = port;
     this._flags = flags;
-    this.QueryInterface = ChromeUtils.generateQI(["nsIProtocolProxyFilter"]);
+    this.QueryInterface = ChromeUtils.generateQI(["nsIProtocolProxyFilter153"]);
   }
-  applyFilter(uri, pi, cb) {
+  applyFilter153(uri, pi, cb) {
     cb.onProxyFilterResult(
-      pps.newProxyInfo(
+      pps.newProxyInfo153(
         this._type,
         this._host,
         this._port,
@@ -105,7 +107,7 @@ async function doTest(proxySetup, delay) {
   Services.prefs.clearUserPref("network.proxy.type");
   Services.prefs.clearUserPref("network.proxy.autoconfig_url");
   if (filter) {
-    pps.unregisterFilter(filter);
+    pps.unregisterFilter153(filter);
     filter = null;
   }
   if (systemProxySettings) {
@@ -157,12 +159,15 @@ add_task(async function test_trr_proxy() {
 
   async function setupProxyFilter(proxyPort) {
     filter = new ProxyFilter("https", "foo.example.com", proxyPort, 0);
-    pps.registerFilter(filter, 10);
+    pps.registerFilter153(filter, 10);
   }
 
   async function setupSystemProxySettings(proxyPort) {
     systemProxySettings = {
-      QueryInterface: ChromeUtils.generateQI(["nsISystemProxySettings"]),
+      QueryInterface: ChromeUtils.generateQI([
+        "nsISystemProxySettings",
+        "nsISystemProxySettings153",
+      ]),
       mainThreadOnly: true,
       PACURI: null,
       getProxyForURI: () => {

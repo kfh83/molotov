@@ -37,10 +37,11 @@ class NetworkLinkObserver final : public nsIObserver {
   nsOSXSystemProxySettings* mSettings;
 };
 
-class nsOSXSystemProxySettings : public nsISystemProxySettings {
+class nsOSXSystemProxySettings : public nsISystemProxySettings,
+                                 public nsISystemProxySettings153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSISYSTEMPROXYSETTINGS
+  NS_DECL_NSISYSTEMPROXYSETTINGS153
 
   nsOSXSystemProxySettings();
   nsresult Init();
@@ -101,7 +102,8 @@ NS_IMETHODIMP NetworkLinkObserver::Observe(nsISupports*, const char* aTopic,
   return NS_OK;
 }
 
-NS_IMPL_ISUPPORTS(nsOSXSystemProxySettings, nsISystemProxySettings)
+NS_IMPL_ISUPPORTS(nsOSXSystemProxySettings, nsISystemProxySettings,
+                  nsISystemProxySettings153)
 
 NS_IMETHODIMP
 nsOSXSystemProxySettings::GetMainThreadOnly(bool* aMainThreadOnly) {
@@ -415,7 +417,7 @@ class OSXSystemProxySettingsAsync final : public nsOSXSystemProxySettings {
  public:
   NS_INLINE_DECL_REFCOUNTING_INHERITED(OSXSystemProxySettingsAsync,
                                        nsOSXSystemProxySettings)
-  NS_DECL_NSISYSTEMPROXYSETTINGS
+  NS_DECL_NSISYSTEMPROXYSETTINGS153
 
   OSXSystemProxySettingsAsync();
 
@@ -553,7 +555,7 @@ NS_IMPL_COMPONENT_FACTORY(nsOSXSystemProxySettings) {
           ? mozilla::MakeRefPtr<OSXSystemProxySettingsAsync>()
           : mozilla::MakeRefPtr<nsOSXSystemProxySettings>();
   if (NS_SUCCEEDED(settings->Init())) {
-    return settings.forget().downcast<nsISupports>();
+    return settings.forget().downcast<nsISystemProxySettings>();
   }
   return nullptr;
 }

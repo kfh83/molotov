@@ -41,7 +41,7 @@ class TRRQuery : public AHostResolver {
       mozilla::net::TRRSkippedReason aReason, uint32_t aTtl, bool pb) override;
   virtual nsresult GetHostRecord(const nsACString& host,
                                  const nsACString& aTrrServer, uint16_t type,
-                                 nsIDNSService::DNSFlags flags, uint16_t af,
+                                 nsIDNSService153::DNSFlags flags, uint16_t af,
                                  bool pb, const nsCString& originSuffix,
                                  nsHostRecord** result) override {
     if (!mHostResolver) {

@@ -746,11 +746,11 @@ var gIdentityHandler = {
   getEffectiveHost(uri = this._uri) {
     if (!this._IDNService) {
       this._IDNService = Cc["@mozilla.org/network/idn-service;1"].getService(
-        Ci.nsIIDNService
+        Ci.nsIIDNService153
       );
     }
     try {
-      return this._IDNService.convertToDisplayIDN(uri.host);
+      return this._IDNService.convertToDisplayIDN153(uri.host);
     } catch (e) {
       // If something goes wrong (e.g. host is an IP address) just fail back
       // to the full domain.
@@ -1253,7 +1253,7 @@ var gIdentityHandler = {
       if (module) {
         let flags = module.getURIFlags(uri);
         this._isSecureInternalUI = !!(
-          flags & Ci.nsIAboutModule.IS_SECURE_CHROME_UI
+          flags & Ci.nsIAboutModule153.IS_SECURE_CHROME_UI
         );
       }
     } else {

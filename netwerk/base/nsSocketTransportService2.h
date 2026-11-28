@@ -85,6 +85,7 @@ class LinkedRunnableEvent final
 //-----------------------------------------------------------------------------
 
 class nsSocketTransportService final : public nsPISocketTransportService,
+                                       public nsIRoutedSocketTransportService153,
                                        public nsISerialEventTarget,
                                        public nsIThreadObserver,
                                        public nsIThreadObserver153,
@@ -95,7 +96,13 @@ class nsSocketTransportService final : public nsPISocketTransportService,
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSPISOCKETTRANSPORTSERVICE
-  NS_DECL_NSISOCKETTRANSPORTSERVICE
+  NS_DECL_NSISOCKETTRANSPORTSERVICE153
+  NS_DECL_NSIROUTEDSOCKETTRANSPORTSERVICE153
+  // 52 nsISocketTransportService/nsIRoutedSocketTransportService members.
+  NS_IMETHOD CreateTransport(const char** aSocketTypes, uint32_t aTypeCount,
+                             const nsACString& aHost, int32_t aPort,
+                             nsIProxyInfo* aProxyInfo,
+                             nsISocketTransport** _retval) override;
   NS_DECL_NSIROUTEDSOCKETTRANSPORTSERVICE
   NS_DECL_NSIEVENTTARGET_FULL
   NS_DECL_NSITHREADOBSERVER153

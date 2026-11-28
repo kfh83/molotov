@@ -10,7 +10,7 @@ namespace mozilla {
 namespace net {
 
 void HostRecordQueue::InsertRecord(nsHostRecord* aRec,
-                                   nsIDNSService::DNSFlags aFlags) {
+                                   nsIDNSService153::DNSFlags aFlags) {
   if (aRec->isInList()) {
     MOZ_DIAGNOSTIC_ASSERT(!mEvictionQ.contains(aRec),
                           "Already in eviction queue");
@@ -161,7 +161,7 @@ void HostRecordQueue::MaybeRemoveFromQ(nsHostRecord* aRec) {
 }
 
 void HostRecordQueue::MoveToAnotherPendingQ(nsHostRecord* aRec,
-                                            nsIDNSService::DNSFlags aFlags) {
+                                            nsIDNSService153::DNSFlags aFlags) {
   if (!(mHighQ.contains(aRec) || mMediumQ.contains(aRec) ||
         mLowQ.contains(aRec))) {
     MOZ_ASSERT(false, "record is not in the pending queue");

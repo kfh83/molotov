@@ -360,7 +360,7 @@ void XMLHttpRequestMainThread::InitParameters(bool aAnon, bool aSystem) {
       return;
     }
 
-    nsCOMPtr<nsIPermissionManager> permMgr =
+    nsCOMPtr<nsIPermissionManager153> permMgr =
         components::PermissionManager::Service();
     if (NS_WARN_IF(!permMgr)) {
       SetParameters(aAnon, false);

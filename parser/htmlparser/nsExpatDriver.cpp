@@ -880,7 +880,7 @@ nsresult nsExpatDriver::OpenInputStreamFromExternalDTD(const char16_t* aFPIStr,
   // make sure the URI, if we have one, is allowed to be loaded in sync
   bool isUIResource = false;
   if (uri) {
-    rv = NS_URIChainHasFlags(uri, nsIProtocolHandler::URI_IS_UI_RESOURCE,
+    rv = NS_URIChainHasFlags(uri, nsIProtocolHandler153::URI_IS_UI_RESOURCE,
                              &isUIResource);
     NS_ENSURE_SUCCESS(rv, rv);
   }

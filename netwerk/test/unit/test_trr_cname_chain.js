@@ -223,7 +223,7 @@ add_task(async function test_cname_nodata() {
   });
 
   let { inStatus } = await new TRRDNSListener("first.bar", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
   Assert.ok(Components.isSuccessCode(inStatus), `${inStatus} should work`);
   equal(await trrServer.requestCount("first.bar", "HTTPS"), 1);

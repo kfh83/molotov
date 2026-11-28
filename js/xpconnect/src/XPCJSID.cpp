@@ -492,6 +492,17 @@ static bool IID_NewEnumerate(JSContext* cx, HandleObject obj,
   RootedId id(cx);
   RootedString name(cx);
   for (uint16_t i = 0; i < info->ConstantCount(); ++i) {
+    // Skip a base constant that a derived interface redeclares.
+    bool shadowed = false;
+    for (uint16_t j = i + 1; j < info->ConstantCount(); ++j) {
+      if (!strcmp(info->Constant(i).Name(), info->Constant(j).Name())) {
+        shadowed = true;
+        break;
+      }
+    }
+    if (shadowed) {
+      continue;
+    }
     name = JS_AtomizeString(cx, info->Constant(i).Name());
     if (!name || !JS_StringToId(cx, name, &id)) {
       return false;
@@ -511,7 +522,9 @@ static bool IID_Resolve(JSContext* cx, HandleObject obj, HandleId id,
 
   JSLinearString* name = id.toLinearString();
   const nsXPTInterfaceInfo* info = GetInterfaceInfo(obj);
-  for (uint16_t i = 0; i < info->ConstantCount(); ++i) {
+  // Search from the most derived interface so that a constant redeclared by a
+  // derived interface (nsITransport153 : nsITransport) shadows its base's.
+  for (uint16_t i = info->ConstantCount(); i-- > 0;) {
     if (JS_LinearStringEqualsAscii(name, info->Constant(i).Name())) {
       *resolvedp = true;
 

@@ -67,7 +67,7 @@ add_setup(async function () {
       ["test.wait300msAfterTabSwitch", true],
       ["captivedetect.canonicalURL", gServerURL],
       ["captivedetect.canonicalContent", "stuff"],
-      ["network.trr.mode", Ci.nsIDNSService.MODE_TRRONLY],
+      ["network.trr.mode", Ci.nsIDNSService153.MODE_TRRONLY],
       ["network.proxy.no_proxies_on", "test1.example.com,example.net"],
     ],
   });

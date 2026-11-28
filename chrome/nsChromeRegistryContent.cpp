@@ -79,7 +79,7 @@ void nsChromeRegistryContent::RegisterSubstitution(
       io->GetProtocolHandler(aSubstitution.scheme.get(), getter_AddRefs(ph));
   if (NS_FAILED(rv)) return;
 
-  nsCOMPtr<nsISubstitutingProtocolHandler> sph(do_QueryInterface(ph));
+  nsCOMPtr<nsISubstitutingProtocolHandler153> sph(do_QueryInterface(ph));
   if (!sph) return;
 
   nsCOMPtr<nsIURI> resolvedURI;

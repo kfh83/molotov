@@ -11,10 +11,10 @@ const BinaryInputStream = CC(
 );
 const ProtocolProxyService = CC(
   "@mozilla.org/network/protocol-proxy-service;1",
-  "nsIProtocolProxyService"
+  "nsIProtocolProxyService153"
 );
 var sts = Cc["@mozilla.org/network/socket-transport-service;1"].getService(
-  Ci.nsISocketTransportService
+  Ci.nsISocketTransportService153
 );
 
 function waitForStream(stream, streamType) {
@@ -42,7 +42,7 @@ async function launchConnection(
   }
 
   let pps = new ProtocolProxyService();
-  let pi = pps.newProxyInfo(
+  let pi = pps.newProxyInfo153(
     socks_vers,
     "localhost",
     socks_port,
@@ -52,7 +52,7 @@ async function launchConnection(
     -1,
     null
   );
-  let trans = sts.createTransport([], dest_host, dest_port, pi, null);
+  let trans = sts.createTransport153([], dest_host, dest_port, pi, null);
   let input = trans.openInputStream(0, 0, 0);
   let output = trans.openOutputStream(0, 0, 0);
   input = await waitForStream(input, Ci.nsIAsyncInputStream);

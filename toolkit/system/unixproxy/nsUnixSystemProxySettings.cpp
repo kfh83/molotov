@@ -19,10 +19,11 @@
 
 using namespace mozilla;
 
-class nsUnixSystemProxySettings final : public nsISystemProxySettings {
+class nsUnixSystemProxySettings final : public nsISystemProxySettings,
+                                        public nsISystemProxySettings153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSISYSTEMPROXYSETTINGS
+  NS_DECL_NSISYSTEMPROXYSETTINGS153
 
   nsUnixSystemProxySettings() : mSchemeProxySettings(4) {}
 
@@ -39,7 +40,8 @@ class nsUnixSystemProxySettings final : public nsISystemProxySettings {
                                        const char* aType, nsACString& aResult);
 };
 
-NS_IMPL_ISUPPORTS(nsUnixSystemProxySettings, nsISystemProxySettings)
+NS_IMPL_ISUPPORTS(nsUnixSystemProxySettings, nsISystemProxySettings,
+                  nsISystemProxySettings153)
 
 NS_IMETHODIMP
 nsUnixSystemProxySettings::GetMainThreadOnly(bool* aMainThreadOnly) {
@@ -301,5 +303,5 @@ nsUnixSystemProxySettings::GetSystemProxyDirect(bool* aResult) {
 
 NS_IMPL_COMPONENT_FACTORY(nsUnixSystemProxySettings) {
   auto result = MakeRefPtr<nsUnixSystemProxySettings>();
-  return result.forget().downcast<nsISupports>();
+  return result.forget().downcast<nsISystemProxySettings>();
 }

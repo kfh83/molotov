@@ -54,6 +54,7 @@ class nsSocketOutputStream;
 
 class nsSocketTransport final : public nsASocketHandler,
                                 public nsISocketTransport,
+                                public nsISocketTransport153,
                                 public nsIDNSListener,
                                 public nsIClassInfo,
                                 public nsIClassInfo153,
@@ -61,7 +62,14 @@ class nsSocketTransport final : public nsASocketHandler,
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSITRANSPORT
-  NS_DECL_NSISOCKETTRANSPORT
+  NS_DECL_NSISOCKETTRANSPORT153
+  // 52 nsISocketTransport members nsISocketTransport153 lacks.
+  NS_IMETHOD GetNetworkInterfaceId(nsACString& aNetworkInterfaceId) override;
+  NS_IMETHOD SetNetworkInterfaceId(
+      const nsACString& aNetworkInterfaceId) override;
+  NS_IMETHOD GetSecurityInfo(nsISupports** aSecurityInfo) override;
+  NS_IMETHOD GetConnectionFlags(uint32_t* aConnectionFlags) override;
+  NS_IMETHOD SetConnectionFlags(uint32_t aConnectionFlags) override;
   NS_DECL_NSIDNSLISTENER
   NS_DECL_NSICLASSINFO153
   NS_DECL_NSICLASSINFO_52_ADAPTERS
@@ -263,8 +271,10 @@ class nsSocketTransport final : public nsASocketHandler,
   nsCString mEchConfig MOZ_GUARDED_BY(mLock);
   Atomic<bool, Relaxed> mEchConfigUsed{false};
   Atomic<bool, Relaxed> mResolvedByTRR{false};
-  Atomic<nsIRequest::TRRMode, Relaxed> mEffectiveTRRMode{
-      nsIRequest::TRR_DEFAULT_MODE};
+  Atomic<nsIRequest153::TRRMode, Relaxed> mEffectiveTRRMode{
+      nsIRequest153::TRR_DEFAULT_MODE};
+  // 52 nsISocketTransport.networkInterfaceId; socket thread only.
+  nsCString mNetworkInterfaceId;
   Atomic<nsITRRSkipReason::value, Relaxed> mTRRSkipReason{
       nsITRRSkipReason::TRR_UNSET};
 

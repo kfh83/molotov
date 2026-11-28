@@ -26,7 +26,7 @@ mozilla::StaticMutex sMutex MOZ_ANNOTATED;
   MOZ_LOG(gGetAddrInfoLog, LogLevel::Debug, ("[DNS]: " msg, ##__VA_ARGS__))
 
 nsresult ResolveHTTPSRecordImpl(const nsACString& aHost,
-                                nsIDNSService::DNSFlags aFlags,
+                                nsIDNSService153::DNSFlags aFlags,
                                 TypeRecordResultType& aResult, uint32_t& aTTL) {
   DNSPacket packet;
   nsAutoCString host(aHost);
@@ -61,11 +61,11 @@ nsresult ResolveHTTPSRecordImpl(const nsACString& aHost,
         TimeStamp startTime = TimeStamp::Now();
 #if defined(HAVE_RES_NINIT)
         len = res_nquery(sThreadRes.get(), host.get(), ns_c_in,
-                         nsIDNSService::RESOLVE_TYPE_HTTPSSVC, response,
+                         nsIDNSService153::RESOLVE_TYPE_HTTPSSVC, response,
                          DNSPacket::MAX_SIZE);
 #else
         len =
-            res_query(host.get(), ns_c_in, nsIDNSService::RESOLVE_TYPE_HTTPSSVC,
+            res_query(host.get(), ns_c_in, nsIDNSService153::RESOLVE_TYPE_HTTPSSVC,
                       response, DNSPacket::MAX_SIZE);
 #endif
 

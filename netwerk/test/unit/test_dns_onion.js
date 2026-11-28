@@ -21,9 +21,9 @@ const BLOCKED_ONLY_NAMES = ["private.onion.."];
 function resolve(host) {
   return new Promise(resolvePromise => {
     try {
-      Services.dns.asyncResolve(
+      Services.dns.asyncResolve153(
         host,
-        Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+        Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
         0,
         null, // resolverInfo
         {

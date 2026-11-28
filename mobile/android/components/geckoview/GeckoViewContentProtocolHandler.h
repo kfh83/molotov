@@ -11,12 +11,14 @@
 class nsIURIMutator;
 
 class GeckoViewContentProtocolHandler : public nsIProtocolHandler,
+                                        public nsIProtocolHandler153,
                                         public nsSupportsWeakReference {
   virtual ~GeckoViewContentProtocolHandler() = default;
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIPROTOCOLHANDLER
+  NS_DECL_NSIPROTOCOLHANDLER153
+  NS_DECL_NSIPROTOCOLHANDLER_52ADAPTERS
 
   GeckoViewContentProtocolHandler() = default;
 

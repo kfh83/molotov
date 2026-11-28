@@ -366,7 +366,7 @@ nsresult AntiTrackingUtils::TestStoragePermissionInParent(
   NS_ENSURE_ARG(aTopPrincipal);
   NS_ENSURE_ARG(aPrincipal);
 
-  nsCOMPtr<nsIPermissionManager> permMgr =
+  nsCOMPtr<nsIPermissionManager153> permMgr =
       components::PermissionManager::Service();
   NS_ENSURE_TRUE(permMgr, NS_ERROR_FAILURE);
 

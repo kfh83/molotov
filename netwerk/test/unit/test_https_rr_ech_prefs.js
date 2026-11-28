@@ -95,7 +95,7 @@ add_task(async function testEchConfigEnabled() {
   });
 
   let { inRecord } = await new TRRDNSListener("test.bar.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   checkResult(inRecord, false, false, {
@@ -123,7 +123,7 @@ add_task(async function testEchConfigEnabled() {
   Services.dns.clearCache(true);
 
   ({ inRecord } = await new TRRDNSListener("test.bar.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   }));
 
   checkResult(inRecord, false, false, {
@@ -206,7 +206,7 @@ add_task(async function testTwoRecordsHaveEchConfig() {
   });
 
   let { inRecord } = await new TRRDNSListener("test.foo.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   checkResult(inRecord, false, false, {
@@ -233,7 +233,7 @@ add_task(async function testTwoRecordsHaveEchConfig() {
   Services.prefs.setBoolPref("network.dns.http3_echconfig.enabled", true);
   Services.dns.clearCache(true);
   ({ inRecord } = await new TRRDNSListener("test.foo.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   }));
 
   checkResult(inRecord, false, false, {
@@ -314,7 +314,7 @@ add_task(async function testTwoRecordsHaveEchConfig1() {
   });
 
   let { inRecord } = await new TRRDNSListener("test.foo.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   checkResult(inRecord, false, false, {
@@ -341,7 +341,7 @@ add_task(async function testTwoRecordsHaveEchConfig1() {
   Services.prefs.setBoolPref("network.dns.http3_echconfig.enabled", true);
   Services.dns.clearCache(true);
   ({ inRecord } = await new TRRDNSListener("test.foo.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   }));
 
   checkResult(inRecord, false, false, {
@@ -418,7 +418,7 @@ add_task(async function testOneRecordsHasEchConfig() {
   });
 
   let { inRecord } = await new TRRDNSListener("test.foo.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   checkResult(inRecord, false, false, {
@@ -445,7 +445,7 @@ add_task(async function testOneRecordsHasEchConfig() {
   Services.prefs.setBoolPref("network.dns.http3_echconfig.enabled", true);
   Services.dns.clearCache(true);
   ({ inRecord } = await new TRRDNSListener("test.foo.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   }));
 
   checkResult(inRecord, false, false, {
@@ -525,7 +525,7 @@ add_task(async function testHttp3AndHttp2Pref() {
   });
 
   let { inRecord } = await new TRRDNSListener("test.foo.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   checkResult(inRecord, false, false, {

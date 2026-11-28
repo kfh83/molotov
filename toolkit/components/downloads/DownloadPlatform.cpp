@@ -299,7 +299,8 @@ nsresult DownloadPlatform::MaybeWriteDownloadOriginInformation(
 // If in doubt (e.g. if anything fails during the check) claims things
 // are from the web.
 bool DownloadPlatform::IsURLPossiblyFromWeb(nsIURI* aURI) {
-  nsCOMPtr<nsIIOService> ios = do_GetIOService();
+  nsCOMPtr<nsIIOService> ios52 = do_GetIOService();
+  nsCOMPtr<nsIIOService153> ios = do_QueryInterface(ios52);
   nsCOMPtr<nsIURI> uri = aURI;
   if (!ios) {
     return true;
@@ -315,9 +316,9 @@ bool DownloadPlatform::IsURLPossiblyFromWeb(nsIURI* aURI) {
     }
     // If not dangerous to load, not a UI resource and not a local file,
     // assume this is from the web:
-    if (!(flags & nsIProtocolHandler::URI_DANGEROUS_TO_LOAD) &&
-        !(flags & nsIProtocolHandler::URI_IS_UI_RESOURCE) &&
-        !(flags & nsIProtocolHandler::URI_IS_LOCAL_FILE)) {
+    if (!(flags & nsIProtocolHandler153::URI_DANGEROUS_TO_LOAD) &&
+        !(flags & nsIProtocolHandler153::URI_IS_UI_RESOURCE) &&
+        !(flags & nsIProtocolHandler153::URI_IS_LOCAL_FILE)) {
       return true;
     }
     // Otherwise, check if the URI is nested, and if so go through

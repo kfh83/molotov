@@ -75,9 +75,10 @@ async function getControllingExtension() {
 
 async function getProxySource(proxyInfo) {
   // sourceId is set when using proxy.onRequest
-  if (proxyInfo.sourceId) {
+  let { sourceId } = proxyInfo.QueryInterface(Ci.nsIProxyInfo153);
+  if (sourceId) {
     return {
-      source: proxyInfo.sourceId,
+      source: sourceId,
       type: "api",
     };
   }

@@ -11,7 +11,9 @@ const { Http3ProxyFilter, NodeHTTP2ProxyServer } = ChromeUtils.importESModule(
 let concurrent_channels = [];
 let loadGroup;
 let serverPort;
-let pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService();
+let pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
+  Ci.nsIProtocolProxyService153
+);
 let proxyHost;
 let proxyPort;
 let proxyFilter;
@@ -63,7 +65,7 @@ add_setup(async function setup() {
     "/.well-known/masque/udp/{target_host}/{target_port}/",
     ""
   );
-  pps.registerFilter(proxyFilter, 10);
+  pps.registerFilter153(proxyFilter, 10);
 
   let h2Proxy = new NodeHTTP2ProxyServer();
   await h2Proxy.startWithoutProxyFilter(proxyPort);
@@ -77,7 +79,7 @@ add_setup(async function setup() {
       "network.http.http3.alt-svc-mapping-for-testing"
     );
     await h2Proxy.stop();
-    pps.unregisterFilter(proxyFilter);
+    pps.unregisterFilter153(proxyFilter);
   });
 });
 

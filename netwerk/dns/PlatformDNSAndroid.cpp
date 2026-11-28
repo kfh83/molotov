@@ -32,7 +32,7 @@ static Atomic<android_res_nquery_ptr> sAndroidResNQuery;
   MOZ_LOG(gGetAddrInfoLog, LogLevel::Debug, ("[DNS]: " msg, ##__VA_ARGS__))
 
 nsresult ResolveHTTPSRecordImpl(const nsACString& aHost,
-                                nsIDNSService::DNSFlags aFlags,
+                                nsIDNSService153::DNSFlags aFlags,
                                 TypeRecordResultType& aResult, uint32_t& aTTL) {
   DNSPacket packet;
   nsAutoCString host(aHost);
@@ -71,11 +71,11 @@ nsresult ResolveHTTPSRecordImpl(const nsACString& aHost,
           }
         });
         uint32_t flags = 0;
-        if (aFlags & nsIDNSService::RESOLVE_BYPASS_CACHE) {
+        if (aFlags & nsIDNSService153::RESOLVE_BYPASS_CACHE) {
           flags = ANDROID_RESOLV_NO_CACHE_LOOKUP;
         }
         fd = sAndroidResNQuery(0, host.get(), ns_c_in,
-                               nsIDNSService::RESOLVE_TYPE_HTTPSSVC, flags);
+                               nsIDNSService153::RESOLVE_TYPE_HTTPSSVC, flags);
 
         if (fd < 0) {
           LOG("DNS query failed");

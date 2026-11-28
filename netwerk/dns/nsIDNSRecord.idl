@@ -28,22 +28,14 @@ interface nsINetAddr;
  * like an enumerator, allowing the caller to easily step through the
  * list of IP addresses.
  */
-[scriptable, builtinclass, uuid(f92228ae-c417-4188-a604-0830a95e7eb9)]
+[scriptable, uuid(f92228ae-c417-4188-a604-0830a95e7eb9)]
 interface nsIDNSRecord : nsISupports
-{
-};
-
-[scriptable, builtinclass, uuid(cb260e20-943f-4309-953b-78c90d3a7638)]
-interface nsIDNSAddrRecord : nsIDNSRecord
 {
     /**
      * @return the canonical hostname for this record.  this value is empty if
      * the record was not fetched with the RESOLVE_CANONICAL_NAME flag.
      *
      * e.g., www.mozilla.org --> rheet.mozilla.org
-     *
-     * That the result, if IDN will be returned as punycode.
-     * e.g., élève.w3c-test.org --> xn--lve-6lad.w3c-test.org
      */
     readonly attribute ACString canonicalName;
 
@@ -109,7 +101,31 @@ interface nsIDNSAddrRecord : nsIDNSRecord
      *        It may be zero if not applicable.
      */
     void reportUnusable(in uint16_t aPort);
+};
 
+/**
+ * The later (153) declaration of nsIDNSRecord.
+ */
+[scriptable, builtinclass, uuid(b56ca0c9-1f7f-483a-b96e-907d0a6befe8)]
+interface nsIDNSRecord153 : nsISupports
+{
+};
+
+%{ C++
+// nsIDNSRecord153 is empty, so a record's nsIDNSRecord pointer answers for it.
+#define NS_INTERFACE_MAP_ENTRY_NSIDNSRECORD153         \
+  if (aIID.Equals(NS_GET_IID(nsIDNSRecord153))) {      \
+    foundInterface = static_cast<nsIDNSRecord*>(this); \
+  } else
+%}
+
+/**
+ * The address members of the 153 nsIDNSAddrRecord are those of the 52
+ * nsIDNSRecord, in the same order, so they are inherited from it.
+ */
+[scriptable, builtinclass, uuid(cb260e20-943f-4309-953b-78c90d3a7638)]
+interface nsIDNSAddrRecord : nsIDNSRecord
+{
     /**
      * Record retreived with TRR.
      */
@@ -141,7 +157,7 @@ interface nsIDNSAddrRecord : nsIDNSRecord
     /**
      * The TRR mode this record is used.
      */
-    readonly attribute nsIRequest_TRRMode effectiveTRRMode;
+    readonly attribute nsIRequest153_TRRMode effectiveTRRMode;
 
     /**
      * If the DNS request didn't use TRR, this value

@@ -14,8 +14,8 @@ AboutCompat.prototype = {
   QueryInterface: ChromeUtils.generateQI(["nsIAboutModule"]),
   getURIFlags() {
     return (
-      Ci.nsIAboutModule.URI_MUST_LOAD_IN_EXTENSION_PROCESS |
-      Ci.nsIAboutModule.IS_SECURE_CHROME_UI
+      Ci.nsIAboutModule153.URI_MUST_LOAD_IN_EXTENSION_PROCESS |
+      Ci.nsIAboutModule153.IS_SECURE_CHROME_UI
     );
   },
 

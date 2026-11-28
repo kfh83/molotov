@@ -970,7 +970,7 @@ nsresult NS_MakeAsyncNonBlockingInputStream(
                                                aAsyncInputStream);
   }
 
-  nsCOMPtr<nsIStreamTransportService> sts =
+  nsCOMPtr<nsIStreamTransportService153> sts =
       do_GetService(kStreamTransportServiceCID, &rv);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;

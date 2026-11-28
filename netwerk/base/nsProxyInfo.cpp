@@ -12,7 +12,7 @@ namespace mozilla {
 namespace net {
 
 // Yes, we support QI to nsProxyInfo
-NS_IMPL_ISUPPORTS(nsProxyInfo, nsProxyInfo, nsIProxyInfo)
+NS_IMPL_ISUPPORTS(nsProxyInfo, nsIProxyInfo, nsIProxyInfo153, nsProxyInfo)
 
 // These pointers are declared in nsProtocolProxyService.cpp and
 // comparison of mType by string pointer is valid within necko
@@ -61,7 +61,7 @@ nsProxyInfo::nsProxyInfo(const nsACString& aType, const nsACString& aHost,
     mType = kProxyType_DIRECT;
   }
 
-  if (mFlags & nsIProxyInfo::ALWAYS_TUNNEL_VIA_PROXY) {
+  if (mFlags & nsIProxyInfo153::ALWAYS_TUNNEL_VIA_PROXY) {
     mResolveFlags |= nsIProtocolProxyService::RESOLVE_ALWAYS_TUNNEL;
   }
 }

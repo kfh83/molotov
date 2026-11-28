@@ -144,7 +144,7 @@ int NrIceResolver::resolve(nr_resolver_resource* resource,
   MOZ_ASSERT(allocated_resolvers_ > 0);
   ASSERT_ON_THREAD(sts_thread_);
   RefPtr<PendingResolution> pr;
-  nsIDNSService::DNSFlags resolve_flags = nsIDNSService::RESOLVE_DEFAULT_FLAGS;
+  nsIDNSService153::DNSFlags resolve_flags = nsIDNSService153::RESOLVE_DEFAULT_FLAGS;
   OriginAttributes attrs;
 
   if (resource->transport_protocol != IPPROTO_UDP &&
@@ -159,10 +159,10 @@ int NrIceResolver::resolve(nr_resolver_resource* resource,
 
   switch (resource->address_family) {
     case AF_INET:
-      resolve_flags = nsIDNSService::RESOLVE_DISABLE_IPV6;
+      resolve_flags = nsIDNSService153::RESOLVE_DISABLE_IPV6;
       break;
     case AF_INET6:
-      resolve_flags = nsIDNSService::RESOLVE_DISABLE_IPV4;
+      resolve_flags = nsIDNSService153::RESOLVE_DISABLE_IPV4;
       break;
     default:
       ABORT(R_BAD_ARGS);
@@ -170,7 +170,7 @@ int NrIceResolver::resolve(nr_resolver_resource* resource,
 
   if (NS_FAILED(dns_->AsyncResolveNative(
           nsAutoCString(resource->domain_name),
-          nsIDNSService::RESOLVE_TYPE_DEFAULT, resolve_flags, nullptr, pr,
+          nsIDNSService153::RESOLVE_TYPE_DEFAULT, resolve_flags, nullptr, pr,
           sts_thread_, attrs, getter_AddRefs(pr->request_)))) {
     MOZ_MTLOG(ML_ERROR, "AsyncResolve failed.");
     ABORT(R_NOT_FOUND);

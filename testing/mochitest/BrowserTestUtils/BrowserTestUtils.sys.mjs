@@ -26,7 +26,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 XPCOMUtils.defineLazyServiceGetters(lazy, {
   ProtocolProxyService: [
     "@mozilla.org/network/protocol-proxy-service;1",
-    Ci.nsIProtocolProxyService,
+    Ci.nsIProtocolProxyService153,
   ],
 });
 
@@ -1814,7 +1814,7 @@ export var BrowserTestUtils = {
       let proxyFilter;
       if (!isHttp(expectedURL)) {
         proxyFilter = {
-          proxyInfo: lazy.ProtocolProxyService.newProxyInfo(
+          proxyInfo: lazy.ProtocolProxyService.newProxyInfo153(
             "http",
             "mochi.test",
             8888,
@@ -1825,14 +1825,14 @@ export var BrowserTestUtils = {
             null
           ),
 
-          applyFilter(channel, defaultProxyInfo, callback) {
+          applyFilter153(channel, defaultProxyInfo, callback) {
             callback.onProxyFilterResult(
               isHttp(channel.URI.spec) ? defaultProxyInfo : this.proxyInfo
             );
           },
         };
 
-        lazy.ProtocolProxyService.registerChannelFilter(proxyFilter, 0);
+        lazy.ProtocolProxyService.registerChannelFilter153(proxyFilter, 0);
       }
 
       function observer(chan) {
@@ -1851,7 +1851,7 @@ export var BrowserTestUtils = {
           chan.cancel(Cr.NS_BINDING_ABORTED);
         } finally {
           if (proxyFilter) {
-            lazy.ProtocolProxyService.unregisterChannelFilter(proxyFilter);
+            lazy.ProtocolProxyService.unregisterChannelFilter153(proxyFilter);
           }
           Services.obs.removeObserver(observer, "http-on-before-connect");
           resolve();

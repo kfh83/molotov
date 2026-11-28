@@ -296,7 +296,7 @@ static bool CheckRecordIsUsableWithCname(const SVCB& aRecord,
   return true;
 }
 
-static bool CheckRecordIsUsable(const SVCB& aRecord, nsIDNSService* aDNSService,
+static bool CheckRecordIsUsable(const SVCB& aRecord, nsIDNSService153* aDNSService,
                                 const nsACString& aHost,
                                 uint32_t& aExcludedCount) {
   if (!aHost.IsEmpty()) {
@@ -424,7 +424,7 @@ DNSHTTPSSVCRecordBase::GetServiceModeRecordInternal(
   uint32_t recordExcludedCount = 0;
   uint32_t recordHasUnmatchedCname = 0;
   aRecordsAllExcluded = false;
-  nsCOMPtr<nsIDNSService> dns = do_GetService(NS_DNSSERVICE_CONTRACTID);
+  nsCOMPtr<nsIDNSService153> dns = do_GetService(NS_DNSSERVICE_CONTRACTID);
   uint32_t h3ExcludedCount = 0;
   uint32_t h3RecordCount = 0;
   nsTArray<SVCBWrapper> records =

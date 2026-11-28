@@ -43,6 +43,33 @@ interface nsIDNSByTypeRecord : nsIDNSRecord
   [noscript] readonly attribute TypeResult results;
 };
 
+%{ C++
+// By-type records carry no addresses; their 52 nsIDNSRecord members (the
+// type every record passed to nsIDNSListener has) report an empty record.
+#define NS_IMPL_NSIDNSRECORD_WITHOUT_ADDRESSES(_class)                     \
+  NS_IMETHODIMP _class::GetCanonicalName(nsACString&) {                    \
+    return NS_ERROR_NOT_AVAILABLE;                                         \
+  }                                                                        \
+  NS_IMETHODIMP _class::GetNextAddr(uint16_t, mozilla::net::NetAddr*) {    \
+    return NS_ERROR_NOT_AVAILABLE;                                         \
+  }                                                                        \
+  NS_IMETHODIMP _class::GetAddresses(nsTArray<mozilla::net::NetAddr>&) {   \
+    return NS_ERROR_NOT_AVAILABLE;                                         \
+  }                                                                        \
+  NS_IMETHODIMP _class::GetScriptableNextAddr(uint16_t, nsINetAddr**) {    \
+    return NS_ERROR_NOT_AVAILABLE;                                         \
+  }                                                                        \
+  NS_IMETHODIMP _class::GetNextAddrAsString(nsACString&) {                 \
+    return NS_ERROR_NOT_AVAILABLE;                                         \
+  }                                                                        \
+  NS_IMETHODIMP _class::HasMore(bool* aResult) {                           \
+    *aResult = false;                                                      \
+    return NS_OK;                                                          \
+  }                                                                        \
+  NS_IMETHODIMP _class::Rewind() { return NS_OK; }                         \
+  NS_IMETHODIMP _class::ReportUnusable(uint16_t) { return NS_OK; }
+%}
+
 [scriptable, builtinclass, uuid(2a71750d-cb21-45f1-9e1c-666d18dd7645)]
 interface nsIDNSTXTRecord : nsISupports
 {

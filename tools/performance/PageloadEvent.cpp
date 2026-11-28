@@ -151,7 +151,7 @@ bool PageloadEventData::MaybeSetPublicRegistrableDomain(nsCOMPtr<nsIURI> aURI,
                                                         nsIChannel* aChannel) {
   MOZ_ASSERT(aChannel, "Expecting a valid channel.");
 
-  nsCOMPtr<nsIEffectiveTLDService> tldService =
+  nsCOMPtr<nsIEffectiveTLDService153> tldService =
       mozilla::components::EffectiveTLD::Service();
   if (!tldService) {
     return false;

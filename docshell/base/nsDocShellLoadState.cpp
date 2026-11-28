@@ -95,7 +95,7 @@ bool ContentTriggeredURILoadIsAllowed(nsIURI* aURI,
     // correspond to internal, unsafe-to-load in content, resources.
     bool loadableBySubsumers = false;
     if (NS_FAILED(NS_URIChainHasFlags(
-            aURI, nsIProtocolHandler::URI_LOADABLE_BY_SUBSUMERS,
+            aURI, nsIProtocolHandler153::URI_LOADABLE_BY_SUBSUMERS,
             &loadableBySubsumers))) {
       return false;
     }
@@ -1269,7 +1269,7 @@ void nsDocShellLoadState::AssertProcessCouldTriggerLoadIfSystem() {
       mozilla::dom::IsWebRemoteType(GetEffectiveTriggeringRemoteType())) {
     bool localFile = false;
     if (NS_SUCCEEDED(NS_URIChainHasFlags(
-            URI(), nsIProtocolHandler::URI_IS_LOCAL_FILE, &localFile)) &&
+            URI(), nsIProtocolHandler153::URI_IS_LOCAL_FILE, &localFile)) &&
         localFile) {
       NS_WARNING(nsPrintfCString("Unexpected system load of file URI (%s) from "
                                  "web content process",

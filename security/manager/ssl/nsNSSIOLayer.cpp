@@ -568,11 +568,11 @@ static void reportHandshakeResult(int32_t bytesTransferred, bool wasReading,
   }
 
   uint32_t flags = socketInfo->GetProviderFlags();
-  if (!(flags & nsISocketProvider::IS_RETRY)) {
+  if (!(flags & nsISocketProvider153::IS_RETRY)) {
     glean::ssl_handshake::result_first_try.AccumulateSingleSample(bucket);
   }
 
-  if (flags & nsISocketProvider::BE_CONSERVATIVE) {
+  if (flags & nsISocketProvider153::BE_CONSERVATIVE) {
     glean::ssl_handshake::result_conservative.AccumulateSingleSample(bucket);
   }
 
@@ -1270,8 +1270,8 @@ static PRFileDesc* nsSSLIOLayerImportFD(PRFileDesc* fd,
   uint32_t flags = infoObject->GetProviderFlags();
   SSLGetClientAuthData clientAuthDataHook = SSLGetClientAuthDataHook;
   // Provide the client cert to HTTPS proxy no matter if it is anonymous.
-  if (flags & nsISocketProvider::ANONYMOUS_CONNECT && !haveHTTPSProxy &&
-      !(flags & nsISocketProvider::ANONYMOUS_CONNECT_ALLOW_CLIENT_CERT)) {
+  if (flags & nsISocketProvider153::ANONYMOUS_CONNECT && !haveHTTPSProxy &&
+      !(flags & nsISocketProvider153::ANONYMOUS_CONNECT_ALLOW_CLIENT_CERT)) {
     clientAuthDataHook = nullptr;
   }
   if (SSL_GetClientAuthDataHook(sslSock, clientAuthDataHook, infoObject) !=
@@ -1508,7 +1508,8 @@ static nsresult nsSSLIOLayerSetOptions(PRFileDesc* fd, bool forSTARTTLS,
     }
   }
 
-  if ((infoObject->GetProviderFlags() & nsISocketProvider::BE_CONSERVATIVE) &&
+  if ((infoObject->GetProviderFlags() &
+       nsISocketProvider153::BE_CONSERVATIVE) &&
       (range.max > SSL_LIBRARY_VERSION_TLS_1_2)) {
     MOZ_LOG(gPIPNSSLog, LogLevel::Debug,
             ("[%p] nsSSLIOLayerSetOptions: range.max limited to 1.2 due to "
@@ -1558,8 +1559,9 @@ static nsresult nsSSLIOLayerSetOptions(PRFileDesc* fd, bool forSTARTTLS,
 
   // Enable ECH GREASE if suitable. Has no impact if 'real' ECH is being used.
   if (range.max >= SSL_LIBRARY_VERSION_TLS_1_3 &&
-      !(infoObject->GetProviderFlags() & (nsISocketProvider::BE_CONSERVATIVE |
-                                          nsISocketProvider::DONT_TRY_ECH)) &&
+      !(infoObject->GetProviderFlags() &
+        (nsISocketProvider153::BE_CONSERVATIVE |
+         nsISocketProvider153::DONT_TRY_ECH)) &&
       StaticPrefs::security_tls_ech_grease_probability()) {
     if ((RandomUint64().valueOr(0) % 100) >=
         100 - StaticPrefs::security_tls_ech_grease_probability()) {
@@ -1616,7 +1618,8 @@ static nsresult nsSSLIOLayerSetOptions(PRFileDesc* fd, bool forSTARTTLS,
   // Enabling Certificate Compression Decoding mechanisms.
   if (range.max >= SSL_LIBRARY_VERSION_TLS_1_3 &&
       !(infoObject->GetProviderFlags() &
-        (nsISocketProvider::BE_CONSERVATIVE | nsISocketProvider::IS_RETRY))) {
+        (nsISocketProvider153::BE_CONSERVATIVE |
+         nsISocketProvider153::IS_RETRY))) {
     SSLCertificateCompressionAlgorithm zlibAlg = {1, "zlib", nullptr,
                                                   zlibCertificateDecode};
 
@@ -1714,7 +1717,7 @@ static nsresult nsSSLIOLayerSetOptions(PRFileDesc* fd, bool forSTARTTLS,
   }
 
   uint32_t flags = infoObject->GetProviderFlags();
-  if (flags & nsISocketProvider::NO_PERMANENT_STORAGE) {
+  if (flags & nsISocketProvider153::NO_PERMANENT_STORAGE) {
     if (SECSuccess != SSL_OptionSet(fd, SSL_ENABLE_SESSION_TICKETS, false) ||
         SECSuccess != SSL_OptionSet(fd, SSL_NO_CACHE, true)) {
       return NS_ERROR_FAILURE;
@@ -1760,7 +1763,7 @@ nsresult nsSSLIOLayerAddToSocket(int32_t family, const char* host, int32_t port,
         new nsSSLIOLayerHelpers(PublicOrPrivate::Public, providerTlsFlags);
     sslIOLayerHelpers->Init();
   } else {
-    bool isPrivate = providerFlags & nsISocketProvider::NO_PERMANENT_STORAGE ||
+    bool isPrivate = providerFlags & nsISocketProvider153::NO_PERMANENT_STORAGE ||
                      originAttributes.IsPrivateBrowsing();
     sslIOLayerHelpers =
         isPrivate ? PrivateSSLIOLayerHelpers() : PublicSSLIOLayerHelpers();

@@ -60,15 +60,15 @@ static nsresult ResolveHost(const nsACString& host,
                             nsIDNSListener* listener) {
   nsresult rv;
 
-  nsCOMPtr<nsIDNSService> dns;
+  nsCOMPtr<nsIDNSService153> dns;
   dns = mozilla::components::DNS::Service(&rv);
   if (NS_FAILED(rv)) {
     return rv;
   }
 
   nsCOMPtr<nsICancelable> tmpOutstanding;
-  return dns->AsyncResolveNative(host, nsIDNSService::RESOLVE_TYPE_DEFAULT,
-                                 nsIDNSService::RESOLVE_DEFAULT_FLAGS, nullptr,
+  return dns->AsyncResolveNative(host, nsIDNSService153::RESOLVE_TYPE_DEFAULT,
+                                 nsIDNSService153::RESOLVE_DEFAULT_FLAGS, nullptr,
                                  listener, nullptr, aOriginAttributes,
                                  getter_AddRefs(tmpOutstanding));
 }
@@ -541,7 +541,7 @@ void nsUDPSocket::SetOriginAttributes(
 // nsSocket::nsISupports
 //-----------------------------------------------------------------------------
 
-NS_IMPL_ISUPPORTS(nsUDPSocket, nsIUDPSocket)
+NS_IMPL_ISUPPORTS(nsUDPSocket, nsIUDPSocket, nsIUDPSocket153)
 
 //-----------------------------------------------------------------------------
 // nsSocket::nsISocket
@@ -887,7 +887,8 @@ SocketListenerProxy::OnPacketReceived(nsIUDPSocket* aSocket,
       new OnPacketReceivedRunnable(mListener, aSocket, aMessage);
 
   if (StaticPrefs::network_trr_high_priority_events() &&
-      aSocket->IsTRRServiceChannel()) {
+      nsCOMPtr<nsIUDPSocket153>(do_QueryInterface(aSocket))
+          ->IsTRRServiceChannel()) {
     r = new PrioritizableRunnable(r.forget(),
                                   nsIRunnablePriority153::PRIORITY_MEDIUMHIGH);
   }
@@ -901,7 +902,8 @@ SocketListenerProxy::OnStopListening(nsIUDPSocket* aSocket, nsresult aStatus) {
       new OnStopListeningRunnable(mListener, aSocket, aStatus);
 
   if (StaticPrefs::network_trr_high_priority_events() &&
-      aSocket->IsTRRServiceChannel()) {
+      nsCOMPtr<nsIUDPSocket153>(do_QueryInterface(aSocket))
+          ->IsTRRServiceChannel()) {
     r = new PrioritizableRunnable(r.forget(),
                                   nsIRunnablePriority153::PRIORITY_MEDIUMHIGH);
   }
@@ -995,7 +997,8 @@ SocketListenerProxyBackground::OnPacketReceived(nsIUDPSocket* aSocket,
       new OnPacketReceivedRunnable(mListener, aSocket, aMessage);
 
   if (StaticPrefs::network_trr_high_priority_events() &&
-      aSocket->IsTRRServiceChannel()) {
+      nsCOMPtr<nsIUDPSocket153>(do_QueryInterface(aSocket))
+          ->IsTRRServiceChannel()) {
     r = new PrioritizableRunnable(r.forget(),
                                   nsIRunnablePriority153::PRIORITY_MEDIUMHIGH);
   }
@@ -1010,7 +1013,8 @@ SocketListenerProxyBackground::OnStopListening(nsIUDPSocket* aSocket,
       new OnStopListeningRunnable(mListener, aSocket, aStatus);
 
   if (StaticPrefs::network_trr_high_priority_events() &&
-      aSocket->IsTRRServiceChannel()) {
+      nsCOMPtr<nsIUDPSocket153>(do_QueryInterface(aSocket))
+          ->IsTRRServiceChannel()) {
     r = new PrioritizableRunnable(r.forget(),
                                   nsIRunnablePriority153::PRIORITY_MEDIUMHIGH);
   }
@@ -1187,12 +1191,19 @@ nsUDPSocket::SyncListen(nsIUDPSocketSyncListener* aListener) {
 NS_IMETHODIMP
 nsUDPSocket::Send(const nsACString& aHost, uint16_t aPort,
                   const nsTArray<uint8_t>& aData, uint32_t* _retval) {
+  return Send(aHost, aPort, aData.Elements(), aData.Length(), _retval);
+}
+
+NS_IMETHODIMP
+nsUDPSocket::Send(const nsACString& aHost, uint16_t aPort,
+                  const uint8_t* aData, uint32_t aDataLength,
+                  uint32_t* _retval) {
   NS_ENSURE_ARG_POINTER(_retval);
 
   *_retval = 0;
 
   FallibleTArray<uint8_t> fallibleArray;
-  if (!fallibleArray.InsertElementsAt(0, aData, fallible)) {
+  if (!fallibleArray.AppendElements(aData, aDataLength, fallible)) {
     return NS_ERROR_OUT_OF_MEMORY;
   }
 
@@ -1202,20 +1213,26 @@ nsUDPSocket::Send(const nsACString& aHost, uint16_t aPort,
   nsresult rv = ResolveHost(aHost, mOriginAttributes, listener);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  *_retval = aData.Length();
+  *_retval = aDataLength;
   return NS_OK;
 }
 
 NS_IMETHODIMP
 nsUDPSocket::SendWithAddr(nsINetAddr* aAddr, const nsTArray<uint8_t>& aData,
                           uint32_t* _retval) {
+  return SendWithAddr(aAddr, aData.Elements(), aData.Length(), _retval);
+}
+
+NS_IMETHODIMP
+nsUDPSocket::SendWithAddr(nsINetAddr* aAddr, const uint8_t* aData,
+                          uint32_t aDataLength, uint32_t* _retval) {
   NS_ENSURE_ARG(aAddr);
   NS_ENSURE_ARG_POINTER(_retval);
 
   NetAddr netAddr;
   nsresult rv = GetNetAddrFrom(aAddr, &netAddr);
   NS_ENSURE_SUCCESS(rv, rv);
-  return SendWithAddress(&netAddr, aData.Elements(), aData.Length(), _retval);
+  return SendWithAddress(&netAddr, aData, aDataLength, _retval);
 }
 
 NS_IMETHODIMP

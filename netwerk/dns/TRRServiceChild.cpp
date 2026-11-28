@@ -17,7 +17,7 @@
 namespace mozilla {
 namespace net {
 
-static StaticRefPtr<nsIDNSService> sDNSService;
+static StaticRefPtr<nsIDNSService153> sDNSService;
 static Atomic<TRRServiceChild*> sTRRServiceChild;
 
 NS_IMPL_ISUPPORTS(TRRServiceChild, nsIObserver, nsISupportsWeakReference)
@@ -41,7 +41,7 @@ TRRServiceChild* TRRServiceChild::GetSingleton() {
 void TRRServiceChild::Init(const bool& aCaptiveIsPassed,
                            const bool& aParentalControlEnabled,
                            nsTArray<nsCString>&& aDNSSuffixList) {
-  nsCOMPtr<nsIDNSService> dns;
+  nsCOMPtr<nsIDNSService153> dns;
   dns = mozilla::components::DNS::Service();
   sDNSService = dns;
   ClearOnShutdown(&sDNSService);

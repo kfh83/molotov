@@ -16,7 +16,7 @@ const certOverrideService = Cc[
 ].getService(Ci.nsICertOverrideService);
 const socketTransportService = Cc[
   "@mozilla.org/network/socket-transport-service;1"
-].getService(Ci.nsISocketTransportService);
+].getService(Ci.nsISocketTransportService153);
 
 const prefs = Services.prefs;
 
@@ -127,7 +127,7 @@ function startClient(port, sendClientCert, expectingAlert, tlsVersion) {
   let SSL_ERROR_BASE = Ci.nsINSSErrorsService.NSS_SSL_ERROR_BASE;
   let SSL_ERROR_BAD_CERT_ALERT = SSL_ERROR_BASE + 17;
   let SSL_ERROR_RX_CERTIFICATE_REQUIRED_ALERT = SSL_ERROR_BASE + 181;
-  let transport = socketTransportService.createTransport(
+  let transport = socketTransportService.createTransport153(
     ["ssl"],
     "127.0.0.1",
     port,

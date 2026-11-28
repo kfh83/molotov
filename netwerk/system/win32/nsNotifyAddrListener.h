@@ -24,13 +24,14 @@
 class nsIThreadPool153;
 
 class nsNotifyAddrListener : public nsINetworkLinkService,
+                             public nsINetworkLinkService153,
                              public nsIRunnable,
                              public nsIObserver {
   virtual ~nsNotifyAddrListener();
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSINETWORKLINKSERVICE
+  NS_DECL_NSINETWORKLINKSERVICE153
   NS_DECL_NSIRUNNABLE
   NS_DECL_NSIOBSERVER
 

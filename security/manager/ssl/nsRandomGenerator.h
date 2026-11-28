@@ -12,10 +12,12 @@
 
 #define NS_RANDOMGENERATOR_CONTRACTID "@mozilla.org/security/random-generator;1"
 
-class nsRandomGenerator final : public nsIRandomGenerator {
+class nsRandomGenerator final : public nsIRandomGenerator,
+                                public nsIRandomGenerator153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIRANDOMGENERATOR
+  // Also implements nsIRandomGenerator::GenerateRandomBytes.
+  NS_DECL_NSIRANDOMGENERATOR153
 
  private:
   ~nsRandomGenerator() = default;

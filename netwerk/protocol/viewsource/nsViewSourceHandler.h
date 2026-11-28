@@ -14,10 +14,12 @@ namespace mozilla {
 namespace net {
 
 class nsViewSourceHandler final : public nsIProtocolHandlerWithDynamicFlags,
-                                  public nsIProtocolHandler {
+                                  public nsIProtocolHandler,
+                                  public nsIProtocolHandler153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIPROTOCOLHANDLER
+  NS_DECL_NSIPROTOCOLHANDLER153
+  NS_DECL_NSIPROTOCOLHANDLER_52ADAPTERS
   NS_DECL_NSIPROTOCOLHANDLERWITHDYNAMICFLAGS
 
   nsViewSourceHandler();

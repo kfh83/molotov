@@ -330,7 +330,7 @@ nsresult ResourceReader::OnWalkURI(nsIURI* aURI,
   // we should assume the URI  is persistable.
   bool doNotPersistURI;
   nsresult rv = NS_URIChainHasFlags(
-      aURI, nsIProtocolHandler::URI_NON_PERSISTABLE, &doNotPersistURI);
+      aURI, nsIProtocolHandler153::URI_NON_PERSISTABLE, &doNotPersistURI);
   if (NS_SUCCEEDED(rv) && doNotPersistURI) {
     return NS_OK;
   }

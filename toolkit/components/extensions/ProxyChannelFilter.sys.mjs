@@ -11,7 +11,7 @@ const lazy = XPCOMUtils.declareLazy({
   ExtensionParent: "resource://gre/modules/ExtensionParent.sys.mjs",
   ProxyService: {
     service: "@mozilla.org/network/protocol-proxy-service;1",
-    iid: Ci.nsIProtocolProxyService,
+    iid: Ci.nsIProtocolProxyService153,
   },
   getCookieStoreIdForOriginAttributes: () =>
     lazy.ExtensionParent.apiManager.global.getCookieStoreIdForOriginAttributes,
@@ -246,7 +246,7 @@ const ProxyInfoData = {
 
     let proxyInfo;
     if (type === PROXY_TYPES.SOCKS || type === PROXY_TYPES.SOCKS4) {
-      proxyInfo = lazy.ProxyService.newProxyInfoWithAuth(
+      proxyInfo = lazy.ProxyService.newProxyInfoWithAuth153(
         type,
         host,
         port,
@@ -270,7 +270,7 @@ const ProxyInfoData = {
         failoverProxy
       );
     } else {
-      proxyInfo = lazy.ProxyService.newProxyInfo(
+      proxyInfo = lazy.ProxyService.newProxyInfo153(
         type,
         host,
         port,
@@ -281,7 +281,7 @@ const ProxyInfoData = {
         failoverProxy
       );
     }
-    proxyInfo.sourceId = policy.id;
+    proxyInfo.QueryInterface(Ci.nsIProxyInfo153).sourceId = policy.id;
     return proxyInfo;
   },
 };
@@ -308,8 +308,8 @@ export class ProxyChannelFilter {
     this.listener = listener;
     this.extraInfoSpec = extraInfoSpec || [];
 
-    lazy.ProxyService.registerChannelFilter(
-      this /* nsIProtocolProxyChannelFilter aFilter */,
+    lazy.ProxyService.registerChannelFilter153(
+      this /* nsIProtocolProxyChannelFilter153 aFilter */,
       0 /* unsigned long aPosition */
     );
   }
@@ -376,7 +376,7 @@ export class ProxyChannelFilter {
    *     would be used by default for the given URI. This may be null.
    * @param {nsIProxyProtocolFilterResult} proxyFilter
    */
-  async applyFilter(channel, defaultProxyInfo, proxyFilter) {
+  async applyFilter153(channel, defaultProxyInfo, proxyFilter) {
     let proxyInfo;
     try {
       let wrapper = ChannelWrapper.get(channel);
@@ -456,6 +456,6 @@ export class ProxyChannelFilter {
   }
 
   destroy() {
-    lazy.ProxyService.unregisterChannelFilter(this);
+    lazy.ProxyService.unregisterChannelFilter153(this);
   }
 }

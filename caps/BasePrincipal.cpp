@@ -643,7 +643,7 @@ nsresult BasePrincipal::CheckMayLoadHelper(nsIURI* aURI,
     // our principal, allow the load if this URI inherits its principal.
     bool doesInheritSecurityContext;
     rv = NS_URIChainHasFlags(aURI,
-                             nsIProtocolHandler::URI_INHERITS_SECURITY_CONTEXT,
+                             nsIProtocolHandler153::URI_INHERITS_SECURITY_CONTEXT,
                              &doesInheritSecurityContext);
     if (NS_SUCCEEDED(rv) && doesInheritSecurityContext) {
       return NS_OK;
@@ -661,7 +661,7 @@ nsresult BasePrincipal::CheckMayLoadHelper(nsIURI* aURI,
   // if the path should be accessible.
   bool isWebExtensionResource;
   rv = NS_URIChainHasFlags(aURI,
-                           nsIProtocolHandler::URI_IS_WEBEXTENSION_RESOURCE,
+                           nsIProtocolHandler153::URI_IS_WEBEXTENSION_RESOURCE,
                            &isWebExtensionResource);
   if (NS_SUCCEEDED(rv) && isWebExtensionResource) {
     extensions::URLInfo urlInfo(aURI);
@@ -770,7 +770,7 @@ BasePrincipal::IsL10nAllowed(nsIURI* aURI, bool* aRes) {
   bool hasFlags;
 
   // Allow access to uris that cannot be loaded by web content.
-  rv = NS_URIChainHasFlags(uri, nsIProtocolHandler::URI_DANGEROUS_TO_LOAD,
+  rv = NS_URIChainHasFlags(uri, nsIProtocolHandler153::URI_DANGEROUS_TO_LOAD,
                            &hasFlags);
   NS_ENSURE_SUCCESS(rv, NS_OK);
   if (hasFlags) {
@@ -779,7 +779,7 @@ BasePrincipal::IsL10nAllowed(nsIURI* aURI, bool* aRes) {
   }
 
   // UI resources also get access.
-  rv = NS_URIChainHasFlags(uri, nsIProtocolHandler::URI_IS_UI_RESOURCE,
+  rv = NS_URIChainHasFlags(uri, nsIProtocolHandler153::URI_IS_UI_RESOURCE,
                            &hasFlags);
   NS_ENSURE_SUCCESS(rv, NS_OK);
   if (hasFlags) {
@@ -1032,7 +1032,8 @@ NS_IMETHODIMP BasePrincipal::GetIsLocalIpAddress(bool* aIsIpAddress) {
     return NS_OK;
   }
 
-  nsCOMPtr<nsIIOService> ioService = do_GetIOService(&rv);
+  nsCOMPtr<nsIIOService153> ioService =
+      do_GetService("@mozilla.org/network/io-service;1", &rv);
   if (NS_FAILED(rv) || !ioService) {
     return NS_OK;
   }
@@ -1302,7 +1303,7 @@ already_AddRefed<BasePrincipal> BasePrincipal::CreateContentPrincipal(
   // we shouldn't make a content principal for it.
   bool inheritsPrincipal;
   nsresult rv = NS_URIChainHasFlags(
-      aURI, nsIProtocolHandler::URI_INHERITS_SECURITY_CONTEXT,
+      aURI, nsIProtocolHandler153::URI_INHERITS_SECURITY_CONTEXT,
       &inheritsPrincipal);
   if (NS_FAILED(rv) || inheritsPrincipal) {
     return NullPrincipal::Create(aAttrs);

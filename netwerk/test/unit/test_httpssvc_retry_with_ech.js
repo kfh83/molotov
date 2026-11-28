@@ -47,7 +47,7 @@ add_setup(async function setup() {
   Services.prefs.setBoolPref("network.dns.echconfig.enabled", true);
   Services.prefs.setBoolPref("network.dns.http3_echconfig.enabled", true);
   Services.prefs.setIntPref("network.http.speculative-parallel-limit", 0);
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRONLY);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRONLY);
 
   await asyncStartTLSTestServer(
     "EncryptedClientHelloServer",
@@ -222,7 +222,7 @@ add_task(async function testConnectWithECH() {
   });
 
   await new TRRDNSListener("ech-private.example.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   HandshakeTelemetryHelpers.resetHistograms();
@@ -297,7 +297,7 @@ add_task(async function testEchRetry() {
   });
 
   await new TRRDNSListener("ech-private.example.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   Services.prefs.setBoolPref("network.dns.echconfig.enabled", true);
@@ -393,7 +393,7 @@ async function H3ECHTest(
   });
 
   await new TRRDNSListener("public.example.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
     port: h3Port,
   });
 

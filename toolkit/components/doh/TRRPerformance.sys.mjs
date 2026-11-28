@@ -92,9 +92,9 @@ export class DNSLookup {
     this.retryCount++;
     try {
       this.usedDomain = this._domain || getRandomSubdomain();
-      Services.dns.asyncResolve(
+      Services.dns.asyncResolve153(
         this.usedDomain,
-        Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+        Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
         Ci.nsIDNSService.RESOLVE_BYPASS_CACHE,
         Services.dns.newAdditionalInfo(this.trrServer, -1),
         this,

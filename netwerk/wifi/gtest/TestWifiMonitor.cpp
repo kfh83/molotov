@@ -58,11 +58,20 @@ class MockWifiScanner : public WifiScanner {
               (override));
 };
 
-class MockWifiListener : public nsIWifiListener {
+class MockWifiListener : public nsIWifiListener, public nsIWifiListener153 {
   virtual ~MockWifiListener() = default;
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
+  // nsIWifiListener (52) form; the monitor prefers nsIWifiListener153.
+  NS_IMETHOD OnChange(nsIWifiAccessPoint** aAccessPoints,
+                      uint32_t aLen) override {
+    nsTArray<RefPtr<nsIWifiAccessPoint>> accessPoints;
+    for (uint32_t i = 0; i < aLen; ++i) {
+      accessPoints.AppendElement(aAccessPoints[i]);
+    }
+    return OnChange(accessPoints);
+  }
 #if defined(XP_WIN) && defined(_M_IX86)
   MOCK_METHOD(nsresult, OnChange,
               (const nsTArray<RefPtr<nsIWifiAccessPoint>>& accessPoints),
@@ -77,7 +86,7 @@ class MockWifiListener : public nsIWifiListener {
 #endif
 };
 
-NS_IMPL_ISUPPORTS(MockWifiListener, nsIWifiListener)
+NS_IMPL_ISUPPORTS(MockWifiListener, nsIWifiListener, nsIWifiListener153)
 
 class TestWifiMonitor : public ::testing::Test {
  public:
@@ -120,7 +129,7 @@ class TestWifiMonitor : public ::testing::Test {
       case nsINetworkLinkService::LINK_TYPE_WIFI:
         linkType = NS_NETWORK_LINK_TYPE_WIFI;
         break;
-      case nsINetworkLinkService::LINK_TYPE_MOBILE:
+      case nsINetworkLinkService153::LINK_TYPE_MOBILE:
         linkType = NS_NETWORK_LINK_TYPE_MOBILE;
         break;
       case nsINetworkLinkService::LINK_TYPE_WIMAX:

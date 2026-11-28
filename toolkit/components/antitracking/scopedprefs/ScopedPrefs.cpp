@@ -119,7 +119,7 @@ nsresult ScopedPrefs::GetTopSite(nsIChannel* aChannel, nsACString& aOutSite) {
             ("GetTopSite: Failed to get top window URI"));
     return rv;
   }
-  nsCOMPtr<nsIEffectiveTLDService> etld = components::EffectiveTLD::Service();
+  nsCOMPtr<nsIEffectiveTLDService153> etld = components::EffectiveTLD::Service();
   if (!etld) {
     MOZ_LOG(gScopedPrefsLog, LogLevel::Warning,
             ("GetTopSite: EffectiveTLDService not available"));
@@ -151,7 +151,7 @@ nsresult ScopedPrefs::GetTopSite(dom::BrowsingContext* aBc,
             ("GetTopSite: Document URI is null"));
     return NS_ERROR_FAILURE;
   }
-  nsCOMPtr<nsIEffectiveTLDService> etld = components::EffectiveTLD::Service();
+  nsCOMPtr<nsIEffectiveTLDService153> etld = components::EffectiveTLD::Service();
   if (!etld) {
     MOZ_LOG(gScopedPrefsLog, LogLevel::Warning,
             ("GetTopSite: EffectiveTLDService not available"));

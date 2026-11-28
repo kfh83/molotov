@@ -834,7 +834,7 @@ class TrustPanel {
       let module = E10SUtils.getAboutModule(this.#uri);
       if (module) {
         let flags = module.getURIFlags(this.#uri);
-        if (flags & Ci.nsIAboutModule.IS_SECURE_CHROME_UI) {
+        if (flags & Ci.nsIAboutModule153.IS_SECURE_CHROME_UI) {
           return true;
         }
       }

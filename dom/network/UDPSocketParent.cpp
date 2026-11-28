@@ -367,7 +367,8 @@ void UDPSocketParent::Send(const nsTArray<uint8_t>& aData,
   switch (aAddr.type()) {
     case UDPSocketAddr::TUDPAddressInfo: {
       const UDPAddressInfo& addrInfo(aAddr.get_UDPAddressInfo());
-      rv = mSocket->Send(addrInfo.addr(), addrInfo.port(), aData, &count);
+      rv = mSocket->Send(addrInfo.addr(), addrInfo.port(), aData.Elements(),
+                         aData.Length(), &count);
       break;
     }
     case UDPSocketAddr::TNetAddr: {

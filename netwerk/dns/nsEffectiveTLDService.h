@@ -21,10 +21,11 @@
 class nsIIDNService;
 
 class nsEffectiveTLDService final : public nsIEffectiveTLDService,
+                                    public nsIEffectiveTLDService153,
                                     public nsIMemoryReporter {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIEFFECTIVETLDSERVICE
+  NS_DECL_NSIEFFECTIVETLDSERVICE153
   NS_DECL_NSIMEMORYREPORTER
 
   nsEffectiveTLDService();

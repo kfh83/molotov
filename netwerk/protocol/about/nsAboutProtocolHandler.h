@@ -17,12 +17,14 @@ namespace net {
 
 class nsAboutProtocolHandler : public nsIProtocolHandlerWithDynamicFlags,
                                public nsIProtocolHandler,
+                               public nsIProtocolHandler153,
                                public nsSupportsWeakReference {
  public:
   NS_DECL_ISUPPORTS
 
   // nsIProtocolHandler methods:
-  NS_DECL_NSIPROTOCOLHANDLER
+  NS_DECL_NSIPROTOCOLHANDLER153
+  NS_DECL_NSIPROTOCOLHANDLER_52ADAPTERS
   NS_DECL_NSIPROTOCOLHANDLERWITHDYNAMICFLAGS
 
   // nsAboutProtocolHandler methods:
@@ -36,12 +38,14 @@ class nsAboutProtocolHandler : public nsIProtocolHandlerWithDynamicFlags,
 };
 
 class nsSafeAboutProtocolHandler final : public nsIProtocolHandler,
+                                         public nsIProtocolHandler153,
                                          public nsSupportsWeakReference {
  public:
   NS_DECL_ISUPPORTS
 
   // nsIProtocolHandler methods:
-  NS_DECL_NSIPROTOCOLHANDLER
+  NS_DECL_NSIPROTOCOLHANDLER153
+  NS_DECL_NSIPROTOCOLHANDLER_52ADAPTERS
 
   // nsSafeAboutProtocolHandler methods:
   nsSafeAboutProtocolHandler() = default;

@@ -8,7 +8,7 @@
 #include "nsContentUtils.h"
 #include "nsIChannel.h"
 
-NS_IMPL_ISUPPORTS(nsAboutBlank, nsIAboutModule)
+NS_IMPL_ISUPPORTS(nsAboutBlank, nsIAboutModule, nsIAboutModule153)
 
 NS_IMETHODIMP
 nsAboutBlank::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,

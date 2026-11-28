@@ -81,7 +81,7 @@ static void HexDump(uint32_t* state, const char* buf, int32_t n,
 //-----------------------------------------------------------------------------
 // nsAboutCacheEntry::nsISupports
 
-NS_IMPL_ISUPPORTS(nsAboutCacheEntry, nsIAboutModule)
+NS_IMPL_ISUPPORTS(nsAboutCacheEntry, nsIAboutModule, nsIAboutModule153)
 NS_IMPL_ISUPPORTS(nsAboutCacheEntry::Channel, nsICacheEntryOpenCallback,
                   nsICacheEntryMetaDataVisitor, nsIStreamListener, nsIRequest,
                   nsIChannel)

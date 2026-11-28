@@ -13,7 +13,7 @@ const certOverrideService = Cc[
 ].getService(Ci.nsICertOverrideService);
 const socketTransportService = Cc[
   "@mozilla.org/network/socket-transport-service;1"
-].getService(Ci.nsISocketTransportService);
+].getService(Ci.nsISocketTransportService153);
 
 function startServer(cert) {
   let tlsServer = Cc["@mozilla.org/network/tls-server-socket;1"].createInstance(
@@ -69,7 +69,7 @@ function storeCertOverride(port, cert) {
 }
 
 function startClient(port) {
-  let transport = socketTransportService.createTransport(
+  let transport = socketTransportService.createTransport153(
     ["ssl"],
     "127.0.0.1",
     port,

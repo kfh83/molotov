@@ -16,7 +16,9 @@
 nsresult GeckoViewContentProtocolHandler::Init() { return NS_OK; }
 
 NS_IMPL_ISUPPORTS(GeckoViewContentProtocolHandler, nsIProtocolHandler,
-                  nsISupportsWeakReference)
+                  nsIProtocolHandler153, nsISupportsWeakReference)
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS(GeckoViewContentProtocolHandler)
 
 //-----------------------------------------------------------------------------
 // nsIProtocolHandler methods:

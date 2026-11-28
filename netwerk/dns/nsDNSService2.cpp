@@ -96,12 +96,19 @@ class nsDNSRecord : public nsIDNSAddrRecord {
   bool mDone = false;
 };
 
-NS_IMPL_ISUPPORTS(nsDNSRecord, nsIDNSRecord, nsIDNSAddrRecord)
+NS_IMPL_ADDREF(nsDNSRecord)
+NS_IMPL_RELEASE(nsDNSRecord)
+NS_INTERFACE_MAP_BEGIN(nsDNSRecord)
+  NS_INTERFACE_MAP_ENTRY(nsIDNSRecord)
+  NS_INTERFACE_MAP_ENTRY(nsIDNSAddrRecord)
+  NS_INTERFACE_MAP_ENTRY_NSIDNSRECORD153
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDNSRecord)
+NS_INTERFACE_MAP_END
 
 NS_IMETHODIMP
 nsDNSRecord::GetCanonicalName(nsACString& result) {
   // this method should only be called if we have a CNAME
-  NS_ENSURE_TRUE(mHostRecord->flags & nsIDNSService::RESOLVE_CANONICAL_NAME,
+  NS_ENSURE_TRUE(mHostRecord->flags & nsIDNSService153::RESOLVE_CANONICAL_NAME,
                  NS_ERROR_NOT_AVAILABLE);
 
   MutexAutoLock lock(mHostRecord->addr_info_lock);
@@ -347,7 +354,7 @@ nsDNSRecord::ReportUnusable(uint16_t aPort) {
 }
 
 NS_IMETHODIMP
-nsDNSRecord::GetEffectiveTRRMode(nsIRequest::TRRMode* aMode) {
+nsDNSRecord::GetEffectiveTRRMode(nsIRequest153::TRRMode* aMode) {
   *aMode = mHostRecord->EffectiveTRRMode();
   return NS_OK;
 }
@@ -386,8 +393,18 @@ class nsDNSByTypeRecord : public nsIDNSByTypeRecord,
   RefPtr<TypeHostRecord> mHostRecord;
 };
 
-NS_IMPL_ISUPPORTS(nsDNSByTypeRecord, nsIDNSRecord, nsIDNSByTypeRecord,
-                  nsIDNSTXTRecord, nsIDNSHTTPSSVCRecord)
+NS_IMPL_ADDREF(nsDNSByTypeRecord)
+NS_IMPL_RELEASE(nsDNSByTypeRecord)
+NS_INTERFACE_MAP_BEGIN(nsDNSByTypeRecord)
+  NS_INTERFACE_MAP_ENTRY(nsIDNSRecord)
+  NS_INTERFACE_MAP_ENTRY(nsIDNSByTypeRecord)
+  NS_INTERFACE_MAP_ENTRY(nsIDNSTXTRecord)
+  NS_INTERFACE_MAP_ENTRY(nsIDNSHTTPSSVCRecord)
+  NS_INTERFACE_MAP_ENTRY_NSIDNSRECORD153
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDNSRecord)
+NS_INTERFACE_MAP_END
+
+NS_IMPL_NSIDNSRECORD_WITHOUT_ADDRESSES(nsDNSByTypeRecord)
 
 NS_IMETHODIMP
 nsDNSByTypeRecord::GetType(uint32_t* aType) {
@@ -476,7 +493,7 @@ class nsDNSAsyncRequest final : public nsResolveHostCallback,
   nsDNSAsyncRequest(nsHostResolver* res, const nsACString& host,
                     const nsACString& trrServer, uint16_t type,
                     const OriginAttributes& attrs, nsIDNSListener* listener,
-                    nsIDNSService::DNSFlags flags, uint16_t af)
+                    nsIDNSService153::DNSFlags flags, uint16_t af)
       : mResolver(res),
         mHost(host),
         mTrrServer(trrServer),
@@ -501,7 +518,7 @@ class nsDNSAsyncRequest final : public nsResolveHostCallback,
   const OriginAttributes
       mOriginAttributes;  // The originAttributes for this resolving
   nsCOMPtr<nsIDNSListener> mListener;
-  nsIDNSService::DNSFlags mFlags = nsIDNSService::RESOLVE_DEFAULT_FLAGS;
+  nsIDNSService153::DNSFlags mFlags = nsIDNSService153::RESOLVE_DEFAULT_FLAGS;
   uint16_t mAF = 0;
 
  private:
@@ -518,7 +535,7 @@ void nsDNSAsyncRequest::OnResolveHostComplete(nsHostResolver* resolver,
   // destroying the record prematurely.
   nsCOMPtr<nsIDNSRecord> rec;
   if (NS_SUCCEEDED(status) ||
-      mFlags & nsIDNSService::RESOLVE_WANT_RECORD_ON_ERROR) {
+      mFlags & nsIDNSService153::RESOLVE_WANT_RECORD_ON_ERROR) {
     MOZ_ASSERT(hostRecord, "no host record");
     if (!hostRecord) {
       mListener->OnLookupComplete(this, nullptr, NS_ERROR_UNKNOWN_HOST);
@@ -658,10 +675,11 @@ class NotifyDNSResolution : public Runnable {
 
 static StaticRefPtr<DNSServiceWrapper> gDNSServiceWrapper;
 
-NS_IMPL_ISUPPORTS(DNSServiceWrapper, nsIDNSService, nsPIDNSService)
+NS_IMPL_ISUPPORTS(DNSServiceWrapper, nsIDNSService, nsPIDNSService,
+                  nsIDNSService153)
 
 // static
-already_AddRefed<nsIDNSService> DNSServiceWrapper::GetSingleton() {
+already_AddRefed<nsIDNSService153> DNSServiceWrapper::GetSingleton() {
   if (!gDNSServiceWrapper) {
     gDNSServiceWrapper = new DNSServiceWrapper();
     // Not strictly needed, but simple and avoids bypassing lock-checking
@@ -693,7 +711,7 @@ void DNSServiceWrapper::SwitchToBackupDNSService() {
       gDNSServiceWrapper->mDNSServiceInUse);
 }
 
-nsIDNSService* DNSServiceWrapper::DNSService() {
+nsIDNSService153* DNSServiceWrapper::DNSService() {
   MOZ_ASSERT(XRE_IsParentProcess());
 
   MutexAutoLock lock(mLock);
@@ -709,7 +727,8 @@ nsPIDNSService* DNSServiceWrapper::PIDNSService() {
 
 //-----------------------------------------------------------------------------
 NS_IMPL_ISUPPORTS_INHERITED(nsDNSService, DNSServiceBase, nsIDNSService,
-                            nsPIDNSService, nsIMemoryReporter)
+                            nsPIDNSService, nsIDNSService153,
+                            nsIMemoryReporter)
 
 /******************************************************************************
  * nsDNSService impl:
@@ -719,12 +738,12 @@ static StaticRefPtr<nsDNSService> gDNSService;
 static Atomic<bool> gInited(false);
 
 // Note: be careful of races!  Called from multiple threads
-already_AddRefed<nsIDNSService> GetOrInitDNSService() {
+already_AddRefed<nsIDNSService153> GetOrInitDNSService() {
   if (gInited) {
     return nsDNSService::GetXPCOMSingleton();
   }
 
-  nsCOMPtr<nsIDNSService> dns = nullptr;
+  nsCOMPtr<nsIDNSService153> dns = nullptr;
   auto initTask = [&dns]() {
     // In case someone inited it while we were waiting
     if (gInited) {
@@ -749,8 +768,8 @@ already_AddRefed<nsIDNSService> GetOrInitDNSService() {
   return dns.forget();
 }
 
-already_AddRefed<nsIDNSService> nsDNSService::GetXPCOMSingleton() {
-  auto getDNSHelper = []() -> already_AddRefed<nsIDNSService> {
+already_AddRefed<nsIDNSService153> nsDNSService::GetXPCOMSingleton() {
+  auto getDNSHelper = []() -> already_AddRefed<nsIDNSService153> {
     if (nsIOService::UseSocketProcess()) {
       if (XRE_IsSocketProcess()) {
         return GetSingleton();
@@ -782,7 +801,7 @@ already_AddRefed<nsIDNSService> nsDNSService::GetXPCOMSingleton() {
     return getDNSHelper();
   }
 
-  nsCOMPtr<nsIDNSService> dns = getDNSHelper();
+  nsCOMPtr<nsIDNSService153> dns = getDNSHelper();
   if (dns) {
     gInited = true;
   }
@@ -1018,7 +1037,7 @@ bool nsDNSService::IsLocalDomain(const nsACString& aHostname) const {
 }
 
 nsresult nsDNSService::AsyncResolveInternal(
-    const nsACString& aHostname, uint16_t type, nsIDNSService::DNSFlags flags,
+    const nsACString& aHostname, uint16_t type, nsIDNSService153::DNSFlags flags,
     nsIDNSAdditionalInfo* aInfo, nsIDNSListener* aListener,
     nsIEventTarget* target_, const OriginAttributes& aOriginAttributes,
     nsICancelable** result) {
@@ -1031,7 +1050,7 @@ nsresult nsDNSService::AsyncResolveInternal(
   {
     MutexAutoLock lock(mLock);
 
-    if (mDisablePrefetch && (flags & RESOLVE_SPECULATE)) {
+    if (mDisablePrefetch && (flags & nsIDNSService153::RESOLVE_SPECULATE)) {
       return NS_ERROR_DNS_LOOKUP_QUEUE_FULL;
     }
 
@@ -1068,7 +1087,7 @@ nsresult nsDNSService::AsyncResolveInternal(
 
   if (GetOffline() && (!StaticPrefs::network_dns_offline_localhost() ||
                        !hostname.LowerCaseEqualsASCII("localhost"))) {
-    flags |= RESOLVE_OFFLINE;
+    flags |= nsIDNSService153::RESOLVE_OFFLINE;
   }
 
   // make sure JS callers get notification on the main thread
@@ -1095,7 +1114,7 @@ nsresult nsDNSService::AsyncResolveInternal(
   if (type == RESOLVE_TYPE_HTTPSSVC && mHasMockHTTPSRRDomainSet) {
     MutexAutoLock lock(mLock);
     if (req->mHost == mMockHTTPSRRDomain) {
-      flags |= nsIDNSService::RESOLVE_CREATE_MOCK_HTTPS_RR;
+      flags |= nsIDNSService153::RESOLVE_CREATE_MOCK_HTTPS_RR;
     }
   }
 
@@ -1107,7 +1126,7 @@ nsresult nsDNSService::AsyncResolveInternal(
 }
 
 nsresult nsDNSService::CancelAsyncResolveInternal(
-    const nsACString& aHostname, uint16_t aType, nsIDNSService::DNSFlags aFlags,
+    const nsACString& aHostname, uint16_t aType, nsIDNSService153::DNSFlags aFlags,
     nsIDNSAdditionalInfo* aInfo, nsIDNSListener* aListener, nsresult aReason,
     const OriginAttributes& aOriginAttributes) {
   // grab reference to global host resolver and IDN service.  beware
@@ -1117,7 +1136,7 @@ nsresult nsDNSService::CancelAsyncResolveInternal(
   {
     MutexAutoLock lock(mLock);
 
-    if (mDisablePrefetch && (aFlags & RESOLVE_SPECULATE)) {
+    if (mDisablePrefetch && (aFlags & nsIDNSService153::RESOLVE_SPECULATE)) {
       return NS_ERROR_DNS_LOOKUP_QUEUE_FULL;
     }
 
@@ -1144,8 +1163,8 @@ nsresult nsDNSService::CancelAsyncResolveInternal(
 
 NS_IMETHODIMP
 nsDNSService::AsyncResolve(const nsACString& aHostname,
-                           nsIDNSService::ResolveType aType,
-                           nsIDNSService::DNSFlags flags,
+                           nsIDNSService153::ResolveType aType,
+                           nsIDNSService153::DNSFlags flags,
                            nsIDNSAdditionalInfo* aInfo,
                            nsIDNSListener* listener, nsIEventTarget* target_,
                            JS::Handle<JS::Value> aOriginAttributes,
@@ -1166,8 +1185,8 @@ nsDNSService::AsyncResolve(const nsACString& aHostname,
 
 NS_IMETHODIMP
 nsDNSService::AsyncResolveNative(
-    const nsACString& aHostname, nsIDNSService::ResolveType aType,
-    nsIDNSService::DNSFlags flags, nsIDNSAdditionalInfo* aInfo,
+    const nsACString& aHostname, nsIDNSService153::ResolveType aType,
+    nsIDNSService153::DNSFlags flags, nsIDNSAdditionalInfo* aInfo,
     nsIDNSListener* aListener, nsIEventTarget* target_,
     const OriginAttributes& aOriginAttributes, nsICancelable** result) {
   return AsyncResolveInternal(aHostname, aType, flags, aInfo, aListener,
@@ -1184,8 +1203,8 @@ nsDNSService::NewAdditionalInfo(const nsACString& aTrrURL, int32_t aPort,
 
 NS_IMETHODIMP
 nsDNSService::CancelAsyncResolve(const nsACString& aHostname,
-                                 nsIDNSService::ResolveType aType,
-                                 nsIDNSService::DNSFlags aFlags,
+                                 nsIDNSService153::ResolveType aType,
+                                 nsIDNSService153::DNSFlags aFlags,
                                  nsIDNSAdditionalInfo* aInfo,
                                  nsIDNSListener* aListener, nsresult aReason,
                                  JS::Handle<JS::Value> aOriginAttributes,
@@ -1204,8 +1223,8 @@ nsDNSService::CancelAsyncResolve(const nsACString& aHostname,
 
 NS_IMETHODIMP
 nsDNSService::CancelAsyncResolveNative(
-    const nsACString& aHostname, nsIDNSService::ResolveType aType,
-    nsIDNSService::DNSFlags aFlags, nsIDNSAdditionalInfo* aInfo,
+    const nsACString& aHostname, nsIDNSService153::ResolveType aType,
+    nsIDNSService153::DNSFlags aFlags, nsIDNSAdditionalInfo* aInfo,
     nsIDNSListener* aListener, nsresult aReason,
     const OriginAttributes& aOriginAttributes) {
   return CancelAsyncResolveInternal(aHostname, aType, aFlags, aInfo, aListener,
@@ -1214,7 +1233,7 @@ nsDNSService::CancelAsyncResolveNative(
 
 NS_IMETHODIMP
 nsDNSService::Resolve(const nsACString& aHostname,
-                      nsIDNSService::DNSFlags flags,
+                      nsIDNSService153::DNSFlags flags,
                       JS::Handle<JS::Value> aOriginAttributes, JSContext* aCx,
                       uint8_t aArgc, nsIDNSRecord** result) {
   OriginAttributes attrs;
@@ -1230,13 +1249,13 @@ nsDNSService::Resolve(const nsACString& aHostname,
 
 NS_IMETHODIMP
 nsDNSService::ResolveNative(const nsACString& aHostname,
-                            nsIDNSService::DNSFlags flags,
+                            nsIDNSService153::DNSFlags flags,
                             const OriginAttributes& aOriginAttributes,
                             nsIDNSRecord** result) {
   // Synchronous resolution is not allowed on the main thread.
   // However, if RESOLVE_OFFLINE is set, we're only reading from the DNS cache,
   // so it's safe to allow this on the main thread.
-  if (NS_IsMainThread() && !(flags & nsIDNSService::RESOLVE_OFFLINE)) {
+  if (NS_IsMainThread() && !(flags & nsIDNSService153::RESOLVE_OFFLINE)) {
     return NS_ERROR_NOT_AVAILABLE;
   }
 
@@ -1244,13 +1263,60 @@ nsDNSService::ResolveNative(const nsACString& aHostname,
 }
 
 nsresult nsDNSService::DeprecatedSyncResolve(
-    const nsACString& aHostname, nsIDNSService::DNSFlags flags,
+    const nsACString& aHostname, nsIDNSService153::DNSFlags flags,
     const OriginAttributes& aOriginAttributes, nsIDNSRecord** result) {
   return ResolveInternal(aHostname, flags, aOriginAttributes, result);
 }
 
+// 52 nsIDNSService: no record type, resolver info or origin attributes.
+NS_IMETHODIMP
+nsDNSService::AsyncResolve(const nsACString& aHostName, uint32_t aFlags,
+                           nsIDNSListener* aListener,
+                           nsIEventTarget* aListenerTarget,
+                           nsICancelable** _retval) {
+  return AsyncResolveInternal(
+      aHostName, nsIDNSService153::RESOLVE_TYPE_DEFAULT, DNSFlagsFrom52(aFlags),
+      nullptr, aListener, aListenerTarget, OriginAttributes(), _retval);
+}
+
+NS_IMETHODIMP
+nsDNSService::CancelAsyncResolve(const nsACString& aHostName, uint32_t aFlags,
+                                 nsIDNSListener* aListener, nsresult aReason) {
+  return CancelAsyncResolveInternal(
+      aHostName, nsIDNSService153::RESOLVE_TYPE_DEFAULT, DNSFlagsFrom52(aFlags),
+      nullptr, aListener, aReason, OriginAttributes());
+}
+
+// 52 allowed synchronous resolution on the main thread.
+NS_IMETHODIMP
+nsDNSService::Resolve(const nsACString& aHostName, uint32_t aFlags,
+                      nsIDNSRecord** _retval) {
+  return ResolveInternal(aHostName, DNSFlagsFrom52(aFlags), OriginAttributes(),
+                         _retval);
+}
+
+// The network interface only mattered on Gonk.
+NS_IMETHODIMP
+nsDNSService::AsyncResolveExtended(const nsACString& aHostName,
+                                   uint32_t aFlags,
+                                   const nsACString& aNetworkInterface,
+                                   nsIDNSListener* aListener,
+                                   nsIEventTarget* aListenerTarget,
+                                   nsICancelable** _retval) {
+  return AsyncResolve(aHostName, aFlags, aListener, aListenerTarget, _retval);
+}
+
+NS_IMETHODIMP
+nsDNSService::CancelAsyncResolveExtended(const nsACString& aHostName,
+                                         uint32_t aFlags,
+                                         const nsACString& aNetworkInterface,
+                                         nsIDNSListener* aListener,
+                                         nsresult aReason) {
+  return CancelAsyncResolve(aHostName, aFlags, aListener, aReason);
+}
+
 nsresult nsDNSService::ResolveInternal(
-    const nsACString& aHostname, nsIDNSService::DNSFlags flags,
+    const nsACString& aHostname, nsIDNSService153::DNSFlags flags,
     const OriginAttributes& aOriginAttributes, nsIDNSRecord** result) {
   // grab reference to global host resolver and IDN service.  beware
   // simultaneous shutdown!!
@@ -1276,7 +1342,7 @@ nsresult nsDNSService::ResolveInternal(
 
   if (GetOffline() && (!StaticPrefs::network_dns_offline_localhost() ||
                        !hostname.LowerCaseEqualsASCII("localhost"))) {
-    flags |= RESOLVE_OFFLINE;
+    flags |= nsIDNSService153::RESOLVE_OFFLINE;
   }
 
   if (DNSForbiddenByActiveProxy(aHostname, flags)) {
@@ -1285,7 +1351,7 @@ nsresult nsDNSService::ResolveInternal(
 
   //  Since RESOLVE_OFFLINE is set, we can use DNSCacheRequest to retrieve the
   //  cached result directly.
-  if (flags & RESOLVE_OFFLINE) {
+  if (flags & nsIDNSService153::RESOLVE_OFFLINE) {
     RefPtr<DNSCacheRequest> req = new DNSCacheRequest();
     uint16_t af = GetAFForLookup(hostname, flags);
     rv = res->ResolveHost(hostname, ""_ns, -1, RESOLVE_TYPE_DEFAULT,
@@ -1384,9 +1450,9 @@ nsDNSService::Observe(nsISupports* subject, const char* topic,
 }
 
 uint16_t nsDNSService::GetAFForLookup(const nsACString& host,
-                                      nsIDNSService::DNSFlags flags) {
+                                      nsIDNSService153::DNSFlags flags) {
   if (StaticPrefs::network_dns_disableIPv6() ||
-      (flags & RESOLVE_DISABLE_IPV6)) {
+      (flags & nsIDNSService153::RESOLVE_DISABLE_IPV6)) {
     return PR_AF_INET;
   }
 
@@ -1438,7 +1504,7 @@ uint16_t nsDNSService::GetAFForLookup(const nsACString& host,
     } while (*end);
   }
 
-  if ((af != PR_AF_INET) && (flags & RESOLVE_DISABLE_IPV4)) {
+  if ((af != PR_AF_INET) && (flags & nsIDNSService153::RESOLVE_DISABLE_IPV4)) {
     af = PR_AF_INET6;
   }
 
@@ -1513,8 +1579,8 @@ nsDNSService::GetCurrentTrrURI(nsACString& aURI) {
 }
 
 NS_IMETHODIMP
-nsDNSService::GetCurrentTrrMode(nsIDNSService::ResolverMode* aMode) {
-  *aMode = nsIDNSService::MODE_NATIVEONLY;  // The default mode.
+nsDNSService::GetCurrentTrrMode(nsIDNSService153::ResolverMode* aMode) {
+  *aMode = nsIDNSService153::MODE_NATIVEONLY;  // The default mode.
   if (mTrrService) {
     *aMode = mTrrService->Mode();
   }

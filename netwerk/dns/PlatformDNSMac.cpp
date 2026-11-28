@@ -101,7 +101,7 @@ void QueryCallback(DNSServiceRef aSDRef, DNSServiceFlags aFlags,
 }
 
 nsresult ResolveHTTPSRecordImpl(const nsACString& aHost,
-                                nsIDNSService::DNSFlags aFlags,
+                                nsIDNSService153::DNSFlags aFlags,
                                 TypeRecordResultType& aResult, uint32_t& aTTL) {
   nsAutoCString host(aHost);
   nsAutoCString cname;

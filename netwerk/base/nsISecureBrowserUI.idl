@@ -5,10 +5,25 @@
 
 #include "nsISupports.idl"
 
+interface mozIDOMWindowProxy;
+interface nsIDocShell;
 interface nsITransportSecurityInfo;
 
-[scriptable, builtinclass, uuid(718c662a-f810-4a80-a6c9-0b1810ecade2)]
+[scriptable, uuid(718c662a-f810-4a80-a6c9-0b1810ecade2)]
 interface nsISecureBrowserUI : nsISupports
+{
+    void init(in mozIDOMWindowProxy window);
+    void setDocShell(in nsIDocShell docShell);
+
+    readonly attribute unsigned long state;
+};
+
+/**
+ * nsISecureBrowserUI as later versions declare it, owned by the top-level
+ * CanonicalBrowsingContext, with isSecureContext and secInfo.
+ */
+[scriptable, builtinclass, uuid(048439ac-7130-4aa0-8f90-80bee463a39e)]
+interface nsISecureBrowserUI153 : nsISupports
 {
     readonly attribute unsigned long state;
     readonly attribute boolean isSecureContext;

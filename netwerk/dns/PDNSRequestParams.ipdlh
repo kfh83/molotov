@@ -4,7 +4,7 @@
 
 using mozilla::net::NetAddr from "mozilla/net/DNS.h";
 using mozilla::net::IPCTypeRecord from "mozilla/net/DNSByTypeRecord.h";
-using nsIRequest::TRRMode from "nsIRequest.h";
+using nsIRequest153::TRRMode from "nsIRequest.h";
 using class mozilla::TimeStamp from "mozilla/TimeStamp.h";
 
 namespace mozilla {

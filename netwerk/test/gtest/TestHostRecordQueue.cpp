@@ -18,7 +18,7 @@ class MockHostRecord : public nsHostRecord {
 
   bool HasUsableResultInternal(
       const mozilla::TimeStamp& now,
-      nsIDNSService::DNSFlags queryFlags) const override {
+      nsIDNSService153::DNSFlags queryFlags) const override {
     return true;
   }
 
@@ -40,7 +40,7 @@ static RefPtr<nsHostRecord> CreateAndInsertMockRecord(
     nsRefPtrHashtable<nsGenericHashKey<nsHostKey>, nsHostRecord>& aDB,
     const char* hostName) {
   nsHostKey key(nsCString(hostName), ""_ns, 0,
-                nsIDNSService::RESOLVE_DEFAULT_FLAGS, 0, false, ""_ns);
+                nsIDNSService153::RESOLVE_DEFAULT_FLAGS, 0, false, ""_ns);
   return aDB.LookupOrInsertWith(key, [&] { return new MockHostRecord(key); });
 }
 

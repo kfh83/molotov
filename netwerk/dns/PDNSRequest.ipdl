@@ -10,7 +10,7 @@ include PDNSRequestParams;
 include "mozilla/net/NeckoMessageUtils.h";
 
 using mozilla::OriginAttributes from "mozilla/ipc/BackgroundUtils.h";
-using nsIDNSService::DNSFlags from "nsIDNSService.h";
+using nsIDNSService153::DNSFlags from "nsIDNSService.h";
 
 namespace mozilla {
 namespace net {

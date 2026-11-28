@@ -25,6 +25,26 @@ interface nsIRandomGenerator : nsISupports {
    */
   void generateRandomBytes(in unsigned long aLength,
                            [retval, array, size_is(aLength)] out octet aBuffer);
+};
+
+/**
+ * nsIRandomGenerator as later versions declare it, with
+ * generateRandomBytesInto.
+ *
+ * @threadsafe
+ */
+[scriptable, uuid(b7b8d765-d30a-45d9-9fff-400a7c95cb0f)]
+interface nsIRandomGenerator153 : nsISupports {
+  /**
+   * Generates the specified amount of random bytes.
+   *
+   * @param aLength
+   *        The length of the data to generate.
+   * @param aBuffer
+   *        A buffer that contains random bytes of size aLength.
+   */
+  void generateRandomBytes(in unsigned long aLength,
+                           [retval, array, size_is(aLength)] out octet aBuffer);
 
   /**
    * Fills aBuffer with random bytes.

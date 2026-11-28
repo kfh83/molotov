@@ -56,17 +56,17 @@ function getBadProxyPort() {
 
 function registerProxy() {
   let pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
-    Ci.nsIProtocolProxyService
+    Ci.nsIProtocolProxyService153
   );
 
   const proxyFilter = {
-    applyFilter(uri, defaultProxyInfo, callback) {
+    applyFilter153(uri, defaultProxyInfo, callback) {
       if (
         proxy_info &&
         uri.host == PingServer.host &&
         uri.port == PingServer.port
       ) {
-        let proxyInfo = pps.newProxyInfo(
+        let proxyInfo = pps.newProxyInfo153(
           proxy_info.type,
           proxy_info.host,
           proxy_info.port,
@@ -76,7 +76,8 @@ function registerProxy() {
           4096,
           null
         );
-        proxyInfo.sourceId = proxy_info.sourceId;
+        proxyInfo.QueryInterface(Ci.nsIProxyInfo153).sourceId =
+          proxy_info.sourceId;
         callback.onProxyFilterResult(proxyInfo);
       } else {
         callback.onProxyFilterResult(defaultProxyInfo);
@@ -84,9 +85,9 @@ function registerProxy() {
     },
   };
 
-  pps.registerFilter(proxyFilter, 0);
+  pps.registerFilter153(proxyFilter, 0);
   registerCleanupFunction(() => {
-    pps.unregisterFilter(proxyFilter);
+    pps.unregisterFilter153(proxyFilter);
   });
 }
 

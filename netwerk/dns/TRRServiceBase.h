@@ -29,7 +29,7 @@ class TRRServiceBase : public nsIProxyConfigChangedCallback {
   NS_DECL_THREADSAFE_ISUPPORTS
 
   TRRServiceBase();
-  nsIDNSService::ResolverMode Mode() { return mMode; }
+  nsIDNSService153::ResolverMode Mode() { return mMode; }
   virtual void GetURI(nsACString& result) = 0;
   already_AddRefed<nsHttpConnectionInfo> TRRConnectionInfo();
   // Called to initialize the connection info. Once the connection info is
@@ -83,8 +83,8 @@ class TRRServiceBase : public nsIProxyConfigChangedCallback {
   nsCString mDefaultURIPref;
   nsCString mOHTTPURIPref;
 
-  Atomic<nsIDNSService::ResolverMode, Relaxed> mMode{
-      nsIDNSService::MODE_NATIVEONLY};
+  Atomic<nsIDNSService153::ResolverMode, Relaxed> mMode{
+      nsIDNSService153::MODE_NATIVEONLY};
   Atomic<bool, Relaxed> mURISetByDetection{false};
   Atomic<bool, Relaxed> mTRRConnectionInfoInited{false};
   DataMutex<RefPtr<nsHttpConnectionInfo>> mDefaultTRRConnectionInfo;

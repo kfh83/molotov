@@ -8,9 +8,9 @@ const kAboutPagesRegistered = BrowserTestUtils.registerAboutPage(
   kChildPage,
   Ci.nsIAboutModule.ALLOW_SCRIPT |
     Ci.nsIAboutModule.URI_MUST_LOAD_IN_CHILD |
-    Ci.nsIAboutModule.URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS |
+    Ci.nsIAboutModule153.URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS |
     Ci.nsIAboutModule.URI_SAFE_FOR_UNTRUSTED_CONTENT |
-    Ci.nsIAboutModule.IS_SECURE_CHROME_UI
+    Ci.nsIAboutModule153.IS_SECURE_CHROME_UI
 );
 
 add_task(async function test_principal_click() {

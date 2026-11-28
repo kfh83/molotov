@@ -20,10 +20,18 @@ namespace net {
 
 class nsSocketTransportService;
 
-class nsUDPSocket final : public nsASocketHandler, public nsIUDPSocket {
+class nsUDPSocket final : public nsASocketHandler,
+                          public nsIUDPSocket,
+                          public nsIUDPSocket153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIUDPSOCKET
+  NS_DECL_NSIUDPSOCKET153
+  // 52 nsIUDPSocket members with pointer/length buffers.
+  NS_IMETHOD Send(const nsACString& aHost, uint16_t aPort,
+                  const uint8_t* aData, uint32_t aDataLength,
+                  uint32_t* _retval) override;
+  NS_IMETHOD SendWithAddr(nsINetAddr* aAddr, const uint8_t* aData,
+                          uint32_t aDataLength, uint32_t* _retval) override;
 
   // nsASocketHandler methods:
   virtual void OnSocketReady(PRFileDesc* fd, int16_t outFlags) override;

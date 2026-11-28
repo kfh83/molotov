@@ -192,10 +192,10 @@ let reconciler;
 
 const proxyService = Cc[
   "@mozilla.org/network/protocol-proxy-service;1"
-].getService(Ci.nsIProtocolProxyService);
+].getService(Ci.nsIProtocolProxyService153);
 
 const proxyFilter = {
-  proxyInfo: proxyService.newProxyInfo(
+  proxyInfo: proxyService.newProxyInfo153(
     "http",
     "localhost",
     HTTP_PORT,
@@ -206,7 +206,7 @@ const proxyFilter = {
     null
   ),
 
-  applyFilter(channel, defaultProxyInfo, callback) {
+  applyFilter153(channel, defaultProxyInfo, callback) {
     if (channel.URI.host === "example.com") {
       callback.onProxyFilterResult(this.proxyInfo);
     } else {
@@ -215,9 +215,9 @@ const proxyFilter = {
   },
 };
 
-proxyService.registerChannelFilter(proxyFilter, 0);
+proxyService.registerChannelFilter153(proxyFilter, 0);
 registerCleanupFunction(() => {
-  proxyService.unregisterChannelFilter(proxyFilter);
+  proxyService.unregisterChannelFilter153(proxyFilter);
 });
 
 /**

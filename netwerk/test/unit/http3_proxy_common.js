@@ -40,7 +40,9 @@ function channelOpenPromise(chan, flags) {
   });
 }
 
-let pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService();
+let pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
+  Ci.nsIProtocolProxyService153
+);
 let proxyHost;
 let proxyPort;
 let noResponsePort;
@@ -81,7 +83,7 @@ async function setup_http3_proxy() {
     "/.well-known/masque/udp/{target_host}/{target_port}/",
     proxyAuth
   );
-  pps.registerFilter(proxyFilter, 10);
+  pps.registerFilter153(proxyFilter, 10);
 
   registerCleanupFunction(() => {
     Services.prefs.clearUserPref("network.proxy.allow_hijacking_localhost");
@@ -352,7 +354,7 @@ async function test_connect_udp() {
 
 async function test_http_connect_fallback() {
   info("Running test_http_connect_fallback");
-  pps.unregisterFilter(proxyFilter);
+  pps.unregisterFilter153(proxyFilter);
 
   Services.prefs.setCharPref(
     "network.http.http3.alt-svc-mapping-for-testing",
@@ -389,7 +391,7 @@ async function test_http_connect_fallback() {
     "/.well-known/masque/udp/{target_host}/{target_port}/",
     proxyAuth
   );
-  pps.registerFilter(filter, 10);
+  pps.registerFilter153(filter, 10);
 
   registerCleanupFunction(async () => {
     await proxy.stop();
@@ -431,7 +433,7 @@ async function test_http_connect_fallback() {
   Assert.equal(req.responseStatus, 200);
 
   await proxy.stop();
-  pps.unregisterFilter(filter);
+  pps.unregisterFilter153(filter);
   await server.stop();
 }
 
@@ -505,7 +507,7 @@ async function test_inner_connection_fallback(ServerClass) {
   info(`h3Port = ${h3Port}`);
 
   // Register the connect-udp proxy.
-  pps.registerFilter(proxyFilter, 10);
+  pps.registerFilter153(proxyFilter, 10);
 
   let httpsProxy = new NodeHTTP2ProxyServer();
   await httpsProxy.startWithoutProxyFilter(proxyPort);
@@ -556,7 +558,7 @@ async function test_inner_connection_fallback(ServerClass) {
   await server.stop();
   await httpsProxy.stop();
 
-  pps.unregisterFilter(proxyFilter);
+  pps.unregisterFilter153(proxyFilter);
 }
 
 const CC = Components.Constructor;
@@ -641,7 +643,7 @@ async function test_http_connect_only() {
     await echo.stop();
   });
 
-  pps.registerFilter(proxyFilter, 10);
+  pps.registerFilter153(proxyFilter, 10);
 
   const TEST_DATA = "HelloWorld";
   const { upgradeListener, connectHandler } = createUpgradeHandlers({
@@ -669,7 +671,7 @@ async function test_http_connect_only() {
 
 async function test_https_connect_only() {
   info("Running test_http_connect_only");
-  pps.unregisterFilter(proxyFilter);
+  pps.unregisterFilter153(proxyFilter);
 
   let echo = new NodeTLSEchoServer();
   await echo.start();
@@ -677,7 +679,7 @@ async function test_https_connect_only() {
     await echo.stop();
   });
 
-  pps.registerFilter(proxyFilter, 10);
+  pps.registerFilter153(proxyFilter, 10);
 
   const TEST_DATA = "HelloWorld";
   const { upgradeListener, connectHandler } = createUpgradeHandlers({

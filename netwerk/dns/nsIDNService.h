@@ -23,10 +23,15 @@ namespace mozilla::net {
 enum ScriptCombo : int32_t;
 }
 
-class nsIDNService final : public nsIIDNService {
+class nsIDNService final : public nsIIDNService, public nsIIDNService153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIIDNSERVICE
+  NS_DECL_NSIIDNSERVICE153
+  // 52 nsIIDNService members not shared with nsIIDNService153.
+  NS_IMETHOD IsACE(const nsACString& input, bool* _retval) override;
+  NS_IMETHOD Normalize(const nsACString& input, nsACString& _retval) override;
+  NS_IMETHOD ConvertToDisplayIDN(const nsACString& input, bool* isASCII,
+                                 nsACString& _retval) override;
 
   nsIDNService();
 

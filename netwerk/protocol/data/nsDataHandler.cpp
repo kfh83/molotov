@@ -19,7 +19,10 @@ using namespace mozilla;
 
 ////////////////////////////////////////////////////////////////////////////////
 
-NS_IMPL_ISUPPORTS(nsDataHandler, nsIProtocolHandler, nsISupportsWeakReference)
+NS_IMPL_ISUPPORTS(nsDataHandler, nsIProtocolHandler, nsIProtocolHandler153,
+                  nsISupportsWeakReference)
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS(nsDataHandler)
 
 nsresult nsDataHandler::Create(const nsIID& aIID, void** aResult) {
   RefPtr<nsDataHandler> ph = new nsDataHandler();

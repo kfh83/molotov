@@ -18,11 +18,13 @@ namespace mozilla {
 namespace net {
 
 class nsStreamTransportService final : public nsIStreamTransportService,
+                                       public nsIStreamTransportService153,
                                        public nsIEventTarget153,
                                        public nsIObserver {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSISTREAMTRANSPORTSERVICE
+  NS_DECL_NSISTREAMTRANSPORTSERVICE153
   NS_DECL_NSIEVENTTARGET_FULL
   NS_DECL_NSIOBSERVER
 

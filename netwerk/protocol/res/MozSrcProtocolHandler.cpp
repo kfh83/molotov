@@ -15,9 +15,19 @@ namespace mozilla {
 namespace net {
 
 NS_IMPL_QUERY_INTERFACE(MozSrcProtocolHandler, nsISubstitutingProtocolHandler,
-                        nsIProtocolHandler, nsISupportsWeakReference)
+                        nsISubstitutingProtocolHandler153, nsIProtocolHandler,
+                        nsIProtocolHandler153, nsISupportsWeakReference)
 NS_IMPL_ADDREF_INHERITED(MozSrcProtocolHandler, SubstitutingProtocolHandler)
 NS_IMPL_RELEASE_INHERITED(MozSrcProtocolHandler, SubstitutingProtocolHandler)
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS_EXCEPT_NEWURI(MozSrcProtocolHandler)
+
+NS_IMETHODIMP
+MozSrcProtocolHandler::NewURI(const nsACString& aSpec, const char* aCharset,
+                              nsIURI* aBaseURI, nsIURI** aResult) {
+  return SubstitutingProtocolHandler::NewURI(aSpec, aCharset, aBaseURI,
+                                             aResult);
+}
 
 mozilla::StaticMutex MozSrcProtocolHandler::sMutex;
 mozilla::StaticRefPtr<MozSrcProtocolHandler> MozSrcProtocolHandler::sSingleton;

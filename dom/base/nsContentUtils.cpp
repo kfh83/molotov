@@ -1220,7 +1220,7 @@ mozilla::EventClassID nsContentUtils::GetEventClassIDFromMessage(
 bool nsContentUtils::IsExternalProtocol(nsIURI* aURI) {
   bool doesNotReturnData = false;
   nsresult rv = NS_URIChainHasFlags(
-      aURI, nsIProtocolHandler::URI_DOES_NOT_RETURN_DATA, &doesNotReturnData);
+      aURI, nsIProtocolHandler153::URI_DOES_NOT_RETURN_DATA, &doesNotReturnData);
   return NS_SUCCEEDED(rv) && doesNotReturnData;
 }
 
@@ -2504,15 +2504,15 @@ bool nsContentUtils::IsAbsoluteURL(const nsACString& aURL) {
   }
 
   nsresult rv = NS_OK;
-  nsCOMPtr<nsIIOService> io = mozilla::components::IO::Service(&rv);
+  nsCOMPtr<nsIIOService153> io = mozilla::components::IO::Service(&rv);
   MOZ_DIAGNOSTIC_ASSERT(NS_SUCCEEDED(rv));
   if (NS_FAILED(rv)) {
     return false;
   }
 
   uint32_t flags;
-  if (NS_SUCCEEDED(io->GetProtocolFlags(scheme.get(), &flags))) {
-    return flags & nsIProtocolHandler::URI_NORELATIVE;
+  if (NS_SUCCEEDED(io->GetProtocolFlags153(scheme.get(), &flags))) {
+    return flags & nsIProtocolHandler153::URI_NORELATIVE;
   }
 
   return false;
@@ -5148,7 +5148,7 @@ static bool TestSitePerm(nsIPrincipal* aPrincipal, const nsACString& aType,
     return aPerm != nsIPermissionManager::ALLOW_ACTION;
   }
 
-  nsCOMPtr<nsIPermissionManager> permMgr =
+  nsCOMPtr<nsIPermissionManager153> permMgr =
       components::PermissionManager::Service();
   NS_ENSURE_TRUE(permMgr, false);
 
@@ -5194,7 +5194,7 @@ bool nsContentUtils::HasSitePerm(nsIPrincipal* aPrincipal,
     return false;
   }
 
-  nsCOMPtr<nsIPermissionManager> permMgr =
+  nsCOMPtr<nsIPermissionManager153> permMgr =
       components::PermissionManager::Service();
   NS_ENSURE_TRUE(permMgr, false);
 
@@ -7559,12 +7559,12 @@ bool nsContentUtils::CheckForSubFrameDrop(nsIDragSession* aDragSession,
 /* static */
 bool nsContentUtils::URIIsLocalFile(nsIURI* aURI) {
   bool isFile;
-  nsCOMPtr<nsINetUtil> util = mozilla::components::IO::Service();
+  nsCOMPtr<nsINetUtil153> util = mozilla::components::IO::Service();
 
   // Important: we do NOT test the entire URI chain here!
   return util &&
-         NS_SUCCEEDED(util->ProtocolHasFlags(
-             aURI, nsIProtocolHandler::URI_IS_LOCAL_FILE, &isFile)) &&
+         NS_SUCCEEDED(util->ProtocolHasFlags153(
+             aURI, nsIProtocolHandler153::URI_IS_LOCAL_FILE, &isFile)) &&
          isFile;
 }
 
@@ -7849,10 +7849,10 @@ nsresult nsContentUtils::GetWebExposedOriginSerialization(nsIURI* aURI,
   // We make an exception for "ftp" since we don't have a protocol handler
   // for this scheme
   uint32_t flags = 0;
-  nsCOMPtr<nsIIOService> io = mozilla::components::IO::Service(&rv);
+  nsCOMPtr<nsIIOService153> io = mozilla::components::IO::Service(&rv);
   if (!scheme.Equals("ftp") && NS_SUCCEEDED(rv) &&
-      NS_SUCCEEDED(io->GetProtocolFlags(scheme.get(), &flags))) {
-    if (!(flags & nsIProtocolHandler::URI_HAS_WEB_EXPOSED_ORIGIN)) {
+      NS_SUCCEEDED(io->GetProtocolFlags153(scheme.get(), &flags))) {
+    if (!(flags & nsIProtocolHandler153::URI_HAS_WEB_EXPOSED_ORIGIN)) {
       aOrigin.AssignLiteral("null");
       return NS_OK;
     }
@@ -8408,7 +8408,7 @@ nsresult nsContentUtils::URIInheritsSecurityContext(nsIURI* aURI,
   // Note: about:blank URIs do NOT inherit the security context from the
   // current document, which is what this function tests for...
   return NS_URIChainHasFlags(
-      aURI, nsIProtocolHandler::URI_INHERITS_SECURITY_CONTEXT, aResult);
+      aURI, nsIProtocolHandler153::URI_INHERITS_SECURITY_CONTEXT, aResult);
 }
 
 // static

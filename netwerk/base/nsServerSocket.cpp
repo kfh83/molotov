@@ -236,7 +236,7 @@ void nsServerSocket::KeepWhenOffline(bool* aKeepWhenOffline) {
 // nsServerSocket::nsISupports
 //-----------------------------------------------------------------------------
 
-NS_IMPL_ISUPPORTS(nsServerSocket, nsIServerSocket)
+NS_IMPL_ISUPPORTS(nsServerSocket, nsIServerSocket, nsIServerSocket153)
 
 //-----------------------------------------------------------------------------
 // nsServerSocket::nsIServerSocket
@@ -244,7 +244,8 @@ NS_IMPL_ISUPPORTS(nsServerSocket, nsIServerSocket)
 
 NS_IMETHODIMP
 nsServerSocket::Init(int32_t aPort, bool aLoopbackOnly, int32_t aBackLog) {
-  return InitSpecialConnection(aPort, aLoopbackOnly ? LoopbackOnly : 0,
+  return InitSpecialConnection(aPort,
+                               aLoopbackOnly ? nsIServerSocket::LoopbackOnly : 0,
                                aBackLog);
 }
 

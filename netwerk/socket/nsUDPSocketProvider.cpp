@@ -8,7 +8,7 @@
 
 using mozilla::OriginAttributes;
 
-NS_IMPL_ISUPPORTS(nsUDPSocketProvider, nsISocketProvider)
+NS_IMPL_ISUPPORTS(nsUDPSocketProvider, nsISocketProvider, nsISocketProvider153)
 
 NS_IMETHODIMP
 nsUDPSocketProvider::NewSocket(int32_t aFamily, const char* aHost,

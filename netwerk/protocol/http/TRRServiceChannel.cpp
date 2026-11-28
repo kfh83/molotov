@@ -729,9 +729,9 @@ void TRRServiceChannel::MaybeStartDNSPrefetch() {
   OriginAttributes originAttributes;
   mDNSPrefetch = new nsDNSPrefetch(mURI, originAttributes,
                                    nsIRequest::GetTRRMode(), this, true);
-  nsIDNSService::DNSFlags dnsFlags = nsIDNSService::RESOLVE_DEFAULT_FLAGS;
+  nsIDNSService153::DNSFlags dnsFlags = nsIDNSService153::RESOLVE_DEFAULT_FLAGS;
   if (mCaps & NS_HTTP_REFRESH_DNS) {
-    dnsFlags |= nsIDNSService::RESOLVE_BYPASS_CACHE;
+    dnsFlags |= nsIDNSService153::RESOLVE_BYPASS_CACHE;
   }
   nsresult rv = mDNSPrefetch->PrefetchHigh(dnsFlags);
   NS_ENSURE_SUCCESS_VOID(rv);

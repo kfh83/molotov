@@ -18,7 +18,7 @@
 
 class nsDNSService;
 class nsIPrefBranch;
-class nsINetworkLinkService;
+class nsINetworkLinkService153;
 class nsIObserverService;
 
 namespace mozilla {
@@ -43,7 +43,7 @@ class TRRService : public TRRServiceBase,
 
   nsresult Init(bool aNativeHTTPSQueryEnabled);
   nsresult Start();
-  bool Enabled(nsIRequest::TRRMode aRequestMode = nsIRequest::TRR_DEFAULT_MODE);
+  bool Enabled(nsIRequest153::TRRMode aRequestMode = nsIRequest153::TRR_DEFAULT_MODE);
   bool IsConfirmed() { return mConfirmation.State() == CONFIRM_OK; }
   uint32_t ConfirmationState() { return mConfirmation.State(); }
 
@@ -67,7 +67,7 @@ class TRRService : public TRRServiceBase,
                             bool aPrivateBrowsing, bool aParentsToo);
   bool IsExcludedFromTRR(
       const nsACString& aHost,
-      nsIRequest::TRRMode aRequestMode = nsIRequest::TRR_DEFAULT_MODE);
+      nsIRequest153::TRRMode aRequestMode = nsIRequest153::TRR_DEFAULT_MODE);
 
   bool MaybeBootstrap(const nsACString& possible, nsACString& result);
   void RecordTRRStatus(TRR* aTrrRequest);
@@ -98,7 +98,7 @@ class TRRService : public TRRServiceBase,
   static const nsCString& ProviderKey();
   static void SetProviderDomain(const nsACString& aTRRDomain);
   // Only called when TRR mode changed.
-  static void SetCurrentTRRMode(nsIDNSService::ResolverMode aMode);
+  static void SetCurrentTRRMode(nsIDNSService153::ResolverMode aMode);
 
   void InitTRRConnectionInfo(bool aForceReinit = false) override;
 
@@ -117,7 +117,7 @@ class TRRService : public TRRServiceBase,
   // Exposed for testing purposes only
   static bool ReloadParentalControlsEnabled();
 
-  static bool CheckPlatformDNSStatus(nsINetworkLinkService* aLinkService);
+  static bool CheckPlatformDNSStatus(nsINetworkLinkService153* aLinkService);
 
   nsresult ReadPrefs(const char* name);
   void GetPrefBranch(nsIPrefBranch** result);
@@ -127,7 +127,7 @@ class TRRService : public TRRServiceBase,
   bool IsDomainBlocked(const nsACString& aHost, const nsACString& aOriginSuffix,
                        bool aPrivateBrowsing);
   bool IsExcludedFromTRR_unlocked(const nsACString& aHost,
-                                  nsIRequest::TRRMode aRequestMode)
+                                  nsIRequest153::TRRMode aRequestMode)
       MOZ_REQUIRES(mLock);
 
   void RebuildSuffixList(nsTArray<nsCString>&& aSuffixList);
@@ -379,7 +379,7 @@ class TRRService : public TRRServiceBase,
   // This is used to track whether a confirmation was triggered by a URI change,
   // so we don't trigger another one just because other prefs have changed.
   bool mConfirmationTriggered{false};
-  nsCOMPtr<nsINetworkLinkService> mLinkService;
+  nsCOMPtr<nsINetworkLinkService153> mLinkService;
 };
 
 }  // namespace net

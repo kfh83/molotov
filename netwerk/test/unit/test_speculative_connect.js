@@ -211,10 +211,10 @@ function test_localhost_https_speculative_connect() {
 function test_hostnames_resolving_to_addresses(host, next) {
   info(host);
   var sts = Cc["@mozilla.org/network/socket-transport-service;1"].getService(
-    Ci.nsISocketTransportService
+    Ci.nsISocketTransportService153
   );
   Assert.notEqual(typeof sts, undefined);
-  var transport = sts.createTransport([], host, 80, null, null);
+  var transport = sts.createTransport153([], host, 80, null, null);
   Assert.notEqual(typeof transport, undefined);
 
   transport.connectionFlags = Ci.nsISocketTransport.DISABLE_RFC1918;
@@ -286,16 +286,27 @@ function test_hostnames_resolving_to_local_addresses() {
 function test_proxies(proxyHost, next) {
   info("Proxy: " + proxyHost);
   var sts = Cc["@mozilla.org/network/socket-transport-service;1"].getService(
-    Ci.nsISocketTransportService
+    Ci.nsISocketTransportService153
   );
   Assert.notEqual(typeof sts, undefined);
-  var pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService();
+  var pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
+    Ci.nsIProtocolProxyService153
+  );
   Assert.notEqual(typeof pps, undefined);
 
-  var proxyInfo = pps.newProxyInfo("http", proxyHost, 8080, "", "", 0, 1, null);
+  var proxyInfo = pps.newProxyInfo153(
+    "http",
+    proxyHost,
+    8080,
+    "",
+    "",
+    0,
+    1,
+    null
+  );
   Assert.notEqual(typeof proxyInfo, undefined);
 
-  var transport = sts.createTransport([], "dummyHost", 80, proxyInfo, null);
+  var transport = sts.createTransport153([], "dummyHost", 80, proxyInfo, null);
   Assert.notEqual(typeof transport, undefined);
 
   transport.connectionFlags = Ci.nsISocketTransport.DISABLE_RFC1918;
@@ -364,13 +375,15 @@ class ProxyFilter {
     this._host = host;
     this._port = port;
     this._flags = flags;
-    this.QueryInterface = ChromeUtils.generateQI(["nsIProtocolProxyFilter"]);
+    this.QueryInterface = ChromeUtils.generateQI(["nsIProtocolProxyFilter153"]);
   }
-  applyFilter(uri, pi, cb) {
+  applyFilter153(uri, pi, cb) {
     const pps =
-      Cc["@mozilla.org/network/protocol-proxy-service;1"].getService();
+      Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
+        Ci.nsIProtocolProxyService153
+      );
     cb.onProxyFilterResult(
-      pps.newProxyInfo(
+      pps.newProxyInfo153(
         this._type,
         this._host,
         this._port,
@@ -386,8 +399,10 @@ class ProxyFilter {
 
 function test_speculative_connect_with_proxy_filter() {
   let filter = new ProxyFilter("https", "localhost", 80, 0);
-  let pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService();
-  pps.registerFilter(filter, 10);
+  let pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
+    Ci.nsIProtocolProxyService153
+  );
+  pps.registerFilter153(filter, 10);
   let URI = ios.newURI("https://not-exist-dommain.com");
   let principal = Services.scriptSecurityManager.createContentPrincipal(
     URI,
@@ -402,14 +417,16 @@ function test_speculative_connect_with_proxy_filter() {
     /NS_ERROR_FAILURE/,
     "speculativeConnect should throw when no callback is provided and a proxy filter is registered"
   );
-  pps.unregisterFilter(filter);
+  pps.unregisterFilter153(filter);
   next_test();
 }
 
 function test_speculative_connect_with_proxy_filter_and_callback() {
   let filter = new ProxyFilter("https", "localhost", 80, 0);
-  let pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService();
-  pps.registerFilter(filter, 10);
+  let pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
+    Ci.nsIProtocolProxyService153
+  );
+  pps.registerFilter153(filter, 10);
   let URI = ios.newURI("https://not-exist-dommain.com");
   let principal = Services.scriptSecurityManager.createContentPrincipal(
     URI,
@@ -431,7 +448,7 @@ function test_speculative_connect_with_proxy_filter_and_callback() {
     "speculativeConnect should succeed when callback is provided with proxy filter registered"
   );
 
-  pps.unregisterFilter(filter);
+  pps.unregisterFilter153(filter);
   next_test();
 }
 

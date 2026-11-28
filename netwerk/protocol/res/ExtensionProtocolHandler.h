@@ -16,12 +16,14 @@ namespace net {
 class ExtensionStreamGetter;
 
 class ExtensionProtocolHandler final : public nsISubstitutingProtocolHandler,
+                                       public nsISubstitutingProtocolHandler153,
                                        public SubstitutingProtocolHandler,
                                        public nsSupportsWeakReference {
  public:
   NS_DECL_ISUPPORTS_INHERITED
-  NS_FORWARD_NSIPROTOCOLHANDLER(SubstitutingProtocolHandler::)
-  NS_FORWARD_NSISUBSTITUTINGPROTOCOLHANDLER(SubstitutingProtocolHandler::)
+  NS_FORWARD_NSIPROTOCOLHANDLER153(SubstitutingProtocolHandler::)
+  NS_DECL_NSIPROTOCOLHANDLER_52ADAPTERS
+  NS_FORWARD_NSISUBSTITUTINGPROTOCOLHANDLER153(SubstitutingProtocolHandler::)
 
   static already_AddRefed<ExtensionProtocolHandler> GetSingleton();
 

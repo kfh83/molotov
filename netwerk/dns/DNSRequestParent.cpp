@@ -38,10 +38,10 @@ void DNSRequestHandler::DoAsyncResolve(const nsACString& hostname,
                                        const nsACString& trrServer,
                                        int32_t port, uint16_t type,
                                        const OriginAttributes& originAttributes,
-                                       nsIDNSService::DNSFlags flags) {
+                                       nsIDNSService153::DNSFlags flags) {
   nsresult rv;
   mFlags = flags;
-  nsCOMPtr<nsIDNSService> dns;
+  nsCOMPtr<nsIDNSService153> dns;
   dns = mozilla::components::DNS::Service(&rv);
   if (NS_SUCCEEDED(rv)) {
     nsCOMPtr<nsIEventTarget> main = GetMainThreadSerialEventTarget();
@@ -51,7 +51,7 @@ void DNSRequestHandler::DoAsyncResolve(const nsACString& hostname,
       info = new DNSAdditionalInfo(trrServer, port);
     }
     rv = dns->AsyncResolveNative(
-        hostname, static_cast<nsIDNSService::ResolveType>(type), flags, info,
+        hostname, static_cast<nsIDNSService153::ResolveType>(type), flags, info,
         this, main, originAttributes, getter_AddRefs(unused));
   }
 
@@ -63,9 +63,9 @@ void DNSRequestHandler::DoAsyncResolve(const nsACString& hostname,
 void DNSRequestHandler::OnRecvCancelDNSRequest(
     const nsCString& hostName, const nsCString& aTrrServer, const int32_t& port,
     const uint16_t& type, const OriginAttributes& originAttributes,
-    const nsIDNSService::DNSFlags& flags, const nsresult& reason) {
+    const nsIDNSService153::DNSFlags& flags, const nsresult& reason) {
   nsresult rv;
-  nsCOMPtr<nsIDNSService> dns;
+  nsCOMPtr<nsIDNSService153> dns;
   dns = mozilla::components::DNS::Service(&rv);
   if (NS_SUCCEEDED(rv)) {
     RefPtr<DNSAdditionalInfo> info;
@@ -73,7 +73,7 @@ void DNSRequestHandler::OnRecvCancelDNSRequest(
       info = new DNSAdditionalInfo(aTrrServer, port);
     }
     rv = dns->CancelAsyncResolveNative(
-        hostName, static_cast<nsIDNSService::ResolveType>(type), flags, info,
+        hostName, static_cast<nsIDNSService153::ResolveType>(type), flags, info,
         this, reason, originAttributes);
   }
 }
@@ -112,7 +112,7 @@ DNSRequestHandler::OnLookupComplete(nsICancelable* request,
     nsCOMPtr<nsIDNSAddrRecord> rec = do_QueryInterface(aRecord);
     MOZ_ASSERT(rec);
     nsAutoCString cname;
-    if (mFlags & nsIDNSService::RESOLVE_CANONICAL_NAME) {
+    if (mFlags & nsIDNSService153::RESOLVE_CANONICAL_NAME) {
       rec->GetCanonicalName(cname);
     }
 
@@ -132,7 +132,7 @@ DNSRequestHandler::OnLookupComplete(nsICancelable* request,
     bool isTRR = false;
     rec->IsTRR(&isTRR);
 
-    nsIRequest::TRRMode effectiveTRRMode = nsIRequest::TRR_DEFAULT_MODE;
+    nsIRequest153::TRRMode effectiveTRRMode = nsIRequest153::TRR_DEFAULT_MODE;
     rec->GetEffectiveTRRMode(&effectiveTRRMode);
 
     uint32_t ttl = 0;
@@ -167,7 +167,7 @@ DNSRequestParent::DNSRequestParent(DNSRequestBase* aRequest)
 mozilla::ipc::IPCResult DNSRequestParent::RecvCancelDNSRequest(
     const nsCString& hostName, const nsCString& trrServer, const int32_t& port,
     const uint16_t& type, const OriginAttributes& originAttributes,
-    const nsIDNSService::DNSFlags& flags, const nsresult& reason) {
+    const nsIDNSService153::DNSFlags& flags, const nsresult& reason) {
   mDNSRequest->OnRecvCancelDNSRequest(hostName, trrServer, port, type,
                                       originAttributes, flags, reason);
   return IPC_OK();

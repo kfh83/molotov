@@ -72,7 +72,7 @@ add_setup(async function setup() {
     await TestUtils.waitForCondition(() => Services.io.socketProcessLaunched);
   }
 
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRONLY);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRONLY);
 });
 
 function makeChan(url) {
@@ -132,7 +132,7 @@ add_task(async function testUseHTTPSSVCAsHSTS() {
   // Do DNS resolution before creating the channel, so the HTTPSSVC record will
   // be resolved from the cache.
   await new TRRDNSListener("test.httpssvc.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   // Since the HTTPS RR should be served from cache, the DNS record is available
@@ -215,7 +215,7 @@ add_task(async function testInvalidDNSResult1() {
         channel.suspend();
 
         new TRRDNSListener("foo.notexisted.com", {
-          type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+          type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
           expectedSuccess: false,
         }).then(() => channel.resume());
       }

@@ -16,7 +16,34 @@ interface nsIWifiListener : nsISupports
    *                     access points in view.
    */
 
-  void onChange(in Array<nsIWifiAccessPoint> accessPoints);
+  void onChange([array, size_is(aLen)] in nsIWifiAccessPoint accessPoints, in unsigned long aLen);
+
+  /*
+   * Called when there is a problem with listening to wifi
+   *
+   * @param error the error which caused this event.  The
+   *              error values will be nsresult codes.
+   */
+
+  void onError(in nsresult error);
+};
+
+/**
+ * nsIWifiListener as later versions declare it, receiving an Array.
+ * onChange153 is the later onChange.
+ */
+[scriptable, uuid(7c211da7-c89d-4fac-919a-6812b553d15b)]
+interface nsIWifiListener153 : nsISupports
+{
+  /*
+   * Called when the list of access points changes.
+   *
+   * @param accessPoints An array of nsIWifiAccessPoint representing all
+   *                     access points in view.
+   */
+
+  [binaryname(OnChange)]
+  void onChange153(in Array<nsIWifiAccessPoint> accessPoints);
 
   /*
    * Called when there is a problem with listening to wifi

@@ -9,7 +9,7 @@
 "use strict";
 
 const idnService = Cc["@mozilla.org/network/idn-service;1"].getService(
-  Ci.nsIIDNService
+  Ci.nsIIDNService153
 );
 
 const { AppConstants } = ChromeUtils.importESModule(
@@ -1044,7 +1044,7 @@ add_task(async function test_chrome_spoofs() {
   for (let test of testCases) {
     let result = "\uFFFD";
     try {
-      result = idnService.convertToDisplayIDN(test[0]);
+      result = idnService.convertToDisplayIDN153(test[0]);
     } catch (e) {}
     // If test[3] is set to a platform, the test is expected to pass only on that platform
     let expectedFail =
@@ -1077,6 +1077,8 @@ add_task(async function test_chrome_spoofs() {
 
 add_task(async function test_interpuncts_fqdn() {
   let isAscii = {};
-  let result = idnService.convertToDisplayIDN("xn--ll-0ea.cat.", isAscii);
+  let result = idnService
+    .QueryInterface(Ci.nsIIDNService)
+    .convertToDisplayIDN("xn--ll-0ea.cat.", isAscii);
   Assert.equal(result, "l\u00b7l.cat.");
 });

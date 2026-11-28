@@ -7,10 +7,12 @@
 
 #include "nsISocketProvider.h"
 
-class nsUDPSocketProvider final : public nsISocketProvider {
+class nsUDPSocketProvider final : public nsISocketProvider,
+                                  public nsISocketProvider153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSISOCKETPROVIDER
+  NS_DECL_NSISOCKETPROVIDER153
+  NS_DECL_NSISOCKETPROVIDER_52_ADAPTERS
 
  private:
   ~nsUDPSocketProvider() = default;

@@ -511,8 +511,8 @@ export const DoHController = {
     let modePref = Services.prefs.getIntPref(NETWORK_TRR_MODE_PREF, 0);
     if (state == "manuallyDisabled") {
       if (
-        modePref == Ci.nsIDNSService.MODE_TRRFIRST ||
-        modePref == Ci.nsIDNSService.MODE_TRRONLY
+        modePref == Ci.nsIDNSService153.MODE_TRRFIRST ||
+        modePref == Ci.nsIDNSService153.MODE_TRRONLY
       ) {
         Glean.networking.dohHeuristicsResult.set(
           lazy.Heuristics.Telemetry.manuallyEnabled

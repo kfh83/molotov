@@ -691,7 +691,7 @@ bool nsHTTPSOnlyUtils::CouldBeHttpsOnlyError(nsIChannel* aChannel,
 /* static */
 bool nsHTTPSOnlyUtils::TestIfPrincipalIsExempt(nsIPrincipal* aPrincipal,
                                                UpgradeMode aUpgradeMode) {
-  static nsCOMPtr<nsIPermissionManager> sPermMgr;
+  static nsCOMPtr<nsIPermissionManager153> sPermMgr;
   if (!sPermMgr) {
     sPermMgr = mozilla::components::PermissionManager::Service();
     mozilla::ClearOnShutdown(&sPermMgr);
@@ -906,7 +906,7 @@ bool nsHTTPSOnlyUtils::LoopbackOrLocalException(nsIURI* aURI) {
 
 /* static */
 bool nsHTTPSOnlyUtils::UnknownPublicSuffixException(nsIURI* aURI) {
-  nsCOMPtr<nsIEffectiveTLDService> tldService =
+  nsCOMPtr<nsIEffectiveTLDService153> tldService =
       do_GetService(NS_EFFECTIVETLDSERVICE_CONTRACTID);
   NS_ENSURE_TRUE(tldService, false);
 
@@ -975,7 +975,7 @@ nsresult nsHTTPSOnlyUtils::AddHTTPSFirstException(
   mozilla::OriginAttributes oa = aLoadInfo->GetOriginAttributes();
   oa.SetFirstPartyDomain(true, aURI);
 
-  nsCOMPtr<nsIPermissionManager> permMgr =
+  nsCOMPtr<nsIPermissionManager153> permMgr =
       mozilla::components::PermissionManager::Service();
   NS_ENSURE_TRUE(permMgr, nsresult::NS_ERROR_SERVICE_NOT_AVAILABLE);
 

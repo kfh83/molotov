@@ -52,7 +52,7 @@ already_AddRefed<ChildDNSService> ChildDNSService::GetSingleton() {
 }
 
 NS_IMPL_ISUPPORTS_INHERITED(ChildDNSService, DNSServiceBase, nsIDNSService,
-                            nsPIDNSService)
+                            nsPIDNSService, nsIDNSService153)
 
 ChildDNSService::ChildDNSService() {
   MOZ_ASSERT_IF(nsIOService::UseSocketProcess(),
@@ -69,7 +69,7 @@ ChildDNSService::ChildDNSService() {
 void ChildDNSService::GetDNSRecordHashKey(
     const nsACString& aHost, const nsACString& aTrrServer, int32_t aPort,
     uint16_t aType, const OriginAttributes& aOriginAttributes,
-    nsIDNSService::DNSFlags aFlags, uintptr_t aListenerAddr,
+    nsIDNSService153::DNSFlags aFlags, uintptr_t aListenerAddr,
     nsACString& aHashKey) {
   aHashKey.Assign(aHost);
   aHashKey.Assign(aTrrServer);
@@ -85,7 +85,7 @@ void ChildDNSService::GetDNSRecordHashKey(
 }
 
 nsresult ChildDNSService::AsyncResolveInternal(
-    const nsACString& hostname, uint16_t type, nsIDNSService::DNSFlags flags,
+    const nsACString& hostname, uint16_t type, nsIDNSService153::DNSFlags flags,
     nsIDNSAdditionalInfo* aInfo, nsIDNSListener* listener,
     nsIEventTarget* target_, const OriginAttributes& aOriginAttributes,
     nsICancelable** result) {
@@ -103,15 +103,15 @@ nsresult ChildDNSService::AsyncResolveInternal(
   bool resolveDNSInSocketProcess = false;
   if (XRE_IsParentProcess() && nsIOService::UseSocketProcess()) {
     resolveDNSInSocketProcess = true;
-    if (type != nsIDNSService::RESOLVE_TYPE_DEFAULT &&
-        (mTRRServiceParent->Mode() != nsIDNSService::MODE_TRRFIRST &&
-         mTRRServiceParent->Mode() != nsIDNSService::MODE_TRRONLY) &&
+    if (type != nsIDNSService153::RESOLVE_TYPE_DEFAULT &&
+        (mTRRServiceParent->Mode() != nsIDNSService153::MODE_TRRFIRST &&
+         mTRRServiceParent->Mode() != nsIDNSService153::MODE_TRRONLY) &&
         !StaticPrefs::network_dns_native_https_query()) {
       return NS_ERROR_UNKNOWN_HOST;
     }
   }
 
-  if (mDisablePrefetch && (flags & RESOLVE_SPECULATE)) {
+  if (mDisablePrefetch && (flags & nsIDNSService153::RESOLVE_SPECULATE)) {
     return NS_ERROR_DNS_LOOKUP_QUEUE_FULL;
   }
 
@@ -159,10 +159,10 @@ nsresult ChildDNSService::AsyncResolveInternal(
 }
 
 nsresult ChildDNSService::CancelAsyncResolveInternal(
-    const nsACString& aHostname, uint16_t aType, nsIDNSService::DNSFlags aFlags,
+    const nsACString& aHostname, uint16_t aType, nsIDNSService153::DNSFlags aFlags,
     nsIDNSAdditionalInfo* aInfo, nsIDNSListener* aListener, nsresult aReason,
     const OriginAttributes& aOriginAttributes) {
-  if (mDisablePrefetch && (aFlags & RESOLVE_SPECULATE)) {
+  if (mDisablePrefetch && (aFlags & nsIDNSService153::RESOLVE_SPECULATE)) {
     return NS_ERROR_DNS_LOOKUP_QUEUE_FULL;
   }
 
@@ -187,8 +187,8 @@ nsresult ChildDNSService::CancelAsyncResolveInternal(
 
 NS_IMETHODIMP
 ChildDNSService::AsyncResolve(const nsACString& hostname,
-                              nsIDNSService::ResolveType aType,
-                              nsIDNSService::DNSFlags flags,
+                              nsIDNSService153::ResolveType aType,
+                              nsIDNSService153::DNSFlags flags,
                               nsIDNSAdditionalInfo* aInfo,
                               nsIDNSListener* listener, nsIEventTarget* target_,
                               JS::Handle<JS::Value> aOriginAttributes,
@@ -208,8 +208,8 @@ ChildDNSService::AsyncResolve(const nsACString& hostname,
 
 NS_IMETHODIMP
 ChildDNSService::AsyncResolveNative(
-    const nsACString& hostname, nsIDNSService::ResolveType aType,
-    nsIDNSService::DNSFlags flags, nsIDNSAdditionalInfo* aInfo,
+    const nsACString& hostname, nsIDNSService153::ResolveType aType,
+    nsIDNSService153::DNSFlags flags, nsIDNSAdditionalInfo* aInfo,
     nsIDNSListener* listener, nsIEventTarget* target_,
     const OriginAttributes& aOriginAttributes, nsICancelable** result) {
   return AsyncResolveInternal(hostname, aType, flags, aInfo, listener, target_,
@@ -226,8 +226,8 @@ ChildDNSService::NewAdditionalInfo(const nsACString& aTrrURL, int32_t aPort,
 
 NS_IMETHODIMP
 ChildDNSService::CancelAsyncResolve(const nsACString& aHostname,
-                                    nsIDNSService::ResolveType aType,
-                                    nsIDNSService::DNSFlags aFlags,
+                                    nsIDNSService153::ResolveType aType,
+                                    nsIDNSService153::DNSFlags aFlags,
                                     nsIDNSAdditionalInfo* aInfo,
                                     nsIDNSListener* aListener, nsresult aReason,
                                     JS::Handle<JS::Value> aOriginAttributes,
@@ -246,8 +246,8 @@ ChildDNSService::CancelAsyncResolve(const nsACString& aHostname,
 
 NS_IMETHODIMP
 ChildDNSService::CancelAsyncResolveNative(
-    const nsACString& aHostname, nsIDNSService::ResolveType aType,
-    nsIDNSService::DNSFlags aFlags, nsIDNSAdditionalInfo* aInfo,
+    const nsACString& aHostname, nsIDNSService153::ResolveType aType,
+    nsIDNSService153::DNSFlags aFlags, nsIDNSAdditionalInfo* aInfo,
     nsIDNSListener* aListener, nsresult aReason,
     const OriginAttributes& aOriginAttributes) {
   return CancelAsyncResolveInternal(aHostname, aType, aFlags, aInfo, aListener,
@@ -256,7 +256,7 @@ ChildDNSService::CancelAsyncResolveNative(
 
 NS_IMETHODIMP
 ChildDNSService::Resolve(const nsACString& hostname,
-                         nsIDNSService::DNSFlags flags,
+                         nsIDNSService153::DNSFlags flags,
                          JS::Handle<JS::Value> aOriginAttributes,
                          JSContext* aCx, uint8_t aArgc, nsIDNSRecord** result) {
   // not planning to ever support this, since sync IPDL is evil.
@@ -265,11 +265,58 @@ ChildDNSService::Resolve(const nsACString& hostname,
 
 NS_IMETHODIMP
 ChildDNSService::ResolveNative(const nsACString& hostname,
-                               nsIDNSService::DNSFlags flags,
+                               nsIDNSService153::DNSFlags flags,
                                const OriginAttributes& aOriginAttributes,
                                nsIDNSRecord** result) {
   // not planning to ever support this, since sync IPDL is evil.
   return NS_ERROR_NOT_AVAILABLE;
+}
+
+// 52 nsIDNSService: no record type, resolver info or origin attributes.
+NS_IMETHODIMP
+ChildDNSService::AsyncResolve(const nsACString& aHostName, uint32_t aFlags,
+                              nsIDNSListener* aListener,
+                              nsIEventTarget* aListenerTarget,
+                              nsICancelable** _retval) {
+  return AsyncResolveInternal(
+      aHostName, nsIDNSService153::RESOLVE_TYPE_DEFAULT, DNSFlagsFrom52(aFlags),
+      nullptr, aListener, aListenerTarget, OriginAttributes(), _retval);
+}
+
+NS_IMETHODIMP
+ChildDNSService::CancelAsyncResolve(const nsACString& aHostName,
+                                    uint32_t aFlags, nsIDNSListener* aListener,
+                                    nsresult aReason) {
+  return CancelAsyncResolveInternal(
+      aHostName, nsIDNSService153::RESOLVE_TYPE_DEFAULT, DNSFlagsFrom52(aFlags),
+      nullptr, aListener, aReason, OriginAttributes());
+}
+
+NS_IMETHODIMP
+ChildDNSService::Resolve(const nsACString& aHostName, uint32_t aFlags,
+                         nsIDNSRecord** _retval) {
+  // not planning to ever support this, since sync IPDL is evil.
+  return NS_ERROR_NOT_AVAILABLE;
+}
+
+// The network interface only mattered on Gonk.
+NS_IMETHODIMP
+ChildDNSService::AsyncResolveExtended(const nsACString& aHostName,
+                                      uint32_t aFlags,
+                                      const nsACString& aNetworkInterface,
+                                      nsIDNSListener* aListener,
+                                      nsIEventTarget* aListenerTarget,
+                                      nsICancelable** _retval) {
+  return AsyncResolve(aHostName, aFlags, aListener, aListenerTarget, _retval);
+}
+
+NS_IMETHODIMP
+ChildDNSService::CancelAsyncResolveExtended(const nsACString& aHostName,
+                                            uint32_t aFlags,
+                                            const nsACString& aNetworkInterface,
+                                            nsIDNSListener* aListener,
+                                            nsresult aReason) {
+  return CancelAsyncResolve(aHostName, aFlags, aListener, aReason);
 }
 
 NS_IMETHODIMP
@@ -338,7 +385,7 @@ ChildDNSService::GetCurrentTrrURI(nsACString& aURI) {
 }
 
 NS_IMETHODIMP
-ChildDNSService::GetCurrentTrrMode(nsIDNSService::ResolverMode* aMode) {
+ChildDNSService::GetCurrentTrrMode(nsIDNSService153::ResolverMode* aMode) {
   if (XRE_IsContentProcess()) {
     *aMode = mTRRMode;
     return NS_OK;
@@ -352,8 +399,8 @@ ChildDNSService::GetCurrentTrrMode(nsIDNSService::ResolverMode* aMode) {
 }
 
 void ChildDNSService::SetTRRModeInChild(
-    nsIDNSService::ResolverMode mode,
-    nsIDNSService::ResolverMode modeFromPref) {
+    nsIDNSService153::ResolverMode mode,
+    nsIDNSService153::ResolverMode modeFromPref) {
   if (!XRE_IsContentProcess()) {
     MOZ_ASSERT(false, "Why are we calling this?");
     return;
@@ -389,8 +436,8 @@ ChildDNSService::GetMyHostName(nsACString& result) {
 
 void ChildDNSService::NotifyRequestDone(DNSRequestSender* aDnsRequest) {
   // We need the original flags and listener for the pending requests hash.
-  nsIDNSService::DNSFlags originalFlags =
-      aDnsRequest->mFlags & ~RESOLVE_OFFLINE;
+  nsIDNSService153::DNSFlags originalFlags =
+      aDnsRequest->mFlags & ~nsIDNSService153::RESOLVE_OFFLINE;
   uintptr_t originalListenerAddr =
       reinterpret_cast<uintptr_t>(aDnsRequest->mListener.get());
   RefPtr<DNSListenerProxy> wrapper = do_QueryObject(aDnsRequest->mListener);

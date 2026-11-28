@@ -11,7 +11,7 @@ const { PrivateBrowsingUtils } = ChromeUtils.importESModule(
   "resource://gre/modules/PrivateBrowsingUtils.sys.mjs"
 );
 const gDashboard = Cc["@mozilla.org/network/dashboard;1"].getService(
-  Ci.nsIDashboard
+  Ci.nsIDashboard153
 );
 const gDirServ = Cc["@mozilla.org/file/directory_service;1"].getService(
   Ci.nsIDirectoryServiceProvider
@@ -19,7 +19,7 @@ const gDirServ = Cc["@mozilla.org/file/directory_service;1"].getService(
 const gNetLinkSvc =
   Cc["@mozilla.org/network/network-link-service;1"] &&
   Cc["@mozilla.org/network/network-link-service;1"].getService(
-    Ci.nsINetworkLinkService
+    Ci.nsINetworkLinkService153
   );
 
 const gRequestNetworkingData = {
@@ -142,7 +142,7 @@ function displayDns(data) {
 
   for (let i = 0; i < data.entries.length; i++) {
     // TODO: Will be supported in bug 1889387.
-    if (data.entries[i].type != Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT) {
+    if (data.entries[i].type != Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT) {
       continue;
     }
     if (

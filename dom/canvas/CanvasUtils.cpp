@@ -104,7 +104,7 @@ uint32_t GetCanvasExtractDataPermission(nsIPrincipal* aPrincipal) {
 
   if (NS_IsMainThread()) {
     nsresult rv;
-    nsCOMPtr<nsIPermissionManager> permissionManager =
+    nsCOMPtr<nsIPermissionManager153> permissionManager =
         do_GetService(NS_PERMISSIONMANAGER_CONTRACTID, &rv);
     NS_ENSURE_SUCCESS(rv, nsIPermissionManager::UNKNOWN_ACTION);
 

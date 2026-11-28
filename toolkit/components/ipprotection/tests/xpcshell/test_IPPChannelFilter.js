@@ -671,7 +671,7 @@ add_task(async function test_suspend_queues_channels_until_resume() {
       resolvedProxyInfo = info;
     },
   };
-  filter.applyFilter(fakeChannel, null, fakeProxyFilter);
+  filter.applyFilter153(fakeChannel, null, fakeProxyFilter);
 
   Assert.equal(
     filter.hasPendingChannels,

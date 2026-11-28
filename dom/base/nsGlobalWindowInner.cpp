@@ -1809,7 +1809,7 @@ void nsGlobalWindowInner::UpdateShortcutsPermission() {
 /* static */
 uint32_t nsGlobalWindowInner::GetShortcutsPermission(nsIPrincipal* aPrincipal) {
   uint32_t perm = nsIPermissionManager::DENY_ACTION;
-  nsCOMPtr<nsIPermissionManager> permMgr =
+  nsCOMPtr<nsIPermissionManager153> permMgr =
       mozilla::components::PermissionManager::Service();
   if (aPrincipal && permMgr) {
     permMgr->TestExactPermissionFromPrincipal(aPrincipal, "shortcuts"_ns,
@@ -5524,7 +5524,9 @@ nsresult nsGlobalWindowInner::Observe(nsISupports* aSubject, const char* aTopic,
 
     if (isBrowserPerm) {
       uint64_t permBrowserId = 0;
-      perm->GetBrowserId(&permBrowserId);
+      if (nsCOMPtr<nsIPermission153> perm153 = do_QueryInterface(perm)) {
+        perm153->GetBrowserId(&permBrowserId);
+      }
       if (!permBrowserId) {
         return NS_OK;
       }

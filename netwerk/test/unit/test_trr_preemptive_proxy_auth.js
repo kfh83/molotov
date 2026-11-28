@@ -30,13 +30,13 @@ const BEARER_TOKEN = "Bearer trr-preemptive-test-token";
 // test should then copy that onto its request head before the CONNECT goes
 // out (see TRRServiceChannel::OnProxyAvailable).
 class BearerProxyChannelFilter {
-  QueryInterface = ChromeUtils.generateQI(["nsIProtocolProxyChannelFilter"]);
+  QueryInterface = ChromeUtils.generateQI(["nsIProtocolProxyChannelFilter153"]);
   constructor(host, port, trrUriPrefix) {
     this._host = host;
     this._port = port;
     this._trrUriPrefix = trrUriPrefix;
   }
-  applyFilter(channel, defaultPI, cb) {
+  applyFilter153(channel, defaultPI, cb) {
     // Only proxy the TRR DoH endpoint. Anything else (e.g. cert revocation
     // lookups for the proxy itself) stays direct.
     if (!channel.URI.spec.startsWith(this._trrUriPrefix)) {
@@ -44,10 +44,10 @@ class BearerProxyChannelFilter {
       return;
     }
     const pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
-      Ci.nsIProtocolProxyService
+      Ci.nsIProtocolProxyService153
     );
     cb.onProxyFilterResult(
-      pps.newProxyInfo(
+      pps.newProxyInfo153(
         "https",
         this._host,
         this._port,
@@ -110,18 +110,18 @@ add_setup(async function setup() {
   await proxy.startWithoutProxyFilter(0, true);
 
   pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService(
-    Ci.nsIProtocolProxyService
+    Ci.nsIProtocolProxyService153
   );
   filter = new BearerProxyChannelFilter(
     "localhost",
     proxy.port(),
     `https://foo.example.com:${trrServer.port()}/dns-query`
   );
-  pps.registerChannelFilter(filter, 0);
+  pps.registerChannelFilter153(filter, 0);
 
   registerCleanupFunction(async () => {
     if (filter) {
-      pps.unregisterChannelFilter(filter);
+      pps.unregisterChannelFilter153(filter);
       filter = null;
     }
     if (proxy) {

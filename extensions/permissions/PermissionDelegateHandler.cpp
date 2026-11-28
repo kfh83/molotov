@@ -220,10 +220,11 @@ nsresult PermissionDelegateHandler::GetPermission(const nsACString& aType,
     return NS_OK;
   }
 
-  nsresult (NS_STDCALL nsIPermissionManager::*testPermission)(
+  nsresult (NS_STDCALL nsIPermissionManager153::*testPermission)(
       nsIPrincipal*, const nsACString&, uint32_t*) =
-      aExactHostMatch ? &nsIPermissionManager::TestExactPermissionFromPrincipal
-                      : &nsIPermissionManager::TestPermissionFromPrincipal;
+      aExactHostMatch
+          ? &nsIPermissionManager153::TestExactPermissionFromPrincipal
+          : &nsIPermissionManager153::TestPermissionFromPrincipal;
 
   if (info->mPolicy == DelegatePolicy::ePersistDeniedCrossOrigin &&
       !mDocument->IsTopLevelContentDocument() &&
@@ -374,7 +375,7 @@ void PermissionDelegateHandler::UpdateDelegatedPermission(
 
   if (UpdateDelegatePermissionInternal(
           list, aType, idx,
-          &nsIPermissionManager::TestPermissionFromPrincipal)) {
+          &nsIPermissionManager153::TestPermissionFromPrincipal)) {
     txn.SetDelegatedPermissions(list);
     changed = true;
   }
@@ -384,7 +385,7 @@ void PermissionDelegateHandler::UpdateDelegatedPermission(
 
   if (UpdateDelegatePermissionInternal(
           exactHostMatchList, aType, idx,
-          &nsIPermissionManager::TestExactPermissionFromPrincipal)) {
+          &nsIPermissionManager153::TestExactPermissionFromPrincipal)) {
     txn.SetDelegatedExactHostMatchPermissions(exactHostMatchList);
     changed = true;
   }
@@ -398,9 +399,8 @@ void PermissionDelegateHandler::UpdateDelegatedPermission(
 bool PermissionDelegateHandler::UpdateDelegatePermissionInternal(
     PermissionDelegateHandler::DelegatedPermissionList& aList,
     const nsACString& aType, size_t aIdx,
-    nsresult (NS_STDCALL nsIPermissionManager::*aTestFunc)(nsIPrincipal*,
-                                                           const nsACString&,
-                                                           uint32_t*)) {
+    nsresult (NS_STDCALL nsIPermissionManager153::*aTestFunc)(
+        nsIPrincipal*, const nsACString&, uint32_t*)) {
   MOZ_ASSERT(aTestFunc);
   MOZ_ASSERT(mPermissionManager);
   MOZ_ASSERT(mPrincipal);

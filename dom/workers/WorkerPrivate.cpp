@@ -3564,7 +3564,7 @@ nsresult WorkerPrivate::GetLoadInfo(
                                                   loadInfo.mLoadingPrincipal),
                      NS_ERROR_FAILURE);
 
-      nsCOMPtr<nsIPermissionManager> permMgr =
+      nsCOMPtr<nsIPermissionManager153> permMgr =
           do_GetService(NS_PERMISSIONMANAGER_CONTRACTID, &rv);
       NS_ENSURE_SUCCESS(rv, rv);
 
@@ -6781,7 +6781,7 @@ void WorkerPrivate::InheritOwnerEmbedderPolicyOrNull(nsIRequest* aRequest) {
 
     bool isLocalScriptURI = false;
     MOZ_ALWAYS_SUCCEEDS(NS_URIChainHasFlags(
-        scriptURI, nsIProtocolHandler::URI_IS_LOCAL_RESOURCE,
+        scriptURI, nsIProtocolHandler153::URI_IS_LOCAL_RESOURCE,
         &isLocalScriptURI));
 
     MOZ_RELEASE_ASSERT(isLocalScriptURI);

@@ -53,10 +53,20 @@ LazyLogModule gPageThumbProtocolLog("PageThumbProtocol");
 StaticRefPtr<PageThumbProtocolHandler> PageThumbProtocolHandler::sSingleton;
 
 NS_IMPL_QUERY_INTERFACE(PageThumbProtocolHandler,
-                        nsISubstitutingProtocolHandler, nsIProtocolHandler,
-                        nsISupportsWeakReference)
+                        nsISubstitutingProtocolHandler,
+                        nsISubstitutingProtocolHandler153, nsIProtocolHandler,
+                        nsIProtocolHandler153, nsISupportsWeakReference)
 NS_IMPL_ADDREF_INHERITED(PageThumbProtocolHandler, SubstitutingProtocolHandler)
 NS_IMPL_RELEASE_INHERITED(PageThumbProtocolHandler, SubstitutingProtocolHandler)
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS_EXCEPT_NEWURI(PageThumbProtocolHandler)
+
+NS_IMETHODIMP
+PageThumbProtocolHandler::NewURI(const nsACString& aSpec, const char* aCharset,
+                                 nsIURI* aBaseURI, nsIURI** aResult) {
+  return SubstitutingProtocolHandler::NewURI(aSpec, aCharset, aBaseURI,
+                                             aResult);
+}
 
 already_AddRefed<PageThumbProtocolHandler>
 PageThumbProtocolHandler::GetSingleton() {

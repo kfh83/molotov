@@ -62,7 +62,7 @@ nsresult GetSubscriptionParams(nsIPushSubscription* aSubscription,
 namespace {
 
 nsresult GetPermissionState(nsIPrincipal* aPrincipal, PermissionState& aState) {
-  nsCOMPtr<nsIPermissionManager> permManager =
+  nsCOMPtr<nsIPermissionManager153> permManager =
       mozilla::components::PermissionManager::Service();
 
   if (!permManager) {

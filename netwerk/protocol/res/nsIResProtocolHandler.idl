@@ -10,5 +10,14 @@
 [scriptable, uuid(241d34ac-9ed5-46d7-910c-7a9d914aa0c5)]
 interface nsIResProtocolHandler : nsISubstitutingProtocolHandler
 {
+};
+
+/**
+ * nsIResProtocolHandler as later versions declare it, with
+ * allowContentToAccess.
+ */
+[scriptable, uuid(23a508b6-ec07-4ca5-9773-7e0644bef5bc)]
+interface nsIResProtocolHandler153 : nsISubstitutingProtocolHandler153
+{
   boolean allowContentToAccess(in nsIURI url);
 };

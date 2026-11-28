@@ -18,10 +18,11 @@ class nsIInputStream;
 class nsILoadContextInfo;
 class nsIURI;
 
-class nsAboutCacheEntry final : public nsIAboutModule {
+class nsAboutCacheEntry final : public nsIAboutModule153 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIABOUTMODULE
+  NS_DECL_NSIABOUTMODULE153
 
  private:
   virtual ~nsAboutCacheEntry() = default;

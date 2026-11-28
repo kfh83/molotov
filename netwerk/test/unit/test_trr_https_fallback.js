@@ -69,7 +69,7 @@ add_setup(async function setup() {
     await TestUtils.waitForCondition(() => Services.io.socketProcessLaunched);
   }
 
-  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService.MODE_TRRFIRST);
+  Services.prefs.setIntPref("network.trr.mode", Ci.nsIDNSService153.MODE_TRRFIRST);
 });
 
 function makeChan(url) {
@@ -175,7 +175,7 @@ add_task(async function testFallbackToTheLastRecord() {
   );
 
   await new TRRDNSListener("test.fallback.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
     port: h2Port,
   });
 
@@ -262,7 +262,7 @@ add_task(async function testFallbackToTheOrigin() {
   });
 
   await new TRRDNSListener("test.foo.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   let chan = makeChan(`https://test.foo.com:${h2Port}/server-timing`);
@@ -336,7 +336,7 @@ add_task(async function testAllRecordsFailed() {
   });
 
   await new TRRDNSListener("test.bar.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   // This channel should be failed.
@@ -385,7 +385,7 @@ add_task(async function testFallbackToTheOrigin2() {
   });
 
   await new TRRDNSListener("test.example.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   let chan = makeChan(`https://test.example.com:${h2Port}/server-timing`);
@@ -479,7 +479,7 @@ add_task(async function testFallbackToTheOrigin3() {
   });
 
   await new TRRDNSListener("vulnerable.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   let chan = makeChan(`https://vulnerable.com:${h2Port}/server-timing`);
@@ -540,7 +540,7 @@ add_task(async function testResetExclusionList() {
   );
 
   await new TRRDNSListener("test.reset.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
     port: h2Port,
   });
 
@@ -627,7 +627,7 @@ add_task(async function testH3Connection() {
   });
 
   await new TRRDNSListener("test.h3.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   let chan = makeChan(`https://test.h3.com`);
@@ -706,7 +706,7 @@ add_task(async function testFastfallbackToH2() {
   });
 
   await new TRRDNSListener("test.fastfallback.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   let chan = makeChan(`https://test.fastfallback.com/server-timing`);
@@ -767,7 +767,7 @@ add_task(async function testFailedH3Connection() {
   });
 
   await new TRRDNSListener("test.h3.org", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   let chan = makeChan(`https://test.h3.org`);
@@ -839,7 +839,7 @@ add_task(async function testHttp3ExcludedList() {
   });
 
   await new TRRDNSListener("test.h3_excluded.org", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   chan = makeChan(`https://test.h3_excluded.org`);
@@ -948,7 +948,7 @@ add_task(async function testAllRecordsInHttp3ExcludedList() {
   );
 
   await new TRRDNSListener("www.h3_all_excluded.org", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
     port: h2Port,
   });
 
@@ -1021,7 +1021,7 @@ add_task(async function testUpgradeNotUsingHTTPSRR() {
   });
 
   await new TRRDNSListener("test.ws.com", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   await trrServer.registerDoHAnswers("test.ws.com", "A", {
@@ -1113,7 +1113,7 @@ add_task(async function testFallbackToH2WithEchConfig() {
   });
 
   await new TRRDNSListener("test.fallback.org", {
-    type: Ci.nsIDNSService.RESOLVE_TYPE_HTTPSSVC,
+    type: Ci.nsIDNSService153.RESOLVE_TYPE_HTTPSSVC,
   });
 
   await new TRRDNSListener("test.fallback.org", "127.0.0.1");

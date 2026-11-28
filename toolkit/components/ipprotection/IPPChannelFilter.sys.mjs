@@ -11,11 +11,11 @@ const lazy = XPCOMUtils.declareLazy({
     "moz-src:///toolkit/components/ipprotection/IPProtectionService.sys.mjs",
   ProxyService: {
     service: "@mozilla.org/network/protocol-proxy-service;1",
-    iid: Ci.nsIProtocolProxyService,
+    iid: Ci.nsIProtocolProxyService153,
   },
 });
 const { TRANSPARENT_PROXY_RESOLVES_HOST, ALWAYS_TUNNEL_VIA_PROXY } =
-  Ci.nsIProxyInfo;
+  Ci.nsIProxyInfo153;
 const failOverTimeout = 10; // seconds
 
 const MODE_PREF = "browser.ipProtection.mode";
@@ -128,12 +128,12 @@ export class IPPChannelFilter {
           TRANSPARENT_PROXY_RESOLVES_HOST,
           failOverTimeout,
           fallBackInfo
-        );
+        ).QueryInterface(Ci.nsIProxyInfo153);
       case "connect": {
         const flags =
           TRANSPARENT_PROXY_RESOLVES_HOST |
           (alwaysTunnel ? ALWAYS_TUNNEL_VIA_PROXY : 0);
-        return lazy.ProxyService.newProxyInfo(
+        return lazy.ProxyService.newProxyInfo153(
           protocol.scheme,
           protocol.host,
           protocol.port,
@@ -142,7 +142,7 @@ export class IPPChannelFilter {
           flags,
           failOverTimeout,
           fallBackInfo
-        );
+        ).QueryInterface(Ci.nsIProxyInfo153);
       }
       default:
         throw new Error(
@@ -266,7 +266,7 @@ export class IPPChannelFilter {
    *     would be used by default for the given URI. This may be null.
    * @param {nsIProxyProtocolFilterResult} proxyFilter
    */
-  applyFilter(channel, defaultProxyInfo, proxyFilter) {
+  applyFilter153(channel, defaultProxyInfo, proxyFilter) {
     if (!this.shouldProxy(channel)) {
       // Calling this with "null" will enforce a non-proxy connection
       proxyFilter.onProxyFilterResult(defaultProxyInfo);
@@ -446,8 +446,8 @@ export class IPPChannelFilter {
    * Starts the Channel Filter, feeding all following Requests through the proxy.
    */
   start() {
-    lazy.ProxyService.registerChannelFilter(
-      this /* nsIProtocolProxyChannelFilter aFilter */,
+    lazy.ProxyService.registerChannelFilter153(
+      this /* nsIProtocolProxyChannelFilter153 aFilter */,
       0 /* unsigned long aPosition */
     );
     this.#active = true;
@@ -469,7 +469,7 @@ export class IPPChannelFilter {
       this.#inclusionPrefObserver = null;
     }
 
-    lazy.ProxyService.unregisterChannelFilter(this);
+    lazy.ProxyService.unregisterChannelFilter153(this);
 
     this.abortPendingChannels();
 
@@ -486,7 +486,8 @@ export class IPPChannelFilter {
     if (!this.proxyInfo) {
       return null;
     }
-    return this.proxyInfo.connectionIsolationKey;
+    return this.proxyInfo.QueryInterface(Ci.nsIProxyInfo153)
+      .connectionIsolationKey;
   }
 
   get hasPendingChannels() {
@@ -575,7 +576,7 @@ export class IPPChannelFilter {
   #processPendingChannels() {
     if (this.#pendingChannels.length) {
       this.#pendingChannels.forEach(data =>
-        this.applyFilter(data.channel, null, data.proxyFilter)
+        this.applyFilter153(data.channel, null, data.proxyFilter)
       );
       this.#pendingChannels = [];
     }

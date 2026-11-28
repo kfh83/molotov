@@ -500,7 +500,7 @@ bool ReportingHeader::IsSecureURI(nsIURI* aURI) {
 
   bool prioriAuthenticated = false;
   if (NS_WARN_IF(NS_FAILED(NS_URIChainHasFlags(
-          aURI, nsIProtocolHandler::URI_IS_POTENTIALLY_TRUSTWORTHY,
+          aURI, nsIProtocolHandler153::URI_IS_POTENTIALLY_TRUSTWORTHY,
           &prioriAuthenticated)))) {
     return false;
   }
@@ -699,7 +699,7 @@ void ReportingHeader::GetEndpointForReportInternal(
     }
   }
 
-  nsCOMPtr<nsIRandomGenerator> randomGenerator =
+  nsCOMPtr<nsIRandomGenerator153> randomGenerator =
       do_GetService("@mozilla.org/security/random-generator;1");
   if (NS_WARN_IF(!randomGenerator)) {
     return;
@@ -799,7 +799,7 @@ void ReportingHeader::RemoveEndpoint(const nsAString& aGroupName,
 }
 
 void ReportingHeader::RemoveOriginsFromHost(const nsAString& aHost) {
-  nsCOMPtr<nsIEffectiveTLDService> tldService =
+  nsCOMPtr<nsIEffectiveTLDService153> tldService =
       do_GetService(NS_EFFECTIVETLDSERVICE_CONTRACTID);
   if (NS_WARN_IF(!tldService)) {
     return;

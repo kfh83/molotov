@@ -1262,7 +1262,7 @@ bool OnCellularConnection() {
     default:
       return false;
     case nsINetworkLinkService::LINK_TYPE_WIMAX:
-    case nsINetworkLinkService::LINK_TYPE_MOBILE:
+    case nsINetworkLinkService153::LINK_TYPE_MOBILE:
       return true;
   }
 }

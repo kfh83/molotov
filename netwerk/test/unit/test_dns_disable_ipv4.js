@@ -20,9 +20,9 @@ add_task(async function test_none() {
       QueryInterface: ChromeUtils.generateQI(["nsIDNSListener"]),
     };
 
-    Services.dns.asyncResolve(
+    Services.dns.asyncResolve153(
       "example.org",
-      Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+      Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
       Ci.nsIDNSService.RESOLVE_DISABLE_IPV4,
       null, // resolverInfo
       listener,
@@ -51,9 +51,9 @@ add_task(async function test_some() {
       QueryInterface: ChromeUtils.generateQI(["nsIDNSListener"]),
     };
 
-    Services.dns.asyncResolve(
+    Services.dns.asyncResolve153(
       "example.org",
-      Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+      Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
       Ci.nsIDNSService.RESOLVE_DISABLE_IPV4,
       null, // resolverInfo
       listener,

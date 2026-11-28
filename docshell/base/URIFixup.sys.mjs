@@ -617,9 +617,9 @@ URIFixup.prototype = {
     }
 
     Services.obs.notifyObservers(null, "uri-fixup-check-dns");
-    Services.dns.asyncResolve(
+    Services.dns.asyncResolve153(
       lookupName,
-      Ci.nsIDNSService.RESOLVE_TYPE_DEFAULT,
+      Ci.nsIDNSService153.RESOLVE_TYPE_DEFAULT,
       0,
       null,
       listener,
