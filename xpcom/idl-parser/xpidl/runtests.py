@@ -212,6 +212,21 @@ attribute long bar;
         names = [t["name"] for t in jsonxpt.build_typelib(i)]
         self.assertNotIn("foo", names)
 
+    def testDeprecated(self):
+        # Firefox 52 IDL marks interfaces, methods and attributes [deprecated].
+        i = self.p.parse(
+            """
+        [scriptable, uuid(aaa)] interface nsISupports {};
+        [scriptable, deprecated, uuid(abc)] interface foo : nsISupports {
+          [deprecated] void m();
+          [deprecated] attribute long a;
+        };
+        """,
+            filename="f",
+        )
+        i.resolve([], self.p, {})
+        self.assertEqual(i.namemap["foo"].namemap["m"].kind, "method")
+
     def testScriptableNotXPCOM(self):
         # notxpcom/nostdcall members are allowed without builtinclass (Firefox
         # 52 declared them so), but the typelib marks the interface and its

@@ -38,6 +38,10 @@ def rustPreventForward(s):
     return s in (
         "nsIFrame",
         "nsSubDocumentFrame",
+        # C++ classes that Firefox 52 IDL forward-declares.
+        "nsIDocument",
+        "nsIContent",
+        "nsIObjectFrame",
     )
 
 
@@ -1097,6 +1101,7 @@ class InterfaceAttributes:
         # Firefox 52 interfaces (nsIForcePendingChannel) say [noscript] for
         # what an interface without [scriptable] already is.
         "noscript": (False, lambda self: True),
+        "deprecated": (False, lambda self: True),
         "main_process_scriptable_only": (False, setmain_process_scriptable_only),
         "rust_sync": (False, setrust_sync),
     }
@@ -1361,6 +1366,9 @@ class Attribute:
                 self.nostdcall = True
             elif attr_name == "must_use":
                 self.must_use = True
+            elif attr_name == "deprecated":
+                # Firefox 52's [deprecated] only marked the C++ declaration.
+                pass
             elif attr_name == "infallible":
                 self.infallible = True
             elif attr_name == "can_run_script":
@@ -1466,6 +1474,9 @@ class Method:
                 self.nostdcall = True
             elif attr_name == "must_use":
                 self.must_use = True
+            elif attr_name == "deprecated":
+                # Firefox 52's [deprecated] only marked the C++ declaration.
+                pass
             elif attr_name == "can_run_script":
                 self.explicit_can_run_script = True
             elif attr_name == "infallible":
