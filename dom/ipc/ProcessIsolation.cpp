@@ -605,7 +605,7 @@ nsCString SharedWebRemoteType(const OriginAttributes& aAttrs,
 }
 
 already_AddRefed<nsIURI> GetAboutReaderURL(nsIURI* aURI) {
-  if (!aURI->SchemeIs("about")) {
+  if (!NS_URISchemeIs(aURI, "about")) {
     return nullptr;
   }
   nsAutoCString path;
@@ -614,7 +614,7 @@ already_AddRefed<nsIURI> GetAboutReaderURL(nsIURI* aURI) {
   }
 
   nsAutoCString query;
-  MOZ_ALWAYS_SUCCEEDS(aURI->GetQuery(query));
+  MOZ_ALWAYS_SUCCEEDS(NS_URI153(aURI)->GetQuery(query));
 
   // Extract the "url" parameter from the `about:reader`'s query parameters,
   // and recover a content principal from it.
@@ -624,8 +624,8 @@ already_AddRefed<nsIURI> GetAboutReaderURL(nsIURI* aURI) {
     if (NS_SUCCEEDED(NS_NewURI(getter_AddRefs(readerUri), readerSpec)) &&
         // about:reader only loads http(s) and file documents; see
         // AboutReader.sys.mjs.
-        (readerUri->SchemeIs("http") || readerUri->SchemeIs("https") ||
-         readerUri->SchemeIs("file"))) {
+        (NS_URISchemeIs(readerUri, "http") || NS_URISchemeIs(readerUri, "https") ||
+         NS_URISchemeIs(readerUri, "file"))) {
       return readerUri.forget();
     }
   }
@@ -800,7 +800,7 @@ Result<NavigationIsolationOptions, nsresult> IsolationOptionsForNavigation(
       // load there.
       bool isUIResource = false;
       if (aCurrentRemoteType.IsEmpty() && triggeringRemoteType.IsEmpty() &&
-          (aChannelCreationURI->SchemeIs("about") ||
+          (NS_URISchemeIs(aChannelCreationURI, "about") ||
            (NS_SUCCEEDED(NS_URIChainHasFlags(
                 aChannelCreationURI, nsIProtocolHandler::URI_IS_UI_RESOURCE,
                 &isUIResource)) &&
@@ -1352,8 +1352,8 @@ Result<nsCString, nsresult> PredictRemoteTypeForURI(
 
   // Allow javascript: and about:{blank,srcdoc} to load anywhere, as we don't
   // have precursor principal information when predicting remote types.
-  if (uri->SchemeIs("javascript") ||
-      (uri->SchemeIs("about") && NS_IsContentAccessibleAboutURI(uri))) {
+  if (NS_URISchemeIs(uri, "javascript") ||
+      (NS_URISchemeIs(uri, "about") && NS_IsContentAccessibleAboutURI(uri))) {
     behavior = IsolationBehavior::Anywhere;
   }
 

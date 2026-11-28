@@ -34,8 +34,8 @@ bool URLExtraData::ChromeRulesEnabled(nsIURI* aURI) {
   if (!aURI) {
     return false;
   }
-  return aURI->SchemeIs("chrome") || aURI->SchemeIs("resource") ||
-         (aURI->SchemeIs("about") && !NS_IsContentAccessibleAboutURI(aURI));
+  return NS_URISchemeIs(aURI, "chrome") || NS_URISchemeIs(aURI, "resource") ||
+         (NS_URISchemeIs(aURI, "about") && !NS_IsContentAccessibleAboutURI(aURI));
 }
 
 /* static */

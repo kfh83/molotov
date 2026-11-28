@@ -19,8 +19,8 @@ NS_IMPL_RELEASE_INHERITED(BlobURL, mozilla::net::nsSimpleURI)
 
 NS_IMPL_CLASSINFO(BlobURL, nullptr, nsIClassInfo::THREADSAFE,
                   NS_HOSTOBJECTURI_CID);
-// Empty CI getter. We only need nsIClassInfo for Serialization
-NS_IMPL_CI_INTERFACE_GETTER0(BlobURL)
+NS_IMPL_CI_INTERFACE_GETTER(BlobURL, nsIURI, nsIURIWithQuery, nsIMutable,
+                            nsIURI153)
 
 NS_INTERFACE_MAP_BEGIN(BlobURL)
   if (aIID.Equals(NS_GET_IID(nsSimpleURI))) {
@@ -148,7 +148,7 @@ bool BlobURL::Deserialize(const mozilla::ipc::URIParams& aParams) {
   return true;
 }
 
-nsresult BlobURL::SetScheme(const nsACString& aScheme) {
+nsresult BlobURL::SetSchemeInternal(const nsACString& aScheme) {
   // Disallow setting the scheme, since that could cause us to be associated
   // with a different protocol handler.
   return NS_ERROR_FAILURE;

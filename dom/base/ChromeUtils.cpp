@@ -1326,7 +1326,7 @@ void ChromeUtils::GetPartitionKeyFromURL(dom::GlobalObject& aGlobal,
                                          ErrorResult& aRv) {
   nsCOMPtr<nsIURI> topLevelURI;
   nsresult rv = NS_NewURI(getter_AddRefs(topLevelURI), aTopLevelUrl);
-  if (NS_SUCCEEDED(rv) && topLevelURI->SchemeIs("chrome")) {
+  if (NS_SUCCEEDED(rv) && NS_URISchemeIs(topLevelURI, "chrome")) {
     rv = NS_ERROR_FAILURE;
   }
   if (NS_WARN_IF(NS_FAILED(rv))) {

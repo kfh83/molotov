@@ -203,7 +203,7 @@ nsresult nsJARChannel::Init(nsIURI* uri) {
     return rv;
   }
 
-  if (innerURI->SchemeIs("javascript")) {
+  if (NS_URISchemeIs(innerURI, "javascript")) {
     NS_WARNING("blocking jar:javascript:");
     return NS_ERROR_INVALID_ARG;
   }
@@ -797,8 +797,8 @@ nsJARChannel::GetContentCharset(nsACString& aContentCharset) {
   // If someone gives us a charset hint we should just use that charset.
   // So we don't care when this is being called.
   aContentCharset = mContentCharset;
-  if (mContentCharset.IsEmpty() && (mOriginalURI->SchemeIs("chrome") ||
-                                    mOriginalURI->SchemeIs("resource"))) {
+  if (mContentCharset.IsEmpty() && (NS_URISchemeIs(mOriginalURI, "chrome") ||
+                                    NS_URISchemeIs(mOriginalURI, "resource"))) {
     aContentCharset.AssignLiteral("UTF-8");
   }
   return NS_OK;

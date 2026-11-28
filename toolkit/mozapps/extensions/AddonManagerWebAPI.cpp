@@ -63,7 +63,7 @@ bool AddonManagerWebAPI::IsValidSite(nsIURI* uri) {
     return false;
   }
 
-  if (!uri->SchemeIs("https")) {
+  if (!NS_URISchemeIs(uri, "https")) {
     if (!(xpc::IsInAutomation() &&
           StaticPrefs::extensions_webapi_testing_http())) {
       return false;

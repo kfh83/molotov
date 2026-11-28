@@ -350,7 +350,7 @@ CookieStoreSubscriptionService::Observe(nsISupports* aSubject,
       }
 
       nsAutoCString filePath;
-      rv = uri->GetFilePath(filePath);
+      rv = NS_URI153(uri)->GetFilePath(filePath);
       if (NS_WARN_IF(NS_FAILED(rv))) {
         return rv;
       }

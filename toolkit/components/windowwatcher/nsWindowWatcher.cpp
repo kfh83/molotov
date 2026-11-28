@@ -693,7 +693,7 @@ nsresult nsWindowWatcher::OpenWindowInternal(
   }
 
   if (aUri) {
-    uriToLoadIsChrome = aUri->SchemeIs("chrome");
+    uriToLoadIsChrome = NS_URISchemeIs(aUri, "chrome");
 
     if (aLoadState) {
       bool equal = false;

@@ -246,7 +246,7 @@ nsFaviconService::SetFaviconForPage(nsIURI* aPageURI, nsIURI* aFaviconURI,
     promise.forget(aPromise);
   });
 
-  if (!aDataURL->SchemeIs("data")) {
+  if (!NS_URISchemeIs(aDataURL, "data")) {
     return NS_ERROR_INVALID_ARG;
   }
 
@@ -321,7 +321,7 @@ nsFaviconService::SetFaviconForPage(nsIURI* aPageURI, nsIURI* aFaviconURI,
   // If URI is a Data URI, mime type returned by channel may be incorrect, since
   // it relies on type text in the URI. So we override the initial type returned
   // by channel to ensure that the correct type is associated with the payload.
-  if (aDataURL->SchemeIs("data")) {
+  if (NS_URISchemeIs(aDataURL, "data")) {
     nsAutoCString sniffedMimeType;
     uint32_t bufferLength = buffer.Length();
     // Note that this function can detect png, ico, jpeg, among other file
@@ -384,7 +384,7 @@ nsFaviconService::SetFaviconForPage(nsIURI* aPageURI, nsIURI* aFaviconURI,
   // is just /favicon.ico. These icons are considered valid for the whole
   // origin and expired with the origin through a trigger.
   nsAutoCString path;
-  if (NS_SUCCEEDED(faviconURI->GetPathQueryRef(path)) && !icon.host.IsEmpty() &&
+  if (NS_SUCCEEDED(NS_URI153(faviconURI)->GetPathQueryRef(path)) && !icon.host.IsEmpty() &&
       icon.host.Equals(page.host) && path.EqualsLiteral("/favicon.ico")) {
     icon.rootIcon = 1;
   }
@@ -548,8 +548,8 @@ RefPtr<mozilla::places::BoolPromise> nsFaviconService::AsyncTryCopyFavicons(
   nsCOMPtr<nsIURI> fromPageURI = GetExposableURI(aFromPageURI);
   nsCOMPtr<nsIURI> toPageURI = GetExposableURI(aToPageURI);
 
-  if ((!fromPageURI->SchemeIs("http") && !fromPageURI->SchemeIs("https")) ||
-      (!toPageURI->SchemeIs("http") && !toPageURI->SchemeIs("https"))) {
+  if ((!NS_URISchemeIs(fromPageURI, "http") && !NS_URISchemeIs(fromPageURI, "https")) ||
+      (!NS_URISchemeIs(toPageURI, "http") && !NS_URISchemeIs(toPageURI, "https"))) {
     promise->Resolve(false, __func__);
     return promise;
   }

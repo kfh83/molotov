@@ -25,6 +25,7 @@ namespace net {
 // Provides a Substituting URI for resource://-like substitutions which
 // allows consumers to access the underlying jar resource.
 class SubstitutingJARURI : public nsIJARURI,
+                           public nsIURL153,
                            public nsIStandardURL,
                            public nsISerializable,
                            public nsIIPCSerializableURI,
@@ -52,6 +53,12 @@ class SubstitutingJARURI : public nsIJARURI,
 
   NS_FORWARD_SAFE_NSIURL(mSource)
   NS_FORWARD_SAFE_NSIJARURI(mResolved)
+  NS_DECL_NSIURI52_ONLY
+  NS_DECL_NSIURIWITHQUERY52_ONLY
+  NS_DECL_NSISTANDARDURL
+  NS_DECL_NSIMUTABLE
+
+  using nsIURI153::GetSpecOrDefault;
 
   // enum used in a few places to specify how .ref attribute should be handled
   enum RefHandlingEnum { eIgnoreRef, eHonorRef };
@@ -94,8 +101,9 @@ class SubstitutingJARURI : public nsIJARURI,
     return !mSource ? NS_ERROR_NULL_POINTER : mSource->GetPort(aPort);
   }
   NS_IMETHOD GetPathQueryRef(nsACString& aPathQueryRef) override {
-    return !mSource ? NS_ERROR_NULL_POINTER
-                    : mSource->GetPathQueryRef(aPathQueryRef);
+    nsCOMPtr<nsIURI153> source = Source153();
+    return !source ? NS_ERROR_NULL_POINTER
+                   : source->GetPathQueryRef(aPathQueryRef);
   }
   NS_IMETHOD SchemeIs(const char* scheme, bool* _retval) override {
     return !mSource ? NS_ERROR_NULL_POINTER
@@ -127,11 +135,13 @@ class SubstitutingJARURI : public nsIJARURI,
     return !mSource ? NS_ERROR_NULL_POINTER : mSource->GetHasRef(aHasRef);
   }
   NS_IMETHOD GetHasUserPass(bool* aHasUserPass) override {
-    return !mSource ? NS_ERROR_NULL_POINTER
-                    : mSource->GetHasUserPass(aHasUserPass);
+    nsCOMPtr<nsIURI153> source = Source153();
+    return !source ? NS_ERROR_NULL_POINTER
+                   : source->GetHasUserPass(aHasUserPass);
   }
   NS_IMETHOD GetHasQuery(bool* aHasQuery) override {
-    return !mSource ? NS_ERROR_NULL_POINTER : mSource->GetHasQuery(aHasQuery);
+    nsCOMPtr<nsIURI153> source = Source153();
+    return !source ? NS_ERROR_NULL_POINTER : source->GetHasQuery(aHasQuery);
   }
   NS_IMETHOD GetFilePath(nsACString& aFilePath) override {
     return !mSource ? NS_ERROR_NULL_POINTER : mSource->GetFilePath(aFilePath);
@@ -140,51 +150,59 @@ class SubstitutingJARURI : public nsIJARURI,
     return !mSource ? NS_ERROR_NULL_POINTER : mSource->GetQuery(aQuery);
   }
   NS_IMETHOD GetDisplayHost(nsACString& aDisplayHost) override {
-    return !mSource ? NS_ERROR_NULL_POINTER
-                    : mSource->GetDisplayHost(aDisplayHost);
+    nsCOMPtr<nsIURI153> source = Source153();
+    return !source ? NS_ERROR_NULL_POINTER
+                   : source->GetDisplayHost(aDisplayHost);
   }
   NS_IMETHOD GetDisplayHostPort(nsACString& aDisplayHostPort) override {
-    return !mSource ? NS_ERROR_NULL_POINTER
-                    : mSource->GetDisplayHostPort(aDisplayHostPort);
+    nsCOMPtr<nsIURI153> source = Source153();
+    return !source ? NS_ERROR_NULL_POINTER
+                   : source->GetDisplayHostPort(aDisplayHostPort);
   }
   NS_IMETHOD GetDisplaySpec(nsACString& aDisplaySpec) override {
-    return !mSource ? NS_ERROR_NULL_POINTER
-                    : mSource->GetDisplaySpec(aDisplaySpec);
+    nsCOMPtr<nsIURI153> source = Source153();
+    return !source ? NS_ERROR_NULL_POINTER
+                   : source->GetDisplaySpec(aDisplaySpec);
   }
   NS_IMETHOD GetDisplayPrePath(nsACString& aDisplayPrePath) override {
-    return !mSource ? NS_ERROR_NULL_POINTER
-                    : mSource->GetDisplayPrePath(aDisplayPrePath);
+    nsCOMPtr<nsIURI153> source = Source153();
+    return !source ? NS_ERROR_NULL_POINTER
+                   : source->GetDisplayPrePath(aDisplayPrePath);
   }
   NS_IMETHOD Mutate(nsIURIMutator** _retval) override;
 
  private:
-  nsresult Clone(nsIURI** aURI);
+  nsCOMPtr<nsIURI153> Source153() const { return do_QueryInterface(mSource); }
   nsresult SetSpecInternal(const nsACString& input) {
     return NS_ERROR_NOT_IMPLEMENTED;
   }
-  nsresult SetScheme(const nsACString& input) {
+  nsresult SetSchemeInternal(const nsACString& input) {
     return NS_ERROR_NOT_IMPLEMENTED;
   }
-  nsresult SetUserPass(const nsACString& aInput);
-  nsresult SetUsername(const nsACString& input) {
+  nsresult SetUserPassInternal(const nsACString& aInput);
+  nsresult SetUsernameInternal(const nsACString& input) {
     return NS_ERROR_NOT_IMPLEMENTED;
   }
-  nsresult SetPassword(const nsACString& input) {
+  nsresult SetPasswordInternal(const nsACString& input) {
     return NS_ERROR_NOT_IMPLEMENTED;
   }
-  nsresult SetHostPort(const nsACString& aValue) {
+  nsresult SetHostPortInternal(const nsACString& aValue) {
     return NS_ERROR_NOT_IMPLEMENTED;
   }
-  nsresult SetHost(const nsACString& input) { return NS_ERROR_NOT_IMPLEMENTED; }
-  nsresult SetPort(int32_t aPort);
+  nsresult SetHostInternal(const nsACString& input) {
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+  nsresult SetPortInternal(int32_t aPort);
   nsresult SetPathQueryRef(const nsACString& input) {
     return NS_ERROR_NOT_IMPLEMENTED;
   }
-  nsresult SetRef(const nsACString& input) { return NS_ERROR_NOT_IMPLEMENTED; }
-  nsresult SetFilePath(const nsACString& input) {
+  nsresult SetRefInternal(const nsACString& input) {
     return NS_ERROR_NOT_IMPLEMENTED;
   }
-  nsresult SetQuery(const nsACString& input) {
+  nsresult SetFilePathInternal(const nsACString& input) {
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+  nsresult SetQueryInternal(const nsACString& input) {
     return NS_ERROR_NOT_IMPLEMENTED;
   }
   nsresult SetQueryWithEncoding(const nsACString& input,

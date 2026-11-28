@@ -39,8 +39,8 @@ size_t ScriptFetchInfo::SizeOfIncludingThis(
 }
 
 static bool IsInternalURIScheme(nsIURI* uri) {
-  return uri->SchemeIs("moz-extension") || uri->SchemeIs("resource") ||
-         uri->SchemeIs("moz-src") || uri->SchemeIs("chrome");
+  return NS_URISchemeIs(uri, "moz-extension") || NS_URISchemeIs(uri, "resource") ||
+         NS_URISchemeIs(uri, "moz-src") || NS_URISchemeIs(uri, "chrome");
 }
 
 void ScriptFetchInfo::SetBaseURLFromChannelAndOriginalURI(

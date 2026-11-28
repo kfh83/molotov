@@ -5,6 +5,8 @@
 /* Wrapper object for reflecting native xpcom objects into JavaScript. */
 
 #include "xpcprivate.h"
+#include "nsIJSMutableURI.h"
+#include "mozilla/AutoRestore.h"
 #include "XPCMaps.h"
 #include "nsWrapperCacheInlines.h"
 #include "XPCLog.h"
@@ -485,6 +487,7 @@ XPCWrappedNative::XPCWrappedNative(nsCOMPtr<nsISupports>&& aIdentity,
 
   mIdentity = aIdentity;
   mFlatJSObject.setFlags(FLAT_JS_OBJECT_VALID);
+  NoteJSMutableURI();
 
   MOZ_ASSERT(mMaybeProto, "bad ctor param");
   MOZ_ASSERT(mSet, "bad ctor param");
@@ -499,9 +502,20 @@ XPCWrappedNative::XPCWrappedNative(nsCOMPtr<nsISupports>&& aIdentity,
 
   mIdentity = aIdentity;
   mFlatJSObject.setFlags(FLAT_JS_OBJECT_VALID);
+  NoteJSMutableURI();
 
   MOZ_ASSERT(aScope, "bad ctor param");
   MOZ_ASSERT(mSet, "bad ctor param");
+}
+
+void XPCWrappedNative::NoteJSMutableURI() {
+  if (!mozilla::net::URIJSMutability::AnyLive()) {
+    return;
+  }
+  nsCOMPtr<nsIJSMutableURI> uri = do_QueryInterface(mIdentity);
+  if (uri && uri->IsJSMutable()) {
+    mFlatJSObject.setFlags(MAY_HOLD_JS_MUTABLE_URI);
+  }
 }
 
 XPCWrappedNative::~XPCWrappedNative() { Destroy(); }
@@ -1161,15 +1175,27 @@ bool CallMethodHelper::Call() {
   // the params upon which they depend will have already been converted -
   // regardless of ordering.
   bool foundDependentParam = false;
-  if (!ConvertIndependentParams(&foundDependentParam)) {
-    return false;
+  {
+    // Objects script passes here reach native code unless mCallee is
+    // JS-implemented.
+    AutoRestore<nsISupports*> paramCallee(URIFreezeState::sParamCallee);
+    AutoRestore<bool> suppressed(URIFreezeState::sSuppressed);
+    URIFreezeState::sParamCallee = mCallee;
+    URIFreezeState::sSuppressed = false;
+    if (!ConvertIndependentParams(&foundDependentParam)) {
+      return false;
+    }
+
+    if (foundDependentParam && !ConvertDependentParams()) {
+      return false;
+    }
   }
 
-  if (foundDependentParam && !ConvertDependentParams()) {
-    return false;
+  {
+    AutoRestore<nsISupports*> invokeCallee(URIFreezeState::sInvokeCallee);
+    URIFreezeState::sInvokeCallee = mCallee;
+    mInvokeResult = Invoke();
   }
-
-  mInvokeResult = Invoke();
 
   if (JS_IsExceptionPending(mCallContext)) {
     return false;
@@ -1317,6 +1343,11 @@ bool CallMethodHelper::GatherAndConvertResults() {
     if (!GetInterfaceTypeFromParam(type, &param_iid) ||
         !GetArraySizeFromParam(type, UndefinedHandleValue, &array_count))
       return false;
+
+    if (type.Tag() == nsXPTType::T_INTERFACE ||
+        type.Tag() == nsXPTType::T_INTERFACE_IS) {
+      MaybeMarkJSMutableURI(static_cast<nsISupports*>(dp->val.p), param_iid);
+    }
 
     nsresult err;
     if (!XPCConvert::NativeData2JS(mCallContext, &v, &dp->val, type, &param_iid,

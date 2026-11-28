@@ -214,7 +214,7 @@ already_AddRefed<Promise> ServiceWorkerContainer::Register(
 
   // Never allow script URL with moz-extension scheme if support is fully
   // disabled by the 'extensions.background_service_worker.enabled' pref.
-  if (scriptURI->SchemeIs("moz-extension") &&
+  if (NS_URISchemeIs(scriptURI, "moz-extension") &&
       !StaticPrefs::extensions_backgroundServiceWorker_enabled_AtStartup()) {
     aRv.Throw(NS_ERROR_DOM_SECURITY_ERR);
     return nullptr;

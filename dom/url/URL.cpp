@@ -292,7 +292,7 @@ void URL::GetPathname(nsACString& aPathname) const {
   MOZ_ASSERT(mURI);
   // Do not throw!  Not having a valid URI or URL should result in an empty
   // string.
-  mURI->GetFilePath(aPathname);
+  NS_URI153(mURI)->GetFilePath(aPathname);
 }
 
 void URL::SetPathname(const nsACString& aPathname) {
@@ -311,7 +311,7 @@ void URL::GetSearch(nsACString& aSearch) const {
   // string.
 
   nsresult rv;
-  rv = mURI->GetQuery(aSearch);
+  rv = NS_URI153(mURI)->GetQuery(aSearch);
   if (NS_SUCCEEDED(rv) && !aSearch.IsEmpty()) {
     aSearch.Insert('?', 0);
   }
@@ -345,7 +345,7 @@ void URL::UpdateURLSearchParams() {
   }
 
   nsAutoCString search;
-  nsresult rv = URI()->GetQuery(search);
+  nsresult rv = NS_URI153(URI())->GetQuery(search);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     search.Truncate();
   }

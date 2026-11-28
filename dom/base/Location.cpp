@@ -364,7 +364,7 @@ void Location::GetPathname(nsACString& aPathname,
     return;
   }
 
-  aRv = uri->GetFilePath(aPathname);
+  aRv = NS_URI153(uri)->GetFilePath(aPathname);
   if (NS_WARN_IF(aRv.Failed())) {
     return;
   }
@@ -541,7 +541,7 @@ void Location::GetSearch(nsACString& aSearch, nsIPrincipal& aSubjectPrincipal,
   }
 
   nsAutoCString search;
-  aRv = uri->GetQuery(search);
+  aRv = NS_URI153(uri)->GetQuery(search);
   if (NS_WARN_IF(aRv.Failed())) {
     return;
   }

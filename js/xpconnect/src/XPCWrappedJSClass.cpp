@@ -10,6 +10,10 @@
 #include "js/Printf.h"
 #include "js/PropertyAndElement.h"  // JS_Enumerate, JS_GetProperty, JS_GetPropertyById, JS_HasProperty, JS_HasPropertyById, JS_SetProperty, JS_SetPropertyById
 #include "nsArrayEnumerator.h"
+#include "nsIJSMutableURI.h"
+#include "nsIStandardURL.h"
+#include "nsIURI.h"
+#include "mozilla/AutoRestore.h"
 #include "nsINamed.h"
 #include "nsIScriptError.h"
 #include "nsWrapperCache.h"
@@ -96,10 +100,17 @@ class MOZ_STACK_CLASS AutoSavePendingResult {
   nsresult mSavedResult;
 };
 
+// URIs must be native: native code shares them across threads and relies on
+// them never changing once it holds them (52 let script implement nsIURI).
+static bool IsNativeOnlyURIInterface(const nsXPTInterfaceInfo* aInfo) {
+  return aInfo->HasAncestor(NS_GET_IID(nsIURI)) ||
+         aInfo->HasAncestor(NS_GET_IID(nsIStandardURL));
+}
+
 // static
 const nsXPTInterfaceInfo* nsXPCWrappedJS::GetInterfaceInfo(REFNSIID aIID) {
   const nsXPTInterfaceInfo* info = nsXPTInterfaceInfo::ByIID(aIID);
-  if (!info || info->IsBuiltinClass()) {
+  if (!info || info->IsBuiltinClass() || IsNativeOnlyURIInterface(info)) {
     return nullptr;
   }
 
@@ -247,7 +258,7 @@ nsresult nsXPCWrappedJS::DelegatedQueryInterface(REFNSIID aIID,
   // it a _lot_.
   if (!aIID.Equals(NS_GET_IID(nsISupports))) {
     const nsXPTInterfaceInfo* info = nsXPTInterfaceInfo::ByIID(aIID);
-    if (!info || info->IsBuiltinClass()) {
+    if (!info || info->IsBuiltinClass() || IsNativeOnlyURIInterface(info)) {
       MOZ_ASSERT(!aIID.Equals(NS_GET_IID(nsISupportsWeakReference)),
                  "Later code for nsISupportsWeakReference is being skipped");
       MOZ_ASSERT(!aIID.Equals(NS_GET_IID(nsISimpleEnumerator)),
@@ -709,6 +720,14 @@ nsXPCWrappedJS::CallMethod(uint16_t methodIndex, const nsXPTMethodInfo* info,
     return NS_ERROR_FAILURE;
   }
 
+  // Whether script called this method directly through XPConnect; nested
+  // native calls must not see it.
+  const bool calledFromScript =
+      URIFreezeState::sInvokeCallee &&
+      URIFreezeState::sInvokeCallee == static_cast<nsISupports*>(mXPTCStub);
+  AutoRestore<nsISupports*> invokeCallee(URIFreezeState::sInvokeCallee);
+  URIFreezeState::sInvokeCallee = nullptr;
+
   Value* sp = nullptr;
   Value* argv = nullptr;
   uint8_t i;
@@ -950,6 +969,11 @@ pre_call_clean_up:
   // When we later convert the dependent params (if any) we will know that
   // the params upon which they depend will have already been converted -
   // regardless of ordering.
+
+  // A URI this callee returns to script that called it directly stays
+  // script-mutable.
+  AutoRestore<bool> suppressed(URIFreezeState::sSuppressed);
+  URIFreezeState::sSuppressed = calledFromScript;
 
   foundDependentParam = false;
   for (i = 0; i < paramCount; i++) {

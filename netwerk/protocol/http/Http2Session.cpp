@@ -2543,7 +2543,7 @@ nsresult Http2Session::RecvOrigin(Http2Session* self) {
 
     LOG3(("Http2Session::RecvOrigin %p origin frame string %s parsed OK\n",
           self, originString.get()));
-    if (!originURL->SchemeIs("https")) {
+    if (!NS_URISchemeIs(originURL, "https")) {
       LOG3(("Http2Session::RecvOrigin %p origin frame not https\n", self));
       continue;
     }

@@ -1147,7 +1147,7 @@ nsIURI* nsHtml5TreeOpExecutor::GetViewSourceBaseURI() {
     }
 
     nsCOMPtr<nsIURI> orig = mDocument->GetOriginalURI();
-    if (orig->SchemeIs("view-source")) {
+    if (NS_URISchemeIs(orig, "view-source")) {
       nsCOMPtr<nsINestedURI> nested = do_QueryInterface(orig);
       NS_ASSERTION(nested, "URI with scheme view-source didn't QI to nested!");
       nested->GetInnerURI(getter_AddRefs(mViewSourceBaseURI));
@@ -1165,7 +1165,7 @@ bool nsHtml5TreeOpExecutor::IsExternalViewSource() {
     return false;
   }
   if (mDocumentURI) {
-    return mDocumentURI->SchemeIs("view-source");
+    return NS_URISchemeIs(mDocumentURI, "view-source");
   }
   return false;
 }
@@ -1403,7 +1403,7 @@ void nsHtml5TreeOpExecutor::SetSpeculationBase(const nsAString& aURL) {
   // See
   // https://html.spec.whatwg.org/multipage/semantics.html#set-the-frozen-base-url
   // data: and javascript: base URLs are not allowed.
-  if (newBaseURI->SchemeIs("data") || newBaseURI->SchemeIs("javascript")) {
+  if (NS_URISchemeIs(newBaseURI, "data") || NS_URISchemeIs(newBaseURI, "javascript")) {
     return;
   }
 

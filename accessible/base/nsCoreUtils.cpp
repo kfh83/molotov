@@ -367,12 +367,12 @@ bool nsCoreUtils::IsTopLevelContentDocInProcess(Document* aDocumentNode) {
 
 bool nsCoreUtils::IsErrorPage(Document* aDocument) {
   nsIURI* uri = aDocument->GetDocumentURI();
-  if (!uri->SchemeIs("about")) {
+  if (!NS_URISchemeIs(uri, "about")) {
     return false;
   }
 
   nsAutoCString path;
-  uri->GetPathQueryRef(path);
+  NS_URI153(uri)->GetPathQueryRef(path);
 
   constexpr auto neterror = "neterror"_ns;
   constexpr auto certerror = "certerror"_ns;

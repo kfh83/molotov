@@ -39,12 +39,12 @@ static uint32_t ComputeImageFlags(nsIURI* uri, const nsCString& aMimeType,
 
   // We want UI to be as snappy as possible and not to flicker. Disable
   // discarding for chrome URLS.
-  if (uri->SchemeIs("chrome")) {
+  if (NS_URISchemeIs(uri, "chrome")) {
     isDiscardable = false;
   }
 
   // We don't want resources like the "loading" icon to be discardable either.
-  if (uri->SchemeIs("resource")) {
+  if (NS_URISchemeIs(uri, "resource")) {
     isDiscardable = false;
   }
 
@@ -68,7 +68,7 @@ static uint32_t ComputeImageFlags(nsIURI* uri, const nsCString& aMimeType,
 
   // Synchronously decode metadata (including size) if we have a data URI since
   // the data is immediately available.
-  if (uri->SchemeIs("data")) {
+  if (NS_URISchemeIs(uri, "data")) {
     imageFlags |= Image::INIT_FLAG_SYNC_LOAD;
   }
 

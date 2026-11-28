@@ -87,8 +87,8 @@ static void SetBaseURIUsingFirstBaseWithHref(Document* aDocument,
       // Vaguely based on
       // <https://html.spec.whatwg.org/multipage/semantics.html#set-the-frozen-base-url>
 
-      if (newBaseURI && (newBaseURI->SchemeIs("data") ||
-                         newBaseURI->SchemeIs("javascript"))) {
+      if (newBaseURI && (NS_URISchemeIs(newBaseURI, "data") ||
+                         NS_URISchemeIs(newBaseURI, "javascript"))) {
         newBaseURI = nullptr;
       }
 

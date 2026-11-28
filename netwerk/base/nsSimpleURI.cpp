@@ -31,8 +31,8 @@ namespace net {
 
 NS_IMPL_CLASSINFO(nsSimpleURI, nullptr, nsIClassInfo::THREADSAFE,
                   NS_SIMPLEURI_CID)
-// Empty CI getter. We only need nsIClassInfo for Serialization
-NS_IMPL_CI_INTERFACE_GETTER0(nsSimpleURI)
+NS_IMPL_CI_INTERFACE_GETTER(nsSimpleURI, nsIURI, nsIURIWithQuery, nsIMutable,
+                            nsIURI153)
 
 ////////////////////////////////////////////////////////////////////////////////
 // nsSimpleURI methods:
@@ -40,12 +40,22 @@ NS_IMPL_CI_INTERFACE_GETTER0(nsSimpleURI)
 NS_IMPL_ADDREF(nsSimpleURI)
 NS_IMPL_RELEASE(nsSimpleURI)
 NS_INTERFACE_TABLE_HEAD(nsSimpleURI)
-  NS_INTERFACE_TABLE(nsSimpleURI, nsIURI, nsISerializable,
+  NS_INTERFACE_TABLE(nsSimpleURI, nsIURI, nsIURIWithQuery, nsIURI153,
+                     nsIJSMutableURI, nsIMutable, nsISerializable,
                      nsIIPCSerializableURI, nsIURIWithSizeOf)
   NS_INTERFACE_TABLE_TO_MAP_SEGUE
   NS_IMPL_QUERY_CLASSINFO(nsSimpleURI)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(nsSimpleURI)
 NS_INTERFACE_MAP_END
+
+NS_IMPL_NSIURI52_ONLY(nsSimpleURI, mJSMutability)
+NS_IMPL_NSIURIWITHQUERY52_ONLY(nsSimpleURI, mJSMutability)
+
+/* static */
+already_AddRefed<nsIURI> nsSimpleURI::CreateUninitialized() {
+  RefPtr<nsSimpleURI> uri = new nsSimpleURI();
+  return do_AddRef(static_cast<nsIURI*>(uri.get()));
+}
 
 ////////////////////////////////////////////////////////////////////////////////
 // nsISerializable methods:
@@ -267,7 +277,7 @@ nsSimpleURI::GetScheme(nsACString& result) {
   return NS_OK;
 }
 
-nsresult nsSimpleURI::SetScheme(const nsACString& input) {
+nsresult nsSimpleURI::SetSchemeInternal(const nsACString& input) {
   // Strip tabs, newlines, carriage returns from input
   nsAutoCString scheme(input);
   scheme.StripTaggedASCII(ASCIIMask::MaskCRLFTab());
@@ -305,21 +315,21 @@ nsSimpleURI::GetPrePath(nsACString& result) {
 NS_IMETHODIMP
 nsSimpleURI::GetUserPass(nsACString& result) { return NS_ERROR_FAILURE; }
 
-nsresult nsSimpleURI::SetUserPass(const nsACString& userPass) {
+nsresult nsSimpleURI::SetUserPassInternal(const nsACString& userPass) {
   return NS_ERROR_FAILURE;
 }
 
 NS_IMETHODIMP
 nsSimpleURI::GetUsername(nsACString& result) { return NS_ERROR_FAILURE; }
 
-nsresult nsSimpleURI::SetUsername(const nsACString& userName) {
+nsresult nsSimpleURI::SetUsernameInternal(const nsACString& userName) {
   return NS_ERROR_FAILURE;
 }
 
 NS_IMETHODIMP
 nsSimpleURI::GetPassword(nsACString& result) { return NS_ERROR_FAILURE; }
 
-nsresult nsSimpleURI::SetPassword(const nsACString& password) {
+nsresult nsSimpleURI::SetPasswordInternal(const nsACString& password) {
   return NS_ERROR_FAILURE;
 }
 
@@ -331,7 +341,7 @@ nsSimpleURI::GetHostPort(nsACString& result) {
   return NS_ERROR_FAILURE;
 }
 
-nsresult nsSimpleURI::SetHostPort(const nsACString& aValue) {
+nsresult nsSimpleURI::SetHostPortInternal(const nsACString& aValue) {
   return NS_ERROR_FAILURE;
 }
 
@@ -342,7 +352,7 @@ nsSimpleURI::GetHost(nsACString& result) {
   return NS_ERROR_FAILURE;
 }
 
-nsresult nsSimpleURI::SetHost(const nsACString& host) {
+nsresult nsSimpleURI::SetHostInternal(const nsACString& host) {
   return NS_ERROR_FAILURE;
 }
 
@@ -353,7 +363,7 @@ nsSimpleURI::GetPort(int32_t* result) {
   return NS_ERROR_FAILURE;
 }
 
-nsresult nsSimpleURI::SetPort(int32_t port) { return NS_ERROR_FAILURE; }
+nsresult nsSimpleURI::SetPortInternal(int32_t port) { return NS_ERROR_FAILURE; }
 
 NS_IMETHODIMP
 nsSimpleURI::GetPathQueryRef(nsACString& result) {
@@ -441,7 +451,7 @@ nsSimpleURI::GetRef(nsACString& result) {
 
 // NOTE: SetRef("") removes our ref, whereas SetRef("#") sets it to the empty
 // string (and will result in .spec and .path having a terminal #).
-nsresult nsSimpleURI::SetRef(const nsACString& aRef) {
+nsresult nsSimpleURI::SetRefInternal(const nsACString& aRef) {
   if (StaticPrefs::network_url_max_length() &&
       aRef.Length() > StaticPrefs::network_url_max_length()) {
     return NS_ERROR_MALFORMED_URI;
@@ -547,7 +557,7 @@ nsSimpleURI::SchemeIs(const char* i_Scheme, bool* o_Equals) {
   return url.forget();
 }
 
-nsresult nsSimpleURI::Clone(nsIURI** result) {
+NS_IMETHODIMP nsSimpleURI::Clone(nsIURI** result) {
   RefPtr<nsSimpleURI> url = StartClone();
   if (!url) {
     return NS_ERROR_OUT_OF_MEMORY;
@@ -639,7 +649,7 @@ nsSimpleURI::GetFilePath(nsACString& aFilePath) {
   return NS_OK;
 }
 
-nsresult nsSimpleURI::SetFilePath(const nsACString& aFilePath) {
+nsresult nsSimpleURI::SetFilePathInternal(const nsACString& aFilePath) {
   if (Path().IsEmpty() || Path().First() != '/') {
     // cannot-be-a-base
     return NS_ERROR_MALFORMED_URI;
@@ -673,7 +683,7 @@ nsSimpleURI::GetHasQuery(bool* result) {
   return NS_OK;
 }
 
-nsresult nsSimpleURI::SetQuery(const nsACString& aQuery) {
+nsresult nsSimpleURI::SetQueryInternal(const nsACString& aQuery) {
   if (StaticPrefs::network_url_max_length() &&
       aQuery.Length() > StaticPrefs::network_url_max_length()) {
     return NS_ERROR_MALFORMED_URI;
@@ -734,7 +744,7 @@ nsresult nsSimpleURI::SetQuery(const nsACString& aQuery) {
 
 nsresult nsSimpleURI::SetQueryWithEncoding(const nsACString& aQuery,
                                            const Encoding* aEncoding) {
-  return SetQuery(aQuery);
+  return SetQueryInternal(aQuery);
 }
 
 void nsSimpleURI::TrimTrailingCharactersFromPath() {

@@ -2837,7 +2837,7 @@ Maybe<RFPTargetSet> nsRFPService::GetOverriddenFingerprintingSettingsForChannel(
   nsCOMPtr<nsIURI> uri;
   (void)aChannel->GetURI(getter_AddRefs(uri));
 
-  if (uri->SchemeIs("about") && !NS_IsContentAccessibleAboutURI(uri)) {
+  if (NS_URISchemeIs(uri, "about") && !NS_IsContentAccessibleAboutURI(uri)) {
     return Nothing();
   }
 

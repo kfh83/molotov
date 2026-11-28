@@ -198,13 +198,13 @@ WebNavigationContent::OnStateChange(nsIWebProgress* aWebProgress,
 
   // Prevent "about", "chrome", "resource", "moz-src", and "moz-extension" URIs
   // being reported with the resolved "file" or "jar" URIs (see bug 1246125).
-  if (uri->SchemeIs("file") || uri->SchemeIs("jar")) {
+  if (NS_URISchemeIs(uri, "file") || NS_URISchemeIs(uri, "jar")) {
     nsCOMPtr<nsIURI> originalURI;
     MOZ_TRY(channel->GetOriginalURI(getter_AddRefs(originalURI)));
     // FIXME: We probably actually want NS_GetFinalChannelURI here.
-    if (originalURI->SchemeIs("about") || originalURI->SchemeIs("chrome") ||
-        originalURI->SchemeIs("resource") || originalURI->SchemeIs("moz-src") ||
-        originalURI->SchemeIs("moz-extension")) {
+    if (NS_URISchemeIs(originalURI, "about") || NS_URISchemeIs(originalURI, "chrome") ||
+        NS_URISchemeIs(originalURI, "resource") || NS_URISchemeIs(originalURI, "moz-src") ||
+        NS_URISchemeIs(originalURI, "moz-extension")) {
       uri = originalURI.forget();
     }
   }

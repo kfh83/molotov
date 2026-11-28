@@ -81,7 +81,7 @@ void EarlyHintPreconnect::MaybePreconnect(
   }
 
   // only preconnect secure context urls
-  if (!uri->SchemeIs("https")) {
+  if (!NS_URISchemeIs(uri, "https")) {
     return;
   }
 

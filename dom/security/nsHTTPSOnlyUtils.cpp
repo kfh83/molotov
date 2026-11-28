@@ -113,7 +113,7 @@ void nsHTTPSOnlyUtils::PotentiallyFireHttpRequestToShortenTimout(
   // if it's already an https channel, then there is nothing to do here.
   nsCOMPtr<nsIURI> channelURI;
   channel->GetURI(getter_AddRefs(channelURI));
-  if (!channelURI->SchemeIs("http")) {
+  if (!NS_URISchemeIs(channelURI, "http")) {
     return;
   }
 
@@ -387,7 +387,7 @@ bool nsHTTPSOnlyUtils::ShouldUpgradeHttpsFirstRequest(nsIURI* aURI,
           nsILoadInfo::SchemelessInputTypeSchemeful &&
       aLoadInfo->GetExternalContentPolicyType() !=
           ExtContentPolicy::TYPE_SPECULATIVE &&
-      aURI->SchemeIs("http")) {
+      NS_URISchemeIs(aURI, "http")) {
     AddHTTPSFirstException(aURI, aLoadInfo);
     return false;
   }
@@ -530,7 +530,7 @@ nsHTTPSOnlyUtils::PotentiallyDowngradeHttpsFirstRequest(
   nsCOMPtr<nsIURI> newURI;
 
   // Only downgrade if the current scheme is (a) https or (b) view-source:https
-  if (uri->SchemeIs("https")) {
+  if (NS_URISchemeIs(uri, "https")) {
     rv = uri->GetSpec(spec);
     NS_ENSURE_SUCCESS(rv, nullptr);
 
@@ -540,7 +540,7 @@ nsHTTPSOnlyUtils::PotentiallyDowngradeHttpsFirstRequest(
     rv = NS_MutateURI(newURI).SetScheme("http"_ns).Finalize(
         getter_AddRefs(newURI));
     NS_ENSURE_SUCCESS(rv, nullptr);
-  } else if (uri->SchemeIs("view-source")) {
+  } else if (NS_URISchemeIs(uri, "view-source")) {
     nsCOMPtr<nsINestedURI> nestedURI = do_QueryInterface(uri);
     if (!nestedURI) {
       return nullptr;
@@ -548,7 +548,7 @@ nsHTTPSOnlyUtils::PotentiallyDowngradeHttpsFirstRequest(
     nsCOMPtr<nsIURI> innerURI;
     rv = nestedURI->GetInnerURI(getter_AddRefs(innerURI));
     NS_ENSURE_SUCCESS(rv, nullptr);
-    if (!innerURI || !innerURI->SchemeIs("https")) {
+    if (!innerURI || !NS_URISchemeIs(innerURI, "https")) {
       return nullptr;
     }
     rv = NS_MutateURI(innerURI).SetScheme("http"_ns).Finalize(
@@ -926,12 +926,12 @@ bool nsHTTPSOnlyUtils::IsHttpDowngrade(nsIURI* aFromURI, nsIURI* aToURI) {
   }
 
   // 2. If the target URI is not http, then it's not a http downgrade
-  if (!aToURI->SchemeIs("http")) {
+  if (!NS_URISchemeIs(aToURI, "http")) {
     return false;
   }
 
   // 3. If the origin URI isn't https, then it's not a http downgrade either.
-  if (!aFromURI->SchemeIs("https")) {
+  if (!NS_URISchemeIs(aFromURI, "https")) {
     return false;
   }
 
@@ -1036,7 +1036,7 @@ bool TestHTTPAnswerRunnable::IsBackgroundRequestRedirected(
   nsCOMPtr<nsIURI> finalURI;
   nsresult rv = NS_GetFinalChannelURI(aChannel, getter_AddRefs(finalURI));
   NS_ENSURE_SUCCESS(rv, false);
-  if (!finalURI->SchemeIs("https")) {
+  if (!NS_URISchemeIs(finalURI, "https")) {
     return false;
   }
 

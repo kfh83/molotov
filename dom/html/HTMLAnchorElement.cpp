@@ -211,7 +211,7 @@ void HTMLAnchorElement::MaybeTryDNSPrefetch() {
       return;
     }
 
-    bool docIsHttps = docURI->SchemeIs("https");
+    bool docIsHttps = NS_URISchemeIs(docURI, "https");
     if ((docIsHttps &&
          StaticPrefs::dom_prefetch_dns_for_anchor_https_document()) ||
         (!docIsHttps &&

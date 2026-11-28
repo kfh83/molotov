@@ -131,8 +131,8 @@ nsresult ContentPrincipal::GenerateOriginNoSuffixFromURI(
   // These constraints can generally be achieved by restricting .origin to
   // nsIStandardURL-based URIs, but there are a few other URI schemes that we
   // need to handle.
-  if (origin->SchemeIs("about") ||
-      (origin->SchemeIs("moz-safe-about") &&
+  if (NS_URISchemeIs(origin, "about") ||
+      (NS_URISchemeIs(origin, "moz-safe-about") &&
        // We generally consider two about:foo origins to be same-origin, but
        // about:blank is special since it can be generated from different
        // sources. We check for moz-safe-about:blank since origin is an
@@ -175,7 +175,7 @@ nsresult ContentPrincipal::GenerateOriginNoSuffixFromURI(
 
   // See whether we have a useful hostPort. If we do, use that.
   nsAutoCString hostPort;
-  if (!origin->SchemeIs("chrome")) {
+  if (!NS_URISchemeIs(origin, "chrome")) {
     rv = origin->GetAsciiHostPort(hostPort);
     NS_ENSURE_SUCCESS(rv, rv);
   }
@@ -369,7 +369,7 @@ static nsresult GetSpecialBaseDomain(const nsCOMPtr<nsIURI>& aURI,
   // In case of FTP we want to get base domain via TLD service even if FTP
   // protocol handler is disabled and the scheme is handled by external protocol
   // handler which returns URI_NORELATIVE flag.
-  if (hasNoRelativeFlag && !aURI->SchemeIs("ftp")) {
+  if (hasNoRelativeFlag && !NS_URISchemeIs(aURI, "ftp")) {
     *aHandled = true;
     return aURI->GetSpec(aBaseDomain);
   }
@@ -383,7 +383,7 @@ static nsresult GetSpecialBaseDomain(const nsCOMPtr<nsIURI>& aURI,
     return aURI->GetPrePath(aBaseDomain);
   }
 
-  if (aURI->SchemeIs("indexeddb")) {
+  if (NS_URISchemeIs(aURI, "indexeddb")) {
     *aHandled = true;
     return aURI->GetSpec(aBaseDomain);
   }
@@ -496,7 +496,7 @@ RefPtr<extensions::WebExtensionPolicyCore> ContentPrincipal::AddonPolicyCore() {
     NS_ENSURE_TRUE(mURI, nullptr);
 
     RefPtr<extensions::WebExtensionPolicyCore> core;
-    if (mURI->SchemeIs("moz-extension")) {
+    if (NS_URISchemeIs(mURI, "moz-extension")) {
       nsCString host;
       NS_ENSURE_SUCCESS(mURI->GetHost(host), nullptr);
       core = ExtensionPolicyService::GetCoreByHost(host);
@@ -531,7 +531,7 @@ ContentPrincipal::Deserializer::Read(nsIObjectInputStream* aStream) {
   principalURI = do_QueryInterface(supports);
   // Enforce re-parsing about: URIs so that if they change, we continue to use
   // their new principals correctly.
-  if (principalURI->SchemeIs("about")) {
+  if (NS_URISchemeIs(principalURI, "about")) {
     nsAutoCString spec;
     principalURI->GetSpec(spec);
     NS_ENSURE_SUCCESS(NS_NewURI(getter_AddRefs(principalURI), spec),
@@ -715,7 +715,7 @@ bool ContentPrincipalJSONHandler::stringValue(const JS::Latin1Char* str,
       {
         // Enforce re-parsing about: URIs so that if they change, we
         // continue to use their new principals correctly.
-        if (mPrincipalURI->SchemeIs("about")) {
+        if (NS_URISchemeIs(mPrincipalURI, "about")) {
           nsAutoCString spec;
           mPrincipalURI->GetSpec(spec);
           rv = NS_NewURI(getter_AddRefs(mPrincipalURI), spec);

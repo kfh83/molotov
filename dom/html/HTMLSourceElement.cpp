@@ -124,7 +124,7 @@ void HTMLSourceElement::AfterSetAttr(int32_t aNameSpaceID, nsAtom* aName,
     if (aValue) {
       nsCOMPtr<nsIURI> uri;
       NewURIFromString(srcValue.String(), getter_AddRefs(uri));
-      if (uri && uri->SchemeIs(BLOBURI_SCHEME)) {
+      if (uri && NS_URISchemeIs(uri, BLOBURI_SCHEME)) {
         if (DocGroup* docGroup = OwnerDoc()->GetDocGroup()) {
           mSrcMediaSource = docGroup->LookupMediaSourceURL(uri);
         }

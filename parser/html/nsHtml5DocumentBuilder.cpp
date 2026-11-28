@@ -80,7 +80,7 @@ void nsHtml5DocumentBuilder::SetDocumentMode(nsHtml5DocumentMode m) {
   if (errMsgId && !mDocument->IsLoadedAsData()) {
     nsCOMPtr<nsIURI> docURI = mDocument->GetDocumentURI();
     nsCOMPtr<nsIPrincipal> principal = mDocument->GetPrincipal();
-    if (principal->GetIsNullPrincipal() && !docURI->SchemeIs("data") &&
+    if (principal->GetIsNullPrincipal() && !NS_URISchemeIs(docURI, "data") &&
         !mozilla::net::SchemeIsHttpOrHttps(docURI)) {
       // Don't normally warn for null principals. It may well be internal
       // documents for which the warning is not applicable.

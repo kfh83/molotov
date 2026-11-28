@@ -2371,7 +2371,7 @@ nsresult BrowsingContext::LoadURI(nsDocShellLoadState* aLoadState,
 
   const auto& sourceBC = aLoadState->SourceBrowsingContext();
 
-  if (aLoadState->URI()->SchemeIs("javascript")) {
+  if (NS_URISchemeIs(aLoadState->URI(), "javascript")) {
     if (!XRE_IsParentProcess()) {
       // Web content should only be able to load javascript: URIs into documents
       // whose principals the caller principal subsumes, which by definition
@@ -2515,7 +2515,7 @@ nsresult BrowsingContext::InternalLoad(nsDocShellLoadState* aLoadState) {
 
   const auto& sourceBC = aLoadState->SourceBrowsingContext();
 
-  if (aLoadState->URI()->SchemeIs("javascript")) {
+  if (NS_URISchemeIs(aLoadState->URI(), "javascript")) {
     if (!XRE_IsParentProcess()) {
       // Web content should only be able to load javascript: URIs into documents
       // whose principals the caller principal subsumes, which by definition
@@ -2702,7 +2702,7 @@ void BrowsingContext::Navigate(
   rv = LoadURI(loadState);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     if (rv == NS_ERROR_DOM_BAD_CROSS_ORIGIN_URI &&
-        loadState->URI()->SchemeIs("javascript")) {
+        NS_URISchemeIs(loadState->URI(), "javascript")) {
       // Per spec[1], attempting to load a javascript: URI into a cross-origin
       // BrowsingContext is a no-op, and should not raise an exception.
       // Technically, Location setters run with exceptions enabled should only

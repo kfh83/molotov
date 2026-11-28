@@ -245,7 +245,7 @@ void nsHyphenationManager::LoadPatternListFromOmnijar(Omnijar::Type aType) {
       continue;
     }
     nsCString locale;
-    rv = uri->GetPathQueryRef(locale);
+    rv = NS_URI153(uri)->GetPathQueryRef(locale);
     if (NS_FAILED(rv)) {
       continue;
     }
@@ -343,7 +343,7 @@ void nsHyphenationManager::ShareHyphDictToProcess(
   if (jar) {
     jar->GetJAREntry(path);
   } else {
-    aURI->GetFilePath(path);
+    NS_URI153(aURI)->GetFilePath(path);
   }
 
   RefPtr<nsAtom> localeAtom = LocaleAtomFromPath(path);

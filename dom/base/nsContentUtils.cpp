@@ -2193,7 +2193,7 @@ bool nsContentUtils::IsErrorPage(nsIURI* aURI) {
     return false;
   }
 
-  if (!aURI->SchemeIs("about")) {
+  if (!NS_URISchemeIs(aURI, "about")) {
     return false;
   }
 
@@ -2653,9 +2653,9 @@ inline bool CookieJarSettingsSaysShouldResistFingerprinting(
 }
 
 inline bool SchemeSaysShouldNotResistFingerprinting(nsIURI* aURI) {
-  return aURI->SchemeIs("chrome") || aURI->SchemeIs("resource") ||
-         aURI->SchemeIs("view-source") || aURI->SchemeIs("moz-extension") ||
-         (aURI->SchemeIs("about") && !NS_IsContentAccessibleAboutURI(aURI));
+  return NS_URISchemeIs(aURI, "chrome") || NS_URISchemeIs(aURI, "resource") ||
+         NS_URISchemeIs(aURI, "view-source") || NS_URISchemeIs(aURI, "moz-extension") ||
+         (NS_URISchemeIs(aURI, "about") && !NS_IsContentAccessibleAboutURI(aURI));
 }
 
 inline bool SchemeSaysShouldNotResistFingerprinting(nsIPrincipal* aPrincipal) {
@@ -7070,7 +7070,7 @@ void nsContentUtils::NotifyInstalledMenuKeyboardListener(bool aInstalling) {
 bool nsContentUtils::SchemeIs(nsIURI* aURI, const char* aScheme) {
   nsCOMPtr<nsIURI> baseURI = NS_GetInnermostURI(aURI);
   NS_ENSURE_TRUE(baseURI, false);
-  return baseURI->SchemeIs(aScheme);
+  return NS_URISchemeIs(baseURI, aScheme);
 }
 
 bool nsContentUtils::IsExpandedPrincipal(nsIPrincipal* aPrincipal) {
@@ -7816,9 +7816,9 @@ nsresult nsContentUtils::GetWebExposedOriginSerialization(nsIURI* aURI,
   MOZ_ASSERT(aURI, "missing uri");
 
   // For Blob URI, the path is the URL of the owning page.
-  if (aURI->SchemeIs(BLOBURI_SCHEME)) {
+  if (NS_URISchemeIs(aURI, BLOBURI_SCHEME)) {
     nsAutoCString path;
-    rv = aURI->GetPathQueryRef(path);
+    rv = NS_URI153(aURI)->GetPathQueryRef(path);
     NS_ENSURE_SUCCESS(rv, rv);
 
     nsCOMPtr<nsIURI> uri;
@@ -7830,10 +7830,10 @@ nsresult nsContentUtils::GetWebExposedOriginSerialization(nsIURI* aURI,
 
     if (
         // Schemes in spec. https://url.spec.whatwg.org/#origin
-        !net::SchemeIsHttpOrHttps(uri) && !uri->SchemeIs("file") &&
-        !uri->SchemeIs("resource") &&
+        !net::SchemeIsHttpOrHttps(uri) && !NS_URISchemeIs(uri, "file") &&
+        !NS_URISchemeIs(uri, "resource") &&
         // Our own schemes.
-        !uri->SchemeIs("moz-extension")) {
+        !NS_URISchemeIs(uri, "moz-extension")) {
       aOrigin.AssignLiteral("null");
       return NS_OK;
     }
@@ -12649,7 +12649,7 @@ void nsContentUtils::InnerOrOuterWindowDestroyed() {
 nsresult nsContentUtils::AnonymizeURI(nsIURI* aURI, nsCString& aAnonymizedURI) {
   MOZ_ASSERT(aURI);
 
-  if (aURI->SchemeIs("data")) {
+  if (NS_URISchemeIs(aURI, "data")) {
     aAnonymizedURI.Assign("data:..."_ns);
     return NS_OK;
   }
@@ -12810,7 +12810,7 @@ bool nsContentUtils::IsURIInList(nsIURI* aURI, const nsCString& aList) {
               token, indexAfterHost,
               static_cast<nsDependentCSubstring::size_type>(-1));
           nsAutoCString filePath;
-          aURI->GetFilePath(filePath);
+          NS_URI153(aURI)->GetFilePath(filePath);
           ToLowerCase(filePath);
           if (StringBeginsWith(filePath, pathInList) &&
               (filePath.Length() == pathInList.Length() ||
@@ -12937,12 +12937,12 @@ nsContentUtils::GetSubresourceCacheValidationInfo(nsIRequest* aRequest,
     if (!aURI) {
       return false;
     }
-    if (aURI->SchemeIs("data") || aURI->SchemeIs("moz-page-thumb") ||
-        aURI->SchemeIs("moz-newtab-wallpaper") ||
-        aURI->SchemeIs("moz-extension")) {
+    if (NS_URISchemeIs(aURI, "data") || NS_URISchemeIs(aURI, "moz-page-thumb") ||
+        NS_URISchemeIs(aURI, "moz-newtab-wallpaper") ||
+        NS_URISchemeIs(aURI, "moz-extension")) {
       return true;
     }
-    if (aURI->SchemeIs("chrome") || aURI->SchemeIs("resource")) {
+    if (NS_URISchemeIs(aURI, "chrome") || NS_URISchemeIs(aURI, "resource")) {
       return !StaticPrefs::nglayout_debug_disable_xul_cache();
     }
     return false;
@@ -13300,7 +13300,7 @@ nsIContent* nsContentUtils::AttachDeclarativeShadowRoot(
   // if any of the following are true:
   // - url's scheme is "javascript"; or
   // - document's is initial about:blank is true.
-  return aURI.SchemeIs("javascript") ||
+  return NS_URISchemeIs(&aURI, "javascript") ||
          (NS_IsAboutBlank(aDocument.GetDocumentURI()) &&
           aDocument.IsInitialDocument());
 }

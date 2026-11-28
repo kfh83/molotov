@@ -97,7 +97,7 @@ nsresult nsAboutProtocolHandler::CreateNewURI(const nsACString& aSpec,
     // path, in case someone decides to hardcode checks for particular
     // about: URIs somewhere.
     nsAutoCString spec;
-    MOZ_TRY(url->GetPathQueryRef(spec));
+    MOZ_TRY(NS_URI153(url)->GetPathQueryRef(spec));
 
     spec.InsertLiteral("moz-safe-about:", 0);
 
@@ -255,8 +255,8 @@ nsSafeAboutProtocolHandler::AllowPort(int32_t port, const char* scheme,
 
 NS_IMPL_CLASSINFO(nsNestedAboutURI, nullptr, nsIClassInfo::THREADSAFE,
                   NS_NESTEDABOUTURI_CID);
-// Empty CI getter. We only need nsIClassInfo for Serialization
-NS_IMPL_CI_INTERFACE_GETTER0(nsNestedAboutURI)
+NS_IMPL_CI_INTERFACE_GETTER(nsNestedAboutURI, nsIURI, nsIURIWithQuery,
+                            nsIMutable, nsIURI153)
 
 NS_INTERFACE_MAP_BEGIN(nsNestedAboutURI)
   if (aIID.Equals(kNestedAboutURICID)) {

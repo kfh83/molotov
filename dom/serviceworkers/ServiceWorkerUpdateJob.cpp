@@ -56,7 +56,7 @@ nsresult GetRequiredScopeStringPrefix(nsIURI* aScriptURI, nsACString& aPrefix,
       return rv;
     }
   } else if (aPrefixMode == eUsePath) {
-    rv = aScriptURI->GetPathQueryRef(aPrefix);
+    rv = NS_URI153(aScriptURI)->GetPathQueryRef(aPrefix);
     if (NS_WARN_IF(NS_FAILED(rv))) {
       return rv;
     }
@@ -381,7 +381,7 @@ void ServiceWorkerUpdateJob::ComparisonResult(nsresult aStatus,
   }
 
   nsAutoCString scopeString;
-  rv = scopeURI->GetPathQueryRef(scopeString);
+  rv = NS_URI153(scopeURI)->GetPathQueryRef(scopeString);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     FailUpdateJob(NS_ERROR_FAILURE);
     return;

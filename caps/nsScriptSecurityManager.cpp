@@ -1105,7 +1105,7 @@ nsresult nsScriptSecurityManager::CheckLoadURIFlags(
     }
 
     // Allow chrome://
-    if (aSourceBaseURI->SchemeIs("chrome")) {
+    if (NS_URISchemeIs(aSourceBaseURI, "chrome")) {
       return NS_OK;
     }
 

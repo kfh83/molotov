@@ -326,7 +326,7 @@ nsresult nsXULPrototypeCache::BeginCaching(nsIURI* aURI) {
   nsresult rv, tmp;
 
   nsAutoCString path;
-  aURI->GetPathQueryRef(path);
+  NS_URI153(aURI)->GetPathQueryRef(path);
   if (!(StringEndsWith(path, ".xul"_ns) || StringEndsWith(path, ".xhtml"_ns))) {
     return NS_ERROR_NOT_AVAILABLE;
   }

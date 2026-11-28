@@ -283,7 +283,7 @@ nsresult GetProxyFromEnvironment(const nsACString& aScheme,
 
   // Is there a way to specify "socks://" or something in these environment
   // variables? I can't find any documentation.
-  if (!proxyURI->SchemeIs("http")) {
+  if (!NS_URISchemeIs(proxyURI, "http")) {
     return NS_ERROR_UNKNOWN_PROTOCOL;
   }
 

@@ -151,7 +151,7 @@ const nsCString& URLInfo::FilePath() const {
 
 const nsCString& URLInfo::Path() const {
   if (mPath.IsEmpty()) {
-    if (NS_FAILED(URINoRef()->GetPathQueryRef(mPath))) {
+    if (NS_FAILED(NS_URI153(URINoRef())->GetPathQueryRef(mPath))) {
       mPath.Truncate();
     }
   }

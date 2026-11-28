@@ -146,7 +146,7 @@ nsChromeProtocolHandler::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
   // See bug 1855225 for discussion about whether to extend it more generally
   // to other chrome:// URIs.
   nsAutoCString path;
-  aURI->GetPathQueryRef(path);
+  NS_URI153(aURI)->GetPathQueryRef(path);
   if (StringBeginsWith(path, "/content/"_ns) ||
       StringBeginsWith(path, "/skin/"_ns)) {
     result->SetOwner(nsContentUtils::GetSystemPrincipal());

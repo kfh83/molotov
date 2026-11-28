@@ -184,7 +184,7 @@ static nsresult PathifyURIImpl(nsIURI* in, nsACString& out,
   NS_ENSURE_SUCCESS(rv, rv);
 
   if (!canonicalizeBase(spec, out, aResourceType)) {
-    if (uri->SchemeIs("file")) {
+    if (NS_URISchemeIs(uri, "file")) {
       aResourceType = ResourceType::File;
 
       nsCOMPtr<nsIFileURL> baseFileURL;
@@ -192,11 +192,11 @@ static nsresult PathifyURIImpl(nsIURI* in, nsACString& out,
       NS_ENSURE_SUCCESS(rv, rv);
 
       nsAutoCString path;
-      rv = baseFileURL->GetPathQueryRef(path);
+      rv = NS_URI153(baseFileURL)->GetPathQueryRef(path);
       NS_ENSURE_SUCCESS(rv, rv);
 
       out.Append(path);
-    } else if (uri->SchemeIs("jar")) {
+    } else if (NS_URISchemeIs(uri, "jar")) {
       aResourceType = ResourceType::Xpi;
 
       nsCOMPtr<nsIJARURI> jarURI = do_QueryInterface(uri, &rv);

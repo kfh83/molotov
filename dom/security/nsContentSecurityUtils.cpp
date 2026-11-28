@@ -118,8 +118,8 @@ bool nsContentSecurityUtils::IsConsideredSameOriginForUIR(
 
 /* static */
 bool nsContentSecurityUtils::IsTrustedScheme(nsIURI* aURI) {
-  return aURI->SchemeIs("resource") || aURI->SchemeIs("chrome") ||
-         aURI->SchemeIs("moz-src");
+  return NS_URISchemeIs(aURI, "resource") || NS_URISchemeIs(aURI, "chrome") ||
+         NS_URISchemeIs(aURI, "moz-src");
 }
 
 /*

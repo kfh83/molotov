@@ -1525,7 +1525,7 @@ nsresult nsXULPrototypeScript::Serialize(
 
 nsresult nsXULPrototypeScript::SerializeOutOfLine(
     nsIObjectOutputStream* aStream, nsXULPrototypeDocument* aProtoDoc) {
-  if (!mSrcURI->SchemeIs("chrome"))
+  if (!NS_URISchemeIs(mSrcURI, "chrome"))
     // Don't cache scripts that don't come from chrome uris.
     return NS_ERROR_NOT_IMPLEMENTED;
 
@@ -1634,7 +1634,7 @@ nsresult nsXULPrototypeScript::DeserializeOutOfLine(
         rv = Deserialize(objectInput, aProtoDoc, nullptr, nullptr);
 
       if (NS_SUCCEEDED(rv)) {
-        if (useXULCache && mSrcURI && mSrcURI->SchemeIs("chrome")) {
+        if (useXULCache && mSrcURI && NS_URISchemeIs(mSrcURI, "chrome")) {
           cache->PutStencil(mSrcURI, GetStencil());
         }
         cache->FinishScriptInputStream(mSrcURI);

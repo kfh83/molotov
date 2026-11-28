@@ -37,8 +37,7 @@ static NS_DEFINE_CID(kDefaultURICID, NS_DEFAULTURI_CID);
 
 NS_IMPL_CLASSINFO(DefaultURI, nullptr, nsIClassInfo::THREADSAFE,
                   NS_DEFAULTURI_CID)
-// Empty CI getter. We only need nsIClassInfo for Serialization
-NS_IMPL_CI_INTERFACE_GETTER0(DefaultURI)
+NS_IMPL_CI_INTERFACE_GETTER(DefaultURI, nsIURI, nsIMutable, nsIURI153)
 
 //----------------------------------------------------------------------------
 // nsISupports
@@ -47,7 +46,8 @@ NS_IMPL_CI_INTERFACE_GETTER0(DefaultURI)
 NS_IMPL_ADDREF(DefaultURI)
 NS_IMPL_RELEASE(DefaultURI)
 NS_INTERFACE_TABLE_HEAD(DefaultURI)
-  NS_INTERFACE_TABLE(DefaultURI, nsIURI, nsISerializable, nsIIPCSerializableURI,
+  NS_INTERFACE_TABLE(DefaultURI, nsIURI, nsIURI153, nsIJSMutableURI,
+                     nsIMutable, nsISerializable, nsIIPCSerializableURI,
                      nsIURIWithSizeOf)
   NS_INTERFACE_TABLE_TO_MAP_SEGUE
   NS_IMPL_QUERY_CLASSINFO(DefaultURI)
@@ -55,6 +55,77 @@ NS_INTERFACE_TABLE_HEAD(DefaultURI)
     foundInterface = static_cast<nsIURI*>(this);
   } else
 NS_INTERFACE_MAP_END
+
+//----------------------------------------------------------------------------
+// The 52 nsIURI setters
+//----------------------------------------------------------------------------
+
+NS_IMPL_NSIURI52_ONLY(DefaultURI, mJSMutability)
+
+NS_IMETHODIMP DefaultURI::Clone(nsIURI** aURI) {
+  RefPtr<DefaultURI> uri = new DefaultURI();
+  uri->mURL = mURL;
+  uri.forget(aURI);
+  return NS_OK;
+}
+
+template <typename F>
+nsresult DefaultURI::ReplaceURL(F&& aSetters) {
+  NS_MutateURI mutator(static_cast<nsIURI*>(this));
+  aSetters(mutator);
+  nsCOMPtr<nsIURI> uri;
+  nsresult rv = mutator.Finalize(uri);
+  NS_ENSURE_SUCCESS(rv, rv);
+  mURL = static_cast<DefaultURI*>(uri.get())->mURL;
+  return NS_OK;
+}
+
+nsresult DefaultURI::SetSpecInternal(const nsACString& aSpec) {
+  return ReplaceURL([&](NS_MutateURI& aMutator) { aMutator.SetSpec(aSpec); });
+}
+
+nsresult DefaultURI::SetSchemeInternal(const nsACString& aScheme) {
+  return ReplaceURL(
+      [&](NS_MutateURI& aMutator) { aMutator.SetScheme(aScheme); });
+}
+
+nsresult DefaultURI::SetUserPassInternal(const nsACString& aUserPass) {
+  return ReplaceURL(
+      [&](NS_MutateURI& aMutator) { aMutator.SetUserPass(aUserPass); });
+}
+
+nsresult DefaultURI::SetUsernameInternal(const nsACString& aUsername) {
+  return ReplaceURL(
+      [&](NS_MutateURI& aMutator) { aMutator.SetUsername(aUsername); });
+}
+
+nsresult DefaultURI::SetPasswordInternal(const nsACString& aPassword) {
+  return ReplaceURL(
+      [&](NS_MutateURI& aMutator) { aMutator.SetPassword(aPassword); });
+}
+
+nsresult DefaultURI::SetHostPortInternal(const nsACString& aHostPort) {
+  return ReplaceURL(
+      [&](NS_MutateURI& aMutator) { aMutator.SetHostPort(aHostPort); });
+}
+
+nsresult DefaultURI::SetHostInternal(const nsACString& aHost) {
+  return ReplaceURL([&](NS_MutateURI& aMutator) { aMutator.SetHost(aHost); });
+}
+
+nsresult DefaultURI::SetPortInternal(int32_t aPort) {
+  return ReplaceURL([&](NS_MutateURI& aMutator) { aMutator.SetPort(aPort); });
+}
+
+nsresult DefaultURI::SetPathQueryRef(const nsACString& aPathQueryRef) {
+  return ReplaceURL([&](NS_MutateURI& aMutator) {
+    aMutator.SetPathQueryRef(aPathQueryRef);
+  });
+}
+
+nsresult DefaultURI::SetRefInternal(const nsACString& aRef) {
+  return ReplaceURL([&](NS_MutateURI& aMutator) { aMutator.SetRef(aRef); });
+}
 
 //----------------------------------------------------------------------------
 // nsISerializable

@@ -331,7 +331,7 @@ void Link::GetPathname(nsACString& aPathname) {
     return;
   }
 
-  uri->GetFilePath(aPathname);
+  NS_URI153(uri)->GetFilePath(aPathname);
 }
 
 void Link::GetSearch(nsACString& aSearch) {
@@ -344,7 +344,7 @@ void Link::GetSearch(nsACString& aSearch) {
     return;
   }
 
-  nsresult rv = uri->GetQuery(aSearch);
+  nsresult rv = NS_URI153(uri)->GetQuery(aSearch);
   if (NS_SUCCEEDED(rv) && !aSearch.IsEmpty()) {
     aSearch.Insert('?', 0);
   }

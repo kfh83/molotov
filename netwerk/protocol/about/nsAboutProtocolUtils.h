@@ -15,10 +15,10 @@
 
 [[nodiscard]] inline nsresult NS_GetAboutModuleName(nsIURI* aAboutURI,
                                                     nsCString& aModule) {
-  NS_ASSERTION(aAboutURI->SchemeIs("about"),
+  NS_ASSERTION(NS_URISchemeIs(aAboutURI, "about"),
                "should be used only on about: URIs");
 
-  MOZ_TRY(aAboutURI->GetPathQueryRef(aModule));
+  MOZ_TRY(NS_URI153(aAboutURI)->GetPathQueryRef(aModule));
 
   int32_t f = aModule.FindCharInSet("#?"_ns);
   if (f != kNotFound) {
@@ -31,7 +31,8 @@
 }
 
 [[nodiscard]] inline bool NS_IsContentAccessibleAboutURI(nsIURI* aURI) {
-  MOZ_ASSERT(aURI->SchemeIs("about"), "Should be used only on about: URIs");
+  MOZ_ASSERT(NS_URISchemeIs(aURI, "about"),
+             "Should be used only on about: URIs");
   nsAutoCString name;
   if (NS_WARN_IF(NS_FAILED(NS_GetAboutModuleName(aURI, name)))) {
     return true;

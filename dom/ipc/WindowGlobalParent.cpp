@@ -413,7 +413,7 @@ mozilla::ipc::IPCResult WindowGlobalParent::RecvLoadURI(
     return IPC_OK();
   }
 
-  if (aLoadState->URI()->SchemeIs("javascript")) {
+  if (NS_URISchemeIs(aLoadState->URI(), "javascript")) {
     return IPC_FAIL(this, "Illegal cross-process javascript: load attempt");
   }
 
@@ -449,7 +449,7 @@ mozilla::ipc::IPCResult WindowGlobalParent::RecvInternalLoad(
     return IPC_OK();
   }
 
-  if (aLoadState->URI()->SchemeIs("javascript")) {
+  if (NS_URISchemeIs(aLoadState->URI(), "javascript")) {
     return IPC_FAIL(this, "Illegal cross-process javascript: load attempt");
   }
 
@@ -1684,7 +1684,7 @@ mozilla::ipc::IPCResult WindowGlobalParent::RecvReloadWithHttpsOnlyException() {
     return IPC_FAIL(this, "HTTPS-only mode: Failed to get current URI");
   }
 
-  bool isViewSource = currentURI->SchemeIs("view-source");
+  bool isViewSource = NS_URISchemeIs(currentURI, "view-source");
 
   nsCOMPtr<nsINestedURI> nestedURI = do_QueryInterface(currentURI);
   nsCOMPtr<nsIURI> innerURI;

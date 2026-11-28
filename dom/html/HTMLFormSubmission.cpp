@@ -247,9 +247,9 @@ nsresult FSURLEncoded::GetEncodedSubmission(nsIURI* aURI,
   *aPostDataStream = nullptr;
 
   if (mMethod == NS_FORM_METHOD_POST) {
-    if (aURI->SchemeIs("mailto")) {
+    if (NS_URISchemeIs(aURI, "mailto")) {
       nsAutoCString path;
-      rv = aURI->GetPathQueryRef(path);
+      rv = NS_URI153(aURI)->GetPathQueryRef(path);
       NS_ENSURE_SUCCESS(rv, rv);
 
       HandleMailtoSubject(path);
@@ -283,7 +283,7 @@ nsresult FSURLEncoded::GetEncodedSubmission(nsIURI* aURI,
 
   } else {
     // Get the full query string
-    if (aURI->SchemeIs("javascript")) {
+    if (NS_URISchemeIs(aURI, "javascript")) {
       return NS_OK;
     }
 
@@ -297,7 +297,7 @@ nsresult FSURLEncoded::GetEncodedSubmission(nsIURI* aURI,
                .Finalize(aOutURI);
     } else {
       nsAutoCString path;
-      rv = aURI->GetPathQueryRef(path);
+      rv = NS_URI153(aURI)->GetPathQueryRef(path);
       NS_ENSURE_SUCCESS(rv, rv);
       // Bug 42616: Trim off named anchor and save it to add later
       int32_t namedAnchorPos = path.FindChar('#');
@@ -641,9 +641,9 @@ nsresult FSTextPlain::GetEncodedSubmission(nsIURI* aURI,
   // XXX HACK We are using the standard URL mechanism to give the body to the
   // mailer instead of passing the post data stream to it, since that sounds
   // hard.
-  if (aURI->SchemeIs("mailto")) {
+  if (NS_URISchemeIs(aURI, "mailto")) {
     nsAutoCString path;
-    rv = aURI->GetPathQueryRef(path);
+    rv = NS_URI153(aURI)->GetPathQueryRef(path);
     NS_ENSURE_SUCCESS(rv, rv);
 
     HandleMailtoSubject(path);

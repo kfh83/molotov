@@ -98,12 +98,12 @@ URLQueryStringStripper::StripForCopyOrShare(nsIURI* aURI,
   nsAutoCString specOriginalURI;
   nsAutoCString specStrippedURI;
 
-  rv = aURI->GetDisplaySpec(specOriginalURI);
+  rv = NS_URI153(aURI)->GetDisplaySpec(specOriginalURI);
   NS_ENSURE_SUCCESS(rv, rv);
 
   MOZ_ASSERT(*strippedURI);
 
-  rv = (*strippedURI)->GetDisplaySpec(specStrippedURI);
+  rv = NS_URI153(*strippedURI)->GetDisplaySpec(specStrippedURI);
   NS_ENSURE_SUCCESS(rv, rv);
 
   uint32_t lengthDiff = specOriginalURI.Length() - specStrippedURI.Length();
@@ -267,7 +267,7 @@ nsresult URLQueryStringStripper::StripQueryString(nsIURI* aURI,
   nsCOMPtr<nsIURI> uri(aURI);
 
   nsAutoCString query;
-  nsresult rv = aURI->GetQuery(query);
+  nsresult rv = NS_URI153(aURI)->GetQuery(query);
   NS_ENSURE_SUCCESS(rv, rv);
 
   // We don't need to do anything if there is no query string.
@@ -479,7 +479,7 @@ nsresult URLQueryStringStripper::StripForCopyOrShareInternal(
   }
 
   nsAutoCString query;
-  nsresult rv = aURI->GetQuery(query);
+  nsresult rv = NS_URI153(aURI)->GetQuery(query);
   NS_ENSURE_SUCCESS(rv, rv);
 
   // We don't need to do anything if there is no query string.

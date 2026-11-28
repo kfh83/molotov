@@ -121,11 +121,11 @@ bool CSP_ShouldURIInheritCSP(nsIURI* aURI) {
     return false;
   }
   // about:blank and about:srcdoc
-  if ((aURI->SchemeIs("about")) && (NS_IsContentAccessibleAboutURI(aURI))) {
+  if ((NS_URISchemeIs(aURI, "about")) && (NS_IsContentAccessibleAboutURI(aURI))) {
     return true;
   }
-  return aURI->SchemeIs("blob") || aURI->SchemeIs("data") ||
-         aURI->SchemeIs("filesystem") || aURI->SchemeIs("javascript");
+  return NS_URISchemeIs(aURI, "blob") || NS_URISchemeIs(aURI, "data") ||
+         NS_URISchemeIs(aURI, "filesystem") || NS_URISchemeIs(aURI, "javascript");
 }
 
 void CSP_ApplyMetaCSPToDoc(mozilla::dom::Document& aDoc,
@@ -176,7 +176,7 @@ void CSP_ApplyMetaCSPToDoc(mozilla::dom::Document& aDoc,
 }
 
 bool CSP_IsBrowserXHTML(nsIURI* aURI) {
-  if (!aURI->SchemeIs("chrome")) {
+  if (!NS_URISchemeIs(aURI, "chrome")) {
     return false;
   }
 
@@ -805,8 +805,8 @@ bool nsCSPHostSrc::permits(nsIURI* aUri, bool aWasRedirected, bool aReportOnly,
     // future compatibility we support it in CSP according to the spec,
     // see: 4.2.2 Matching Source Expressions Note, that allowlisting any of
     // these schemes would call nsCSPSchemeSrc::permits().
-    if (aUri->SchemeIs("blob") || aUri->SchemeIs("data") ||
-        aUri->SchemeIs("filesystem")) {
+    if (NS_URISchemeIs(aUri, "blob") || NS_URISchemeIs(aUri, "data") ||
+        NS_URISchemeIs(aUri, "filesystem")) {
       return false;
     }
 

@@ -51,7 +51,7 @@ bool BaseHistory::CanStore(nsIURI* aURI) {
     return false;
   }
   nsCOMPtr<nsIFileURL> fileURL = do_QueryInterface(innermost);
-  if (fileURL && !innermost->SchemeIs("file")) {
+  if (fileURL && !NS_URISchemeIs(innermost, "file")) {
     return false;
   }
 
@@ -114,7 +114,7 @@ void BaseHistory::RegisterVisitedCallback(nsIURI* aURI, Link* aLink) {
           // these URIs are not stored by history, and their status is only
           // updated at the time of a visit.
           bool hasUserPass;
-          if (NS_FAILED(aURI->GetHasUserPass(&hasUserPass)) || !hasUserPass) {
+          if (NS_FAILED(NS_URI153(aURI)->GetHasUserPass(&hasUserPass)) || !hasUserPass) {
             ScheduleVisitedQuery(aURI, nullptr);
           }
         }

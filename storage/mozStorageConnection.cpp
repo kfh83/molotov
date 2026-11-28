@@ -283,7 +283,7 @@ nsresult ExtractURIPathAndQuery(const char* aURI, nsCString& aPath,
 
   aPath = NS_ConvertUTF16toUTF8(path);
 
-  rv = uri->GetQuery(aQuery);
+  rv = NS_URI153(uri)->GetQuery(aQuery);
   NS_ENSURE_SUCCESS(rv, rv);
   return NS_OK;
 }

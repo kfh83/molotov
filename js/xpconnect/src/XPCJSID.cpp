@@ -581,6 +581,7 @@ static bool CIGSHelper(JSContext* aCx, unsigned aArgc, Value* aVp,
     if (NS_FAILED(rv) || !result) {
       return Throw(aCx, NS_ERROR_XPC_CI_RETURNED_FAILURE);
     }
+    xpc::MaybeMarkJSMutableURI(result, *iid);
   }
 
   // Wrap the created object and return it.

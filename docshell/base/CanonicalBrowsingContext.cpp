@@ -1457,7 +1457,7 @@ void CanonicalBrowsingContext::NotifyOnHistoryReload(
 // about:blank and about:srcdoc, with or without a query or fragment.
 static bool IsAboutBlankOrSrcdoc(nsIURI* aURI) {
   nsAutoCString name;
-  return aURI->SchemeIs("about") &&
+  return NS_URISchemeIs(aURI, "about") &&
          NS_SUCCEEDED(NS_GetAboutModuleName(aURI, name)) &&
          (name.EqualsLiteral("blank") || name.EqualsLiteral("srcdoc"));
 }
@@ -1493,7 +1493,7 @@ static bool IsDocumentPartitionedPrincipal(nsIPrincipal* aDocumentPrincipal,
 static bool ReloadWouldInheritDocumentPrincipal(
     WindowGlobalParent* aWgp, const SessionHistoryInfo* aInfo) {
   nsIURI* uri = aInfo->GetURI();
-  if (!IsAboutBlankOrSrcdoc(uri) && !uri->SchemeIs("data")) {
+  if (!IsAboutBlankOrSrcdoc(uri) && !NS_URISchemeIs(uri, "data")) {
     return true;
   }
 
@@ -3639,7 +3639,7 @@ bool CanonicalBrowsingContext::AllowedInBFCache(
   if (wgp && wgp->GetDocumentURI()) {
     nsCOMPtr<nsIURI> currentURI = wgp->GetDocumentURI();
     // Exempt about:* pages from bfcache, with the exception of about:blank
-    if (currentURI->SchemeIs("about") &&
+    if (NS_URISchemeIs(currentURI, "about") &&
         !NS_IsAboutBlankAllowQueryAndFragment(currentURI)) {
       bfcacheCombo |= BFCacheStatus::ABOUT_PAGE;
       MOZ_LOG(gSHIPBFCacheLog, LogLevel::Debug, (" * about:* page"));

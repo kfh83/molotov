@@ -221,7 +221,7 @@ void CheckMayLoadOnMainThread(ErrorResult& aRv,
 
 static bool hasValidURISchemes(nsIURI* aURI, bool isExtension) {
   if (isExtension) {
-    return aURI->SchemeIs("moz-extension");
+    return NS_URISchemeIs(aURI, "moz-extension");
   };
   return net::SchemeIsHttpOrHttps(aURI);
 }

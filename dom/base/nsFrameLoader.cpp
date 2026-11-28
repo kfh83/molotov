@@ -707,7 +707,7 @@ nsresult nsFrameLoader::ReallyStartLoadingInternal() {
 
   if (IsRemoteFrame()) {
     if (!XRE_IsParentProcess() && mURIToLoad &&
-        mURIToLoad->SchemeIs("javascript")) {
+        NS_URISchemeIs(mURIToLoad, "javascript")) {
       // Web content should only be able to load javascript URIs same origin.
       return NS_ERROR_DOM_BAD_CROSS_ORIGIN_URI;
     }

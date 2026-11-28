@@ -209,43 +209,43 @@ interface nsIURISetters : nsIURISetSpec
   SetScheme(const nsACString& aScheme, nsIURIMutator** aMutator) override     \
   {                                                                           \
     if (aMutator) NS_ADDREF(*aMutator = this);                                \
-    return !_to ? NS_ERROR_NULL_POINTER : _to->SetScheme(aScheme);            \
+    return !_to ? NS_ERROR_NULL_POINTER : _to->SetSchemeInternal(aScheme);    \
   }                                                                           \
   [[nodiscard]] NS_IMETHOD                                                    \
   SetUserPass(const nsACString& aUserPass, nsIURIMutator** aMutator) override \
   {                                                                           \
     if (aMutator) NS_ADDREF(*aMutator = this);                                \
-    return !_to ? NS_ERROR_NULL_POINTER : _to->SetUserPass(aUserPass);        \
+    return !_to ? NS_ERROR_NULL_POINTER : _to->SetUserPassInternal(aUserPass); \
   }                                                                           \
   [[nodiscard]] NS_IMETHOD                                                    \
   SetUsername(const nsACString& aUsername, nsIURIMutator** aMutator) override \
   {                                                                           \
     if (aMutator) NS_ADDREF(*aMutator = this);                                \
-    return !_to ? NS_ERROR_NULL_POINTER : _to->SetUsername(aUsername);        \
+    return !_to ? NS_ERROR_NULL_POINTER : _to->SetUsernameInternal(aUsername); \
   }                                                                           \
   [[nodiscard]] NS_IMETHOD                                                    \
   SetPassword(const nsACString& aPassword, nsIURIMutator** aMutator) override \
   {                                                                           \
     if (aMutator) NS_ADDREF(*aMutator = this);                                \
-    return !_to ? NS_ERROR_NULL_POINTER : _to->SetPassword(aPassword);        \
+    return !_to ? NS_ERROR_NULL_POINTER : _to->SetPasswordInternal(aPassword); \
   }                                                                           \
   [[nodiscard]] NS_IMETHOD                                                    \
   SetHostPort(const nsACString& aHostPort, nsIURIMutator** aMutator) override \
   {                                                                           \
     if (aMutator) NS_ADDREF(*aMutator = this);                                \
-    return !_to ? NS_ERROR_NULL_POINTER : _to->SetHostPort(aHostPort);        \
+    return !_to ? NS_ERROR_NULL_POINTER : _to->SetHostPortInternal(aHostPort); \
   }                                                                           \
   [[nodiscard]] NS_IMETHOD                                                    \
   SetHost(const nsACString& aHost, nsIURIMutator** aMutator) override         \
   {                                                                           \
     if (aMutator) NS_ADDREF(*aMutator = this);                                \
-    return !_to ? NS_ERROR_NULL_POINTER : _to->SetHost(aHost);                \
+    return !_to ? NS_ERROR_NULL_POINTER : _to->SetHostInternal(aHost);        \
   }                                                                           \
   [[nodiscard]] NS_IMETHOD                                                    \
   SetPort(int32_t aPort, nsIURIMutator** aMutator) override                   \
   {                                                                           \
     if (aMutator) NS_ADDREF(*aMutator = this);                                \
-    return !_to ? NS_ERROR_NULL_POINTER : _to->SetPort(aPort);                \
+    return !_to ? NS_ERROR_NULL_POINTER : _to->SetPortInternal(aPort);        \
   }                                                                           \
   [[nodiscard]] NS_IMETHOD                                                    \
   SetPathQueryRef(const nsACString& aPathQueryRef, nsIURIMutator** aMutator) override \
@@ -257,19 +257,19 @@ interface nsIURISetters : nsIURISetSpec
   SetRef(const nsACString& aRef, nsIURIMutator** aMutator) override           \
   {                                                                           \
     if (aMutator) NS_ADDREF(*aMutator = this);                                \
-    return !_to ? NS_ERROR_NULL_POINTER : _to->SetRef(aRef);                  \
+    return !_to ? NS_ERROR_NULL_POINTER : _to->SetRefInternal(aRef);          \
   }                                                                           \
   [[nodiscard]] NS_IMETHOD                                                    \
   SetFilePath(const nsACString& aFilePath, nsIURIMutator** aMutator) override \
   {                                                                           \
     if (aMutator) NS_ADDREF(*aMutator = this);                                \
-    return !_to ? NS_ERROR_NULL_POINTER : _to->SetFilePath(aFilePath);        \
+    return !_to ? NS_ERROR_NULL_POINTER : _to->SetFilePathInternal(aFilePath); \
   }                                                                           \
   [[nodiscard]] NS_IMETHOD                                                    \
   SetQuery(const nsACString& aQuery, nsIURIMutator** aMutator) override       \
   {                                                                           \
     if (aMutator) NS_ADDREF(*aMutator = this);                                \
-    return !_to ? NS_ERROR_NULL_POINTER : _to->SetQuery(aQuery);              \
+    return !_to ? NS_ERROR_NULL_POINTER : _to->SetQueryInternal(aQuery);      \
   }                                                                           \
   [[nodiscard]] NS_IMETHOD                                                    \
   SetQueryWithEncoding(const nsACString& query, const mozilla::Encoding *encoding, nsIURIMutator** aMutator) override \

@@ -409,7 +409,7 @@ static CORSMode EffectiveCorsMode(nsIURI* aURI,
     return CORSMode::CORS_NONE;
   }
   MOZ_ASSERT(mode == StyleCorsMode::Anonymous);
-  if (aURI->SchemeIs("resource")) {
+  if (NS_URISchemeIs(aURI, "resource")) {
     return CORSMode::CORS_NONE;
   }
   return CORSMode::CORS_ANONYMOUS;

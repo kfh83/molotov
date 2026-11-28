@@ -61,7 +61,7 @@ PrototypeDocumentParser::Parse(nsIURI* aURL) {
   // Look in the chrome cache: we've got this puppy loaded
   // already.
   nsXULPrototypeDocument* proto =
-      mDocumentURI->SchemeIs("chrome")
+      NS_URISchemeIs(mDocumentURI, "chrome")
           ? nsXULPrototypeCache::GetInstance()->GetPrototype(mDocumentURI)
           : nullptr;
 
@@ -180,7 +180,7 @@ nsresult PrototypeDocumentParser::PrepareToLoadPrototype(
 
   // Store the new prototype right away so if there are multiple requests
   // for the same document they all get the same prototype.
-  if (mDocumentURI->SchemeIs("chrome") &&
+  if (NS_URISchemeIs(mDocumentURI, "chrome") &&
       nsXULPrototypeCache::GetInstance()->IsEnabled()) {
     nsXULPrototypeCache::GetInstance()->PutPrototype(mCurrentPrototype);
   }

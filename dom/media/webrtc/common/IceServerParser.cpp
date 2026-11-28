@@ -56,7 +56,7 @@ IceServerParser::ParseStunTurnUri(const nsACString& aUri) {
   // DefaultURI gives us the opaque path via GetFilePath() (everything
   // after "scheme:" and before "?" or "#").
   nsAutoCString hostPort;
-  (void)parsedURL->GetFilePath(hostPort);
+  (void)NS_URI153(parsedURL)->GetFilePath(hostPort);
 
   if (hostPort.IsEmpty()) {
     ErrorResult rv;
@@ -99,7 +99,7 @@ IceServerParser::ParseStunTurnUri(const nsACString& aUri) {
   bool isStun =
       stunScheme == StunTurnScheme::Stun || stunScheme == StunTurnScheme::Stuns;
   nsAutoCString query;
-  (void)parsedURL->GetQuery(query);
+  (void)NS_URI153(parsedURL)->GetQuery(query);
 
   if (isStun && !query.IsEmpty()) {
     ErrorResult rv;
@@ -133,7 +133,7 @@ IceServerParser::ParseStunTurnUri(const nsACString& aUri) {
   // If hostAndPortURL's path, username, or password is non-null, then throw a
   // "SyntaxError" DOMException.
   nsAutoCString path;
-  (void)hostAndPortURL->GetFilePath(path);
+  (void)NS_URI153(hostAndPortURL)->GetFilePath(path);
   // GetFilePath is a little squirrely:
   // - Returns "/" if there's no path, or if the path is "/"
   // - Returns "/" if the path is "\" (looks exactly like no path!)

@@ -617,7 +617,7 @@ nsresult FetchIconInfo(const UniquePtr<ConnectionAdapter>& aConn,
   // of the most frecent subpage.
   if (_icon.spec.IsEmpty()) {
     nsAutoCString pageFilePath;
-    rv = aPageURI->GetFilePath(pageFilePath);
+    rv = NS_URI153(aPageURI)->GetFilePath(pageFilePath);
     NS_ENSURE_SUCCESS(rv, rv);
     if (pageFilePath == "/"_ns) {
       nsAutoCString pageHost;

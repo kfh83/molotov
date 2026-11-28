@@ -132,7 +132,7 @@ nsresult nsChromeRegistry::GetProviderAndPath(nsIURI* aChromeURL,
   NS_ASSERTION(aChromeURL->SchemeIs("chrome"), "Non-chrome URI?");
 
   nsAutoCString path;
-  rv = aChromeURL->GetPathQueryRef(path);
+  rv = NS_URI153(aChromeURL)->GetPathQueryRef(path);
   NS_ENSURE_SUCCESS(rv, rv);
 
   if (path.Length() < 3) {

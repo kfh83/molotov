@@ -819,7 +819,7 @@ nsresult HTMLFormElement::SubmitSubmission(
   // STATE_STOP.  As a result, we have to make sure that we simply pretend
   // we're not submitting when submitting to a JS URL.  That's kinda bogus, but
   // there we are.
-  bool schemeIsJavaScript = actionURI->SchemeIs("javascript");
+  bool schemeIsJavaScript = NS_URISchemeIs(actionURI, "javascript");
 
   //
   // Notify observers of submit
@@ -966,7 +966,7 @@ nsresult HTMLFormElement::DoSecureToInsecureSubmitCheck(nsIURI* aActionURL,
   // Bug 1351358: While file URIs are considered to be secure contexts we allow
   // submitting a form to an insecure URI from a file URI without an alert in an
   // attempt to avoid compatibility issues.
-  if (window->GetDocumentURI()->SchemeIs("file")) {
+  if (NS_URISchemeIs(window->GetDocumentURI(), "file")) {
     return NS_OK;
   }
 
@@ -1530,7 +1530,7 @@ nsresult HTMLFormElement::GetActionURL(nsIURI** aActionURL,
   // The upgrade is only required if the actionURL is http and not a potentially
   // trustworthy loopback URI.
   bool needsUpgrade =
-      actionURL->SchemeIs("http") &&
+      NS_URISchemeIs(actionURL, "http") &&
       !nsMixedContentBlocker::IsPotentiallyTrustworthyLoopbackURL(actionURL) &&
       document->GetUpgradeInsecureRequests(false);
   if (needsUpgrade) {

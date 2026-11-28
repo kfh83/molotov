@@ -144,7 +144,7 @@ NS_IMETHODIMP nsDocumentOpenInfo::OnStartRequest(nsIRequest* request) {
         nsCOMPtr<nsIURI> uri;
         rv = httpChannel->GetURI(getter_AddRefs(uri));
         // Bug 1944984: Avoid error page on view-source views of empty pages
-        if (NS_FAILED(rv) || !uri->SchemeIs("view-source")) {
+        if (NS_FAILED(rv) || !NS_URISchemeIs(uri, "view-source")) {
           if (responseCode >= 500) {
             return NS_ERROR_NET_ERROR_RESPONSE;
           }
@@ -269,7 +269,7 @@ nsresult nsDocumentOpenInfo::CheckContentLengthDiscrepancy(
 
   nsCOMPtr<nsIURI> uri;
   if (NS_SUCCEEDED(httpChannel->GetURI(getter_AddRefs(uri))) &&
-      uri->SchemeIs("view-source")) {
+      NS_URISchemeIs(uri, "view-source")) {
     return NS_OK;
   }
 

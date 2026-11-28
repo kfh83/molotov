@@ -1368,7 +1368,7 @@ void gfxUserFontSet::UserFontCache::Entry::ReportMemory(
       spec.ReplaceChar('/', '\\');
       // Some fonts are loaded using horrendously-long data: URIs;
       // truncate those before reporting them.
-      if (mURI->get()->SchemeIs("data") && spec.Length() > 255) {
+      if (NS_URISchemeIs(mURI->get(), "data") && spec.Length() > 255) {
         spec.Truncate(252);
         spec.AppendLiteral("...");
       }

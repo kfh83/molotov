@@ -73,7 +73,7 @@ bool ModuleLoader::CanStartLoad(ModuleLoadRequest* aRequest, nsresult* aRvOut) {
   if (BasePrincipal::Cast(principal)->ContentScriptAddonPolicy()) {
     // To prevent dynamic code execution, content scripts can only
     // load moz-extension URLs.
-    if (!aRequest->URI()->SchemeIs("moz-extension")) {
+    if (!NS_URISchemeIs(aRequest->URI(), "moz-extension")) {
       *aRvOut = NS_ERROR_DOM_WEBEXT_CONTENT_SCRIPT_URI;
       return false;
     }

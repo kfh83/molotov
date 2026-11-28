@@ -53,7 +53,7 @@ already_AddRefed<NullPrincipal> NullPrincipal::Create(
     uri = NullPrincipal::CreateURI(nullptr);
   }
 
-  MOZ_RELEASE_ASSERT(uri->SchemeIs(NS_NULLPRINCIPAL_SCHEME));
+  MOZ_RELEASE_ASSERT(NS_URISchemeIs(uri, NS_NULLPRINCIPAL_SCHEME));
 
   nsAutoCString originNoSuffix;
   DebugOnly<nsresult> rv = uri->GetSpec(originNoSuffix);
@@ -109,7 +109,7 @@ already_AddRefed<nsIURI> NullPrincipal::CreateURI(
       case eNullPrincipal: {
         // If the precursor null principal has a precursor, inherit it.
         if (nsCOMPtr<nsIURI> nullPrecursorURI = aPrecursor->GetURI()) {
-          MOZ_ALWAYS_SUCCEEDS(nullPrecursorURI->GetQuery(precursorOrigin));
+          MOZ_ALWAYS_SUCCEEDS(NS_URI153(nullPrecursorURI)->GetQuery(precursorOrigin));
         }
         break;
       }
@@ -195,7 +195,7 @@ bool NullPrincipal::MayLoadInternal(nsIURI* aURI) {
 NS_IMETHODIMP
 NullPrincipal::GetBaseDomain(nsACString& aBaseDomain) {
   // For a null principal, we use our unique uuid as the base domain.
-  return mURI->GetPathQueryRef(aBaseDomain);
+  return NS_URI153(mURI)->GetPathQueryRef(aBaseDomain);
 }
 
 NS_IMETHODIMP
@@ -251,7 +251,7 @@ NullPrincipal::GetPrecursorPrincipal(nsIPrincipal** aPrincipal) {
   *aPrincipal = nullptr;
 
   nsAutoCString query;
-  if (NS_FAILED(mURI->GetQuery(query)) || query.IsEmpty()) {
+  if (NS_FAILED(NS_URI153(mURI)->GetQuery(query)) || query.IsEmpty()) {
     return NS_OK;
   }
   UnescapePrecursorQuery(query);
@@ -266,7 +266,7 @@ NullPrincipal::GetPrecursorPrincipal(nsIPrincipal** aPrincipal) {
   // If our precursor is another null principal, re-construct it. This can
   // happen if a null principal without a precursor causes another principal to
   // be created.
-  if (precursorURI->SchemeIs(NS_NULLPRINCIPAL_SCHEME)) {
+  if (NS_URISchemeIs(precursorURI, NS_NULLPRINCIPAL_SCHEME)) {
 #ifdef DEBUG
     nsAutoCString precursorQuery;
     precursorURI->GetQuery(precursorQuery);

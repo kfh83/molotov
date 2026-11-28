@@ -43,7 +43,7 @@ TEST(NullPrincipalPrecursor, EscapingRoundTrips)
     EXPECT_NS_SUCCEEDED(
         NS_MutateURI(baseURI).SetQuery(escaped).Finalize(clone));
     nsCString query;
-    EXPECT_NS_SUCCEEDED(clone->GetQuery(query));
+    EXPECT_NS_SUCCEEDED(NS_URI153(clone)->GetQuery(query));
     EXPECT_EQ(escaped, query);
 
     // Try to unescape our escaped URI and make sure we recover the input

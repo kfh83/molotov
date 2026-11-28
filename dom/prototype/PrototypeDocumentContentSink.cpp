@@ -668,7 +668,7 @@ nsresult PrototypeDocumentContentSink::DoneWalking() {
 
   StartLayout();
 
-  if (mDocumentURI->SchemeIs("chrome") &&
+  if (NS_URISchemeIs(mDocumentURI, "chrome") &&
       nsXULPrototypeCache::GetInstance()->IsEnabled()) {
     bool isCachedOnDisk;
     nsXULPrototypeCache::GetInstance()->HasPrototype(mDocumentURI,
@@ -735,7 +735,7 @@ nsresult PrototypeDocumentContentSink::LoadScript(
   // Load a transcluded script
   nsresult rv;
 
-  bool isChromeDoc = mDocumentURI->SchemeIs("chrome");
+  bool isChromeDoc = NS_URISchemeIs(mDocumentURI, "chrome");
 
   if (isChromeDoc && aScriptProto->HasStencil()) {
     rv = ExecuteScript(aScriptProto);
@@ -940,7 +940,7 @@ PrototypeDocumentContentSink::OnScriptCompileComplete(JS::Stencil* aStencil,
     // the true crime story.)
     bool useXULCache = nsXULPrototypeCache::GetInstance()->IsEnabled();
 
-    if (useXULCache && mDocumentURI->SchemeIs("chrome") &&
+    if (useXULCache && NS_URISchemeIs(mDocumentURI, "chrome") &&
         scriptProto->HasStencil()) {
       nsXULPrototypeCache::GetInstance()->PutStencil(scriptProto->mSrcURI,
                                                      scriptProto->GetStencil());

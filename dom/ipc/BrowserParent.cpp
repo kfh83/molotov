@@ -1461,7 +1461,7 @@ IPCResult BrowserParent::RecvNewWindowGlobal(
   if (xpc::IsInAutomation()) {
     // Automation-Only: chrome://reftest/** + blank subframes
     bool isChromeReftest = false;
-    if (docURI->SchemeIs("chrome")) {
+    if (NS_URISchemeIs(docURI, "chrome")) {
       nsAutoCString host;
       docURI->GetHost(host);
       isChromeReftest = host.EqualsLiteral("reftest");
@@ -3892,7 +3892,7 @@ bool BrowserParent::CanCancelContentJS(
                     false);
 
   nsCOMPtr<nsIURI> currentURI = entry->GetURI();
-  if (!net::SchemeIsHttpOrHttps(currentURI) && !currentURI->SchemeIs("file")) {
+  if (!net::SchemeIsHttpOrHttps(currentURI) && !NS_URISchemeIs(currentURI, "file")) {
     // Only cancel content JS for http(s) and file URIs. Other URIs are probably
     // internal and we should just let them run to completion.
     return false;
@@ -3907,7 +3907,7 @@ bool BrowserParent::CanCancelContentJS(
       return false;
     }
 
-    if (aNavigationURI->SchemeIs("javascript")) {
+    if (NS_URISchemeIs(aNavigationURI, "javascript")) {
       // "javascript:" URIs don't (necessarily) trigger navigation to a
       // different page, so don't allow the current page's JS to terminate.
       return false;

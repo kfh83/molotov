@@ -579,7 +579,7 @@ void SVGUseElement::LookupHref() {
 
   // Don't allow <use href="data:...">. Using "#ref" inside a data: document is
   // handled above.
-  if (targetURI->SchemeIs("data")) {
+  if (NS_URISchemeIs(targetURI, "data")) {
     return;
   }
 

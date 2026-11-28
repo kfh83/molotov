@@ -1556,7 +1556,7 @@ void SessionStoreUtils::RestoreDocShellState(
   if (aDocShell) {
     nsCOMPtr<nsIURI> currentUri;
     nsDocShell::Cast(aDocShell)->GetCurrentURI(getter_AddRefs(currentUri));
-    if (aState.URI() && (!currentUri || currentUri->SchemeIs("about"))) {
+    if (aState.URI() && (!currentUri || NS_URISchemeIs(currentUri, "about"))) {
       aDocShell->SetCurrentURIForSessionStore(aState.URI());
     }
     RestoreDocShellCapabilities(aDocShell, aState.docShellCaps());

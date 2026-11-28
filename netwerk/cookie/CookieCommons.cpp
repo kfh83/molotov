@@ -109,7 +109,7 @@ nsresult CookieCommons::GetBaseDomain(nsIEffectiveTLDService* aTLDService,
   }
 
   // block any URIs without a host that aren't file:// URIs.
-  if (aBaseDomain.IsEmpty() && !aHostURI->SchemeIs("file")) {
+  if (aBaseDomain.IsEmpty() && !NS_URISchemeIs(aHostURI, "file")) {
     return NS_ERROR_INVALID_ARG;
   }
 

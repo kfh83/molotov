@@ -647,7 +647,7 @@ void Navigator::GetBuildID(nsAString& aBuildID, CallerType aCallerType,
       if (doc) {
         nsIURI* uri = doc->GetDocumentURI();
         if (uri) {
-          isHTTPS = uri->SchemeIs("https");
+          isHTTPS = NS_URISchemeIs(uri, "https");
           if (isHTTPS) {
             MOZ_ALWAYS_SUCCEEDS(uri->GetHost(host));
           }
@@ -1117,7 +1117,7 @@ void Navigator::RegisterProtocolHandler(const nsAString& aScheme,
 
   // Determine a title from the document URI.
   nsAutoCString docDisplayHostPort;
-  docURI->GetDisplayHostPort(docDisplayHostPort);
+  NS_URI153(docURI)->GetDisplayHostPort(docDisplayHostPort);
   NS_ConvertASCIItoUTF16 title(docDisplayHostPort);
 
   if (XRE_IsContentProcess()) {
@@ -1634,7 +1634,7 @@ void Navigator::ValidateShareData(const ShareData& aData, ErrorResult& aRv) {
     if (NS_FAILED(
             nsContentUtils::GetSecurityManager()->CheckLoadURIWithPrincipal(
                 doc->NodePrincipal(), url, flags, doc->InnerWindowID())) ||
-        url->SchemeIs("blob")) {
+        NS_URISchemeIs(url, "blob")) {
       aRv.ThrowTypeError<MSG_INVALID_URL_SCHEME>("Share",
                                                  url->GetSpecOrDefault());
       return;

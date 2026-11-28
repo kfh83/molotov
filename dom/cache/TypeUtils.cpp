@@ -125,8 +125,8 @@ void TypeUtils::ToCacheRequest(CacheRequest& aOut, const InternalRequest& aIn,
   nsCOMPtr<nsIURI> urlWithoutQuery = url;
 
   if (bool hasQuery = false;
-      NS_SUCCEEDED(url->GetHasQuery(&hasQuery)) && hasQuery) {
-    aRv = url->GetQuery(aOut.urlQuery());
+      NS_SUCCEEDED(NS_URI153(url)->GetHasQuery(&hasQuery)) && hasQuery) {
+    aRv = NS_URI153(url)->GetQuery(aOut.urlQuery());
     if (aRv.Failed()) {
       return;
     }
@@ -379,9 +379,9 @@ already_AddRefed<InternalHeaders> TypeUtils::ToInternalHeaders(
 }
 
 bool TypeUtils::URLHasValidScheme(nsIURI* aUrl) {
-  return aUrl->SchemeIs("http") || aUrl->SchemeIs("https") ||
+  return NS_URISchemeIs(aUrl, "http") || NS_URISchemeIs(aUrl, "https") ||
          (StaticPrefs::extensions_backgroundServiceWorker_enabled_AtStartup() &&
-          aUrl->SchemeIs("moz-extension"));
+          NS_URISchemeIs(aUrl, "moz-extension"));
 }
 
 void TypeUtils::CheckAndSetBodyUsed(JSContext* aCx, Request& aRequest,

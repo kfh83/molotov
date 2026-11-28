@@ -1322,6 +1322,15 @@ class XPCWrappedNative final : public nsIXPConnectWrappedNative {
 
   bool IsValid() const { return mFlatJSObject.hasFlag(FLAT_JS_OBJECT_VALID); }
 
+  // Whether the native was a script-mutable URI (52 nsIMutable model) when
+  // this wrapper was created; native code receiving it must freeze it.
+  bool MayHoldJSMutableURI() const {
+    return mFlatJSObject.hasFlag(MAY_HOLD_JS_MUTABLE_URI);
+  }
+  void ClearMayHoldJSMutableURI() {
+    mFlatJSObject.unsetFlags(MAY_HOLD_JS_MUTABLE_URI);
+  }
+
   nsresult DebugDump(int16_t depth);
 
 #define XPC_SCOPE_WORD(s) (intptr_t(s))
@@ -1505,8 +1514,11 @@ class XPCWrappedNative final : public nsIXPConnectWrappedNative {
  private:
   enum {
     // Flags bits for mFlatJSObject:
-    FLAT_JS_OBJECT_VALID = js::Bit(0)
+    FLAT_JS_OBJECT_VALID = js::Bit(0),
+    MAY_HOLD_JS_MUTABLE_URI = js::Bit(1)
   };
+
+  void NoteJSMutableURI();
 
   bool Init(JSContext* cx, nsIXPCScriptable* scriptable);
   bool FinishInit(JSContext* cx);
@@ -1844,6 +1856,25 @@ class XPCConvert {
 
   XPCConvert() = delete;
 };
+
+namespace xpc {
+
+// The 52 nsIMutable model for URIs (nsIJSMutableURI.h): a URI script receives
+// as its only reference is mutable until native code receives it.
+struct URIFreezeState {
+  // The native callee whose parameters are being converted from script.
+  static nsISupports* sParamCallee;
+  // The native callee script is invoking.
+  static nsISupports* sInvokeCallee;
+  // Set while a JS-implemented callee's results go back to script.
+  static bool sSuppressed;
+};
+
+// Marks aNative script-mutable if it is a URI whose only reference is the one
+// about to be handed to script as aIID.
+void MaybeMarkJSMutableURI(nsISupports* aNative, const nsID& aIID);
+
+}  // namespace xpc
 
 /***************************************************************************/
 // code for throwing exceptions into JS

@@ -6,7 +6,9 @@
 #define nsSimpleURI_h_
 
 #include "nsIIPCSerializableURI.h"
+#include "nsIJSMutableURI.h"
 #include "nsIURI.h"
+#include "nsIURIWithQuery.h"
 #include "nsIURIWithSizeOf.h"
 #include "nsISerializable.h"
 #include "nsString.h"
@@ -24,7 +26,9 @@ namespace net {
    0x470b,                                    \
    {0xb9, 0xb9, 0x9f, 0xd9, 0x46, 0x2b, 0x5e, 0x19}}
 
-class nsSimpleURI : public nsIURI,
+class nsSimpleURI : public nsIURIWithQuery,
+                    public nsIURI153,
+                    public nsIJSMutableURI,
                     public nsISerializable,
                     public nsIIPCSerializableURI,
                     public nsIURIWithSizeOf {
@@ -35,10 +39,19 @@ class nsSimpleURI : public nsIURI,
  public:
   NS_INLINE_DECL_STATIC_IID(NS_THIS_SIMPLEURI_IMPLEMENTATION_CID)
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIURI
+  NS_DECL_NSIURI153
+  NS_DECL_NSIURI52_ONLY
+  NS_DECL_NSIURIWITHQUERY52_ONLY
+  NS_DECL_NSIJSMUTABLEURI(mJSMutability)
   NS_DECL_NSISERIALIZABLE
   NS_DECL_NSIIPCSERIALIZABLEURI
   NS_DECL_NSIURIWITHSIZEOF
+
+  using nsIURI153::GetSpecOrDefault;
+
+  // A URI without a spec, for 52's @mozilla.org/network/simple-uri;1;
+  // script then sets its spec.
+  static already_AddRefed<nsIURI> CreateUninitialized();
 
   // nsSimpleURI methods:
 
@@ -48,20 +61,19 @@ class nsSimpleURI : public nsIURI,
   // enum used in a few places to specify how .ref attribute should be handled
   enum RefHandlingEnum { eIgnoreRef, eHonorRef, eReplaceRef };
 
-  virtual nsresult Clone(nsIURI** result);
   virtual nsresult SetSpecInternal(const nsACString& aSpec,
                                    bool aStripWhitespace = false);
-  virtual nsresult SetScheme(const nsACString& input);
-  virtual nsresult SetUserPass(const nsACString& input);
-  nsresult SetUsername(const nsACString& input);
-  virtual nsresult SetPassword(const nsACString& input);
-  virtual nsresult SetHostPort(const nsACString& aValue);
-  virtual nsresult SetHost(const nsACString& input);
-  virtual nsresult SetPort(int32_t port);
+  virtual nsresult SetSchemeInternal(const nsACString& input);
+  virtual nsresult SetUserPassInternal(const nsACString& input);
+  nsresult SetUsernameInternal(const nsACString& input);
+  virtual nsresult SetPasswordInternal(const nsACString& input);
+  virtual nsresult SetHostPortInternal(const nsACString& aValue);
+  virtual nsresult SetHostInternal(const nsACString& input);
+  virtual nsresult SetPortInternal(int32_t port);
   virtual nsresult SetPathQueryRef(const nsACString& aPath);
-  virtual nsresult SetRef(const nsACString& aRef);
-  virtual nsresult SetFilePath(const nsACString& aFilePath);
-  virtual nsresult SetQuery(const nsACString& aQuery);
+  virtual nsresult SetRefInternal(const nsACString& aRef);
+  virtual nsresult SetFilePathInternal(const nsACString& aFilePath);
+  virtual nsresult SetQueryInternal(const nsACString& aQuery);
   virtual nsresult SetQueryWithEncoding(const nsACString& aQuery,
                                         const Encoding* encoding);
   nsresult ReadPrivate(nsIObjectInputStream* stream);
@@ -131,6 +143,8 @@ class nsSimpleURI : public nsIURI,
   // Index of the `#` character which indicates the start of the ref.
   // Will be `kNotFound` if there is no ref.
   int32_t mRefSep = kNotFound;
+
+  URIJSMutability mJSMutability;
 
  public:
   class Mutator final : public nsIURIMutator,

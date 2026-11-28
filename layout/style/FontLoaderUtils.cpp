@@ -31,8 +31,8 @@ namespace mozilla {
   // aCORSMode is ignored.  We always load as crossorigin=anonymous, but a
   // preload started with anything other then "anonymous" will never be found.
   aCorsMapping =
-      aURI->SchemeIs("file") || aURI->SchemeIs("resource") ||
-              aURI->SchemeIs("chrome")
+      NS_URISchemeIs(aURI, "file") || NS_URISchemeIs(aURI, "resource") ||
+              NS_URISchemeIs(aURI, "chrome")
           ? nsContentSecurityManager::CORSSecurityMapping::
                 CORS_NONE_MAPS_TO_INHERITED_CONTEXT
           : nsContentSecurityManager::CORSSecurityMapping::REQUIRE_CORS_CHECKS;

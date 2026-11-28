@@ -590,7 +590,7 @@ const URLInfo& ChannelWrapper::FinalURLInfo() const {
     MOZ_ASSERT(uri);
 
     // If this is a view-source scheme, get the nested uri.
-    while (uri && uri->SchemeIs("view-source")) {
+    while (uri && NS_URISchemeIs(uri, "view-source")) {
       nsCOMPtr<nsINestedURI> nested = do_QueryInterface(uri);
       if (!nested) {
         break;

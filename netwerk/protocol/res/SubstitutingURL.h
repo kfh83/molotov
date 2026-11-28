@@ -25,9 +25,6 @@ class SubstitutingURL : public nsStandardURL {
   explicit SubstitutingURL(bool aSupportsFileURL) : nsStandardURL(true) {
     MOZ_ASSERT(aSupportsFileURL);
   }
-  virtual nsresult Clone(nsIURI** aURI) override {
-    return nsStandardURL::Clone(aURI);
-  }
   virtual ~SubstitutingURL() = default;
 
  public:

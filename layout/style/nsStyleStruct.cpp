@@ -2893,7 +2893,7 @@ StyleImageOrientation nsStyleVisibility::UsedImageOrientation(
   // If the image request is a data uri, then treat the request as a
   // same origin request.
   bool isSameOrigin =
-      uri->SchemeIs("data") || triggeringPrincipal->IsSameOrigin(uri);
+      NS_URISchemeIs(uri, "data") || triggeringPrincipal->IsSameOrigin(uri);
 
   // If the image request is a cross-origin request that does not use CORS,
   // do not enforce the image orientation found in the style. Use the image

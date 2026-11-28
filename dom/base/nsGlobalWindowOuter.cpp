@@ -4606,7 +4606,7 @@ void nsGlobalWindowOuter::MakeMessageWithPrincipal(
       if (aUseHostPort) {
         nsCOMPtr<nsIURI> uri = aSubjectPrincipal->GetURI();
         if (uri) {
-          rv = uri->GetDisplayHostPort(contentDesc);
+          rv = NS_URI153(uri)->GetDisplayHostPort(contentDesc);
         }
       }
       if (!aUseHostPort || NS_FAILED(rv)) {

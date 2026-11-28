@@ -132,7 +132,7 @@ void ReportBlockingToConsole(uint64_t aWindowID, nsIURI* aURI,
           static_cast<uint32_t>(
               nsIWebProgressListener::STATE_COOKIES_BLOCKED_FOREIGN));
 
-  if (aURI->SchemeIs("chrome") || aURI->SchemeIs("about")) {
+  if (NS_URISchemeIs(aURI, "chrome") || NS_URISchemeIs(aURI, "about")) {
     return;
   }
   bool hasFlags;

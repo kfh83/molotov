@@ -48,8 +48,8 @@ class nsSimpleNestedURI : public nsSimpleURI, public nsINestedURI {
   nsCOMPtr<nsIURI> mInnerURI;
 
   nsresult SetPathQueryRef(const nsACString& aPathQueryRef) override;
-  nsresult SetQuery(const nsACString& aQuery) override;
-  nsresult SetRef(const nsACString& aRef) override;
+  nsresult SetQueryInternal(const nsACString& aQuery) override;
+  nsresult SetRefInternal(const nsACString& aRef) override;
   bool Deserialize(const mozilla::ipc::URIParams&);
 
   // Returns true if aInnerURI is the inner URI our own spec implies.

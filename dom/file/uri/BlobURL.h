@@ -69,7 +69,7 @@ class BlobURL final : public mozilla::net::nsSimpleURI {
  private:
   ~BlobURL() override;
 
-  nsresult SetScheme(const nsACString& aProtocol) override;
+  nsresult SetSchemeInternal(const nsACString& aProtocol) override;
   bool Deserialize(const mozilla::ipc::URIParams&);
   nsresult ReadPrivate(nsIObjectInputStream* stream);
 

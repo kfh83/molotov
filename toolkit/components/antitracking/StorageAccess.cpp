@@ -148,9 +148,9 @@ static StorageAccess InternalStorageAllowedCheck(
   // We need to check the aURI or the document URI here instead of only checking
   // the URI from the principal. Because the principal might not have a URI if
   // it is a system principal.
-  if ((aURI && aURI->SchemeIs("about") &&
+  if ((aURI && NS_URISchemeIs(aURI, "about") &&
        !NS_IsContentAccessibleAboutURI(aURI)) ||
-      (documentURI && documentURI->SchemeIs("about") &&
+      (documentURI && NS_URISchemeIs(documentURI, "about") &&
        !NS_IsContentAccessibleAboutURI(documentURI)) ||
       aPrincipal->SchemeIs("about")) {
     return access;
@@ -449,7 +449,7 @@ int32_t CookiesBehavior(nsILoadInfo* aLoadInfo, nsIURI* a3rdPartyURI) {
 
   // WebExtensions 3rd party URI always get BEHAVIOR_ACCEPT as cookieBehavior,
   // this is semantically equivalent to the principal having a AddonPolicy().
-  if (a3rdPartyURI->SchemeIs("moz-extension")) {
+  if (NS_URISchemeIs(a3rdPartyURI, "moz-extension")) {
     return nsICookieService::BEHAVIOR_ACCEPT;
   }
 

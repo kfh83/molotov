@@ -325,12 +325,12 @@ static bool CheckAllowedURI(JSContext* aCx, bool aAllowUnsafe, nsIURI* aURI) {
   if (aAllowUnsafe || StaticPrefs::security_allow_unsafe_subscript_loads()) {
     // TODO(Bug 1976115) experiment_apis scripts are run from jar:file: URL
     // instead of moz-extension:-URL
-    if (aURI->SchemeIs("file") || aURI->SchemeIs("jar")) {
+    if (NS_URISchemeIs(aURI, "file") || NS_URISchemeIs(aURI, "jar")) {
       return true;
     }
 
     // TODO(Bug 1974691) Don't load subscripts from un-privileged moz-extension:
-    if (aURI->SchemeIs("moz-extension")) {
+    if (NS_URISchemeIs(aURI, "moz-extension")) {
       return true;
     }
   }

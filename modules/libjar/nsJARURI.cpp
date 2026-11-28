@@ -23,8 +23,8 @@ using namespace mozilla::ipc;
 ////////////////////////////////////////////////////////////////////////////////
 
 NS_IMPL_CLASSINFO(nsJARURI, nullptr, nsIClassInfo::THREADSAFE, NS_JARURI_CID)
-// Empty CI getter. We only need nsIClassInfo for Serialization
-NS_IMPL_CI_INTERFACE_GETTER0(nsJARURI)
+NS_IMPL_CI_INTERFACE_GETTER(nsJARURI, nsIURI, nsIURIWithQuery, nsIURL,
+                            nsIJARURI, nsIMutable, nsIURI153, nsIURL153)
 
 nsJARURI::nsJARURI() = default;
 
@@ -36,8 +36,13 @@ NS_IMPL_RELEASE(nsJARURI)
 NS_INTERFACE_MAP_BEGIN(nsJARURI)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIJARURI)
   NS_INTERFACE_MAP_ENTRY(nsIURI)
+  NS_INTERFACE_MAP_ENTRY(nsIURIWithQuery)
   NS_INTERFACE_MAP_ENTRY(nsIURL)
   NS_INTERFACE_MAP_ENTRY(nsIJARURI)
+  NS_INTERFACE_MAP_ENTRY(nsIURI153)
+  NS_INTERFACE_MAP_ENTRY(nsIURL153)
+  NS_INTERFACE_MAP_ENTRY(nsIJSMutableURI)
+  NS_INTERFACE_MAP_ENTRY(nsIMutable)
   NS_INTERFACE_MAP_ENTRY(nsISerializable)
   NS_IMPL_QUERY_CLASSINFO(nsJARURI)
   NS_INTERFACE_MAP_ENTRY(nsINestedURI)
@@ -45,6 +50,32 @@ NS_INTERFACE_MAP_BEGIN(nsJARURI)
   NS_INTERFACE_MAP_ENTRY(nsIURIWithSizeOf)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(nsJARURI)
 NS_INTERFACE_MAP_END
+
+NS_IMPL_NSIURI52_ONLY(nsJARURI, mJSMutability)
+NS_IMPL_NSIURIWITHQUERY52_ONLY(nsJARURI, mJSMutability)
+
+NS_IMETHODIMP
+nsJARURI::SetDirectory(const nsACString& aDirectory) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsJARURI::SetFileName(const nsACString& aFileName) {
+  NS_ENSURE_SUCCESS(mJSMutability.EnsureMutable(), NS_ERROR_ABORT);
+  return SetFileNameInternal(aFileName);
+}
+
+NS_IMETHODIMP
+nsJARURI::SetFileBaseName(const nsACString& aFileBaseName) {
+  NS_ENSURE_SUCCESS(mJSMutability.EnsureMutable(), NS_ERROR_ABORT);
+  return SetFileBaseNameInternal(aFileBaseName);
+}
+
+NS_IMETHODIMP
+nsJARURI::SetFileExtension(const nsACString& aFileExtension) {
+  NS_ENSURE_SUCCESS(mJSMutability.EnsureMutable(), NS_ERROR_ABORT);
+  return SetFileExtensionInternal(aFileExtension);
+}
 
 nsresult nsJARURI::Init(const char* charsetHint) {
   mCharsetHint = charsetHint;
@@ -173,11 +204,15 @@ nsJARURI::GetHasRef(bool* result) { return mJAREntry->GetHasRef(result); }
 
 NS_IMETHODIMP
 nsJARURI::GetHasUserPass(bool* result) {
-  return mJAREntry->GetHasUserPass(result);
+  nsCOMPtr<nsIURI153> entry = do_QueryInterface(mJAREntry);
+  return entry->GetHasUserPass(result);
 }
 
 NS_IMETHODIMP
-nsJARURI::GetHasQuery(bool* result) { return mJAREntry->GetHasQuery(result); }
+nsJARURI::GetHasQuery(bool* result) {
+  nsCOMPtr<nsIURI153> entry = do_QueryInterface(mJAREntry);
+  return entry->GetHasQuery(result);
+}
 
 nsresult nsJARURI::SetSpecInternal(const nsACString& aSpec) {
   return SetSpecWithBase(aSpec, nullptr);
@@ -335,7 +370,7 @@ nsJARURI::GetScheme(nsACString& aScheme) {
   return NS_OK;
 }
 
-nsresult nsJARURI::SetScheme(const nsACString& aScheme) {
+nsresult nsJARURI::SetSchemeInternal(const nsACString& aScheme) {
   // doesn't make sense to set the scheme of a jar: URL
   return NS_ERROR_FAILURE;
 }
@@ -343,42 +378,44 @@ nsresult nsJARURI::SetScheme(const nsACString& aScheme) {
 NS_IMETHODIMP
 nsJARURI::GetUserPass(nsACString& aUserPass) { return NS_ERROR_FAILURE; }
 
-nsresult nsJARURI::SetUserPass(const nsACString& aUserPass) {
+nsresult nsJARURI::SetUserPassInternal(const nsACString& aUserPass) {
   return NS_ERROR_FAILURE;
 }
 
 NS_IMETHODIMP
 nsJARURI::GetUsername(nsACString& aUsername) { return NS_ERROR_FAILURE; }
 
-nsresult nsJARURI::SetUsername(const nsACString& aUsername) {
+nsresult nsJARURI::SetUsernameInternal(const nsACString& aUsername) {
   return NS_ERROR_FAILURE;
 }
 
 NS_IMETHODIMP
 nsJARURI::GetPassword(nsACString& aPassword) { return NS_ERROR_FAILURE; }
 
-nsresult nsJARURI::SetPassword(const nsACString& aPassword) {
+nsresult nsJARURI::SetPasswordInternal(const nsACString& aPassword) {
   return NS_ERROR_FAILURE;
 }
 
 NS_IMETHODIMP
 nsJARURI::GetHostPort(nsACString& aHostPort) { return NS_ERROR_FAILURE; }
 
-nsresult nsJARURI::SetHostPort(const nsACString& aHostPort) {
+nsresult nsJARURI::SetHostPortInternal(const nsACString& aHostPort) {
   return NS_ERROR_FAILURE;
 }
 
 NS_IMETHODIMP
 nsJARURI::GetHost(nsACString& aHost) { return NS_ERROR_FAILURE; }
 
-nsresult nsJARURI::SetHost(const nsACString& aHost) { return NS_ERROR_FAILURE; }
+nsresult nsJARURI::SetHostInternal(const nsACString& aHost) {
+  return NS_ERROR_FAILURE;
+}
 
 NS_IMETHODIMP
 nsJARURI::GetPort(int32_t* aPort) { return NS_ERROR_FAILURE; }
 
-nsresult nsJARURI::SetPort(int32_t aPort) { return NS_ERROR_FAILURE; }
+nsresult nsJARURI::SetPortInternal(int32_t aPort) { return NS_ERROR_FAILURE; }
 
-nsresult nsJARURI::GetPathQueryRef(nsACString& aPath) {
+NS_IMETHODIMP nsJARURI::GetPathQueryRef(nsACString& aPath) {
   nsAutoCString entrySpec;
   mJAREntry->GetSpec(entrySpec);
   return FormatSpec(entrySpec, aPath, false);
@@ -445,7 +482,7 @@ nsJARURI::SchemeIs(const char* i_Scheme, bool* o_Equals) {
   return NS_OK;
 }
 
-nsresult nsJARURI::Clone(nsIURI** result) {
+NS_IMETHODIMP nsJARURI::Clone(nsIURI** result) {
   RefPtr<nsJARURI> uri = new nsJARURI();
   uri->mJARFile = mJARFile;
   uri->mJAREntry = mJAREntry;
@@ -483,14 +520,14 @@ nsJARURI::GetFilePath(nsACString& filePath) {
   return mJAREntry->GetFilePath(filePath);
 }
 
-nsresult nsJARURI::SetFilePath(const nsACString& filePath) {
+nsresult nsJARURI::SetFilePathInternal(const nsACString& filePath) {
   return NS_MutateURI(mJAREntry).SetFilePath(filePath).Finalize(mJAREntry);
 }
 
 NS_IMETHODIMP
 nsJARURI::GetQuery(nsACString& query) { return mJAREntry->GetQuery(query); }
 
-nsresult nsJARURI::SetQuery(const nsACString& query) {
+nsresult nsJARURI::SetQueryInternal(const nsACString& query) {
   return NS_MutateURI(mJAREntry).SetQuery(query).Finalize(mJAREntry);
 }
 
@@ -504,7 +541,7 @@ nsresult nsJARURI::SetQueryWithEncoding(const nsACString& query,
 NS_IMETHODIMP
 nsJARURI::GetRef(nsACString& ref) { return mJAREntry->GetRef(ref); }
 
-nsresult nsJARURI::SetRef(const nsACString& ref) {
+nsresult nsJARURI::SetRefInternal(const nsACString& ref) {
   return NS_MutateURI(mJAREntry).SetRef(ref).Finalize(mJAREntry);
 }
 

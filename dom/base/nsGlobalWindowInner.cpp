@@ -1937,12 +1937,12 @@ nsresult nsGlobalWindowInner::EnsureClientSource() {
 
     bool ignoreLoadInfo = false;
 
-    if (uri->SchemeIs("about")) {
+    if (NS_URISchemeIs(uri, "about")) {
       ignoreLoadInfo =
           NS_IsAboutBlankAllowQueryAndFragment(uri) || NS_IsAboutSrcdoc(uri);
     } else {
       // Its not an about: URL, so now check for our other URL types.
-      ignoreLoadInfo = uri->SchemeIs("data") || uri->SchemeIs("blob");
+      ignoreLoadInfo = NS_URISchemeIs(uri, "data") || NS_URISchemeIs(uri, "blob");
     }
 
     if (!ignoreLoadInfo) {

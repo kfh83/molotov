@@ -86,7 +86,7 @@ RestoreTabContentObserver::Observe(nsISupports* aSubject, const char* aTopic,
 
   // We'll handle loading about:reader with "AboutReader:Ready"
   // rather than "content-document-loaded".
-  if (uri->SchemeIs("about") &&
+  if (NS_URISchemeIs(uri, "about") &&
       StringBeginsWith(uri->GetSpecOrDefault(), "about:reader"_ns) &&
       strcmp(aTopic, kAboutReaderTopic) != 0) {
     return NS_OK;

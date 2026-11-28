@@ -773,7 +773,7 @@ bool nsHTMLDocument::WillIgnoreCharsetOverride() {
   }
   nsIURI* uri = GetOriginalURI();
   if (uri) {
-    if (uri->SchemeIs("about")) {
+    if (NS_URISchemeIs(uri, "about")) {
       return true;
     }
     bool isResource;

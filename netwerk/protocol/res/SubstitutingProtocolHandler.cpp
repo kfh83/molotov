@@ -48,8 +48,8 @@ NS_IMPL_NSIURIMUTATOR_ISUPPORTS(SubstitutingURL::Mutator, nsIURISetters,
 
 NS_IMPL_CLASSINFO(SubstitutingURL, nullptr, nsIClassInfo::THREADSAFE,
                   NS_SUBSTITUTINGURL_CID)
-// Empty CI getter. We only need nsIClassInfo for Serialization
-NS_IMPL_CI_INTERFACE_GETTER0(SubstitutingURL)
+NS_IMPL_CI_INTERFACE_GETTER(SubstitutingURL, nsIURI, nsIURIWithQuery, nsIURL,
+                            nsIStandardURL, nsIMutable, nsIURI153, nsIURL153)
 
 NS_IMPL_ADDREF_INHERITED(SubstitutingURL, nsStandardURL)
 NS_IMPL_RELEASE_INHERITED(SubstitutingURL, nsStandardURL)
@@ -244,7 +244,8 @@ SubstitutingJARURI::Write(nsIObjectOutputStream* aStream) {
   return NS_OK;
 }
 
-nsresult SubstitutingJARURI::Clone(nsIURI** aURI) {
+NS_IMETHODIMP
+SubstitutingJARURI::Clone(nsIURI** aURI) {
   RefPtr<SubstitutingJARURI> uri = new SubstitutingJARURI();
   // SubstitutingJARURI's mSource/mResolved isn't mutable.
   uri->mSource = mSource;
@@ -254,7 +255,81 @@ nsresult SubstitutingJARURI::Clone(nsIURI** aURI) {
   return NS_OK;
 }
 
-nsresult SubstitutingJARURI::SetUserPass(const nsACString& aInput) {
+// The 52 setters: a SubstitutingJARURI is never mutable.
+
+NS_IMETHODIMP
+SubstitutingJARURI::SetSpec(const nsACString&) { return NS_ERROR_ABORT; }
+NS_IMETHODIMP
+SubstitutingJARURI::SetScheme(const nsACString&) { return NS_ERROR_ABORT; }
+NS_IMETHODIMP
+SubstitutingJARURI::SetUserPass(const nsACString&) { return NS_ERROR_ABORT; }
+NS_IMETHODIMP
+SubstitutingJARURI::SetUsername(const nsACString&) { return NS_ERROR_ABORT; }
+NS_IMETHODIMP
+SubstitutingJARURI::SetPassword(const nsACString&) { return NS_ERROR_ABORT; }
+NS_IMETHODIMP
+SubstitutingJARURI::SetHostPort(const nsACString&) { return NS_ERROR_ABORT; }
+NS_IMETHODIMP
+SubstitutingJARURI::SetHostAndPort(const nsACString&) {
+  return NS_ERROR_ABORT;
+}
+NS_IMETHODIMP
+SubstitutingJARURI::SetHost(const nsACString&) { return NS_ERROR_ABORT; }
+NS_IMETHODIMP
+SubstitutingJARURI::SetPort(int32_t) { return NS_ERROR_ABORT; }
+NS_IMETHODIMP
+SubstitutingJARURI::GetPath(nsACString& aPath) {
+  return GetPathQueryRef(aPath);
+}
+NS_IMETHODIMP
+SubstitutingJARURI::SetPath(const nsACString&) { return NS_ERROR_ABORT; }
+NS_IMETHODIMP
+SubstitutingJARURI::GetOriginCharset(nsACString& aOriginCharset) {
+  aOriginCharset.Truncate();
+  return NS_OK;
+}
+NS_IMETHODIMP
+SubstitutingJARURI::SetRef(const nsACString&) { return NS_ERROR_ABORT; }
+NS_IMETHODIMP
+SubstitutingJARURI::CloneIgnoringRef(nsIURI** aResult) {
+  return CloneWithNewRef(""_ns, aResult);
+}
+NS_IMETHODIMP
+SubstitutingJARURI::CloneWithNewRef(const nsACString& aNewRef,
+                                    nsIURI** aResult) {
+  NS_ENSURE_TRUE(mSource, NS_ERROR_NULL_POINTER);
+  nsCOMPtr<nsIURI> source;
+  nsresult rv = NS_MutateURI(mSource).SetRef(aNewRef).Finalize(source);
+  NS_ENSURE_SUCCESS(rv, rv);
+  RefPtr<SubstitutingJARURI> uri;
+  rv = ResolveSource(source, getter_AddRefs(uri));
+  NS_ENSURE_SUCCESS(rv, rv);
+  uri.forget(aResult);
+  return NS_OK;
+}
+NS_IMETHODIMP
+SubstitutingJARURI::SetFilePath(const nsACString&) { return NS_ERROR_ABORT; }
+NS_IMETHODIMP
+SubstitutingJARURI::SetQuery(const nsACString&) { return NS_ERROR_ABORT; }
+NS_IMETHODIMP
+SubstitutingJARURI::Init(uint32_t, int32_t, const nsACString&, const char*,
+                         nsIURI*) {
+  return NS_ERROR_ABORT;
+}
+NS_IMETHODIMP
+SubstitutingJARURI::SetDefaultPort(int32_t) { return NS_ERROR_ABORT; }
+NS_IMETHODIMP
+SubstitutingJARURI::GetMutable(bool* aMutable) {
+  *aMutable = false;
+  return NS_OK;
+}
+NS_IMETHODIMP
+SubstitutingJARURI::SetMutable(bool aMutable) {
+  NS_ENSURE_ARG(!aMutable);
+  return NS_OK;
+}
+
+nsresult SubstitutingJARURI::SetUserPassInternal(const nsACString& aInput) {
   // If setting same value in mSource, return NS_OK;
   if (!mSource) {
     return NS_ERROR_NULL_POINTER;
@@ -271,7 +346,7 @@ nsresult SubstitutingJARURI::SetUserPass(const nsACString& aInput) {
   return NS_ERROR_FAILURE;
 }
 
-nsresult SubstitutingJARURI::SetPort(int32_t aPort) {
+nsresult SubstitutingJARURI::SetPortInternal(int32_t aPort) {
   // If setting same value in mSource, return NS_OK;
   if (!mSource) {
     return NS_ERROR_NULL_POINTER;
@@ -324,7 +399,15 @@ NS_INTERFACE_MAP_BEGIN(SubstitutingJARURI)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIURI)
   NS_INTERFACE_MAP_ENTRY(nsIJARURI)
   NS_INTERFACE_MAP_ENTRY(nsIURL)
+  NS_INTERFACE_MAP_ENTRY(nsIURIWithQuery)
+  NS_INTERFACE_MAP_ENTRY(nsIURI153)
+  NS_INTERFACE_MAP_ENTRY(nsIURL153)
   NS_INTERFACE_MAP_ENTRY(nsIStandardURL)
+  // nsIStandardURL153 only declares constants; nsIStandardURL serves it.
+  if (aIID.Equals(NS_GET_IID(nsIStandardURL153))) {
+    foundInterface = static_cast<nsIStandardURL*>(this);
+  } else
+  NS_INTERFACE_MAP_ENTRY(nsIMutable)
   NS_INTERFACE_MAP_ENTRY(nsISerializable)
   NS_INTERFACE_MAP_ENTRY(nsIIPCSerializableURI)
   NS_INTERFACE_MAP_ENTRY(nsIURIWithSizeOf)
@@ -335,8 +418,9 @@ NS_INTERFACE_MAP_BEGIN(SubstitutingJARURI)
   NS_IMPL_QUERY_CLASSINFO(SubstitutingJARURI)
 NS_INTERFACE_MAP_END
 
-NS_IMPL_CI_INTERFACE_GETTER(SubstitutingJARURI, nsIURI, nsIJARURI, nsIURL,
-                            nsIStandardURL, nsISerializable,
+NS_IMPL_CI_INTERFACE_GETTER(SubstitutingJARURI, nsIURI, nsIURIWithQuery,
+                            nsIJARURI, nsIURL, nsIStandardURL, nsIMutable,
+                            nsIURI153, nsIURL153, nsISerializable,
                             nsIIPCSerializableURI, nsIURIWithSizeOf)
 
 NS_IMPL_NSIURIMUTATOR_ISUPPORTS(SubstitutingJARURI::Mutator, nsIURISetters,

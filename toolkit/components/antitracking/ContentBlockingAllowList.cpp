@@ -228,7 +228,7 @@ nsresult ContentBlockingAllowList::Check(
   nsAutoCString temp;
   nsresult rv = aURIBeingLoaded->GetHostPort(temp);
   // view-source URIs will be handled by the next block.
-  if (NS_FAILED(rv) && !aURIBeingLoaded->SchemeIs("view-source")) {
+  if (NS_FAILED(rv) && !NS_URISchemeIs(aURIBeingLoaded, "view-source")) {
     // Normal for some loads, no need to print a warning
     return;
   }

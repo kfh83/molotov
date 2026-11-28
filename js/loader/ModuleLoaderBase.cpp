@@ -1343,8 +1343,8 @@ void ModuleLoaderBase::StartFetchingModuleDependencies(
   // destroyed. As a result, the promise returned by LoadRequestedModules may
   // neither resolve nor reject. To ensure module loading completes reliably in
   // chrome pages, we use the synchronous variant of LoadRequestedModules.
-  bool isSync = aRequest->URI()->SchemeIs("chrome") ||
-                aRequest->URI()->SchemeIs("resource");
+  bool isSync = NS_URISchemeIs(aRequest->URI(), "chrome") ||
+                NS_URISchemeIs(aRequest->URI(), "resource");
 
   // TODO: Bug1973660: Use Promise version of LoadRequestedModules on Workers.
   if (aRequest->HasScriptLoadContext() && !isSync) {

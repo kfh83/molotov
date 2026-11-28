@@ -1306,7 +1306,7 @@ void XMLHttpRequestMainThread::GetAllResponseHeaders(
   // Don't provide Content-Length for data URIs
   nsCOMPtr<nsIURI> uri;
   if (NS_FAILED(mChannel->GetURI(getter_AddRefs(uri))) ||
-      !uri->SchemeIs("data")) {
+      !NS_URISchemeIs(uri, "data")) {
     int64_t length;
     if (NS_SUCCEEDED(mChannel->GetContentLength(&length))) {
       aResponseHeaders.AppendLiteral("Content-Length: ");
@@ -3972,7 +3972,7 @@ bool XMLHttpRequestMainThread::ShouldBlockAuthPrompt() {
 
   // Also skip if a username and/or password is provided in the URI.
   bool hasUserPass;
-  return NS_SUCCEEDED(uri->GetHasUserPass(&hasUserPass)) && hasUserPass;
+  return NS_SUCCEEDED(NS_URI153(uri)->GetHasUserPass(&hasUserPass)) && hasUserPass;
 }
 
 void XMLHttpRequestMainThread::TruncateResponseText() {

@@ -39,8 +39,8 @@ static NS_DEFINE_CID(kThisIconURIImplementationCID,
 
 NS_IMPL_CLASSINFO(nsMozIconURI, nullptr, nsIClassInfo::THREADSAFE,
                   NS_ICONURI_CID)
-// Empty CI getter. We only need nsIClassInfo for Serialization
-NS_IMPL_CI_INTERFACE_GETTER0(nsMozIconURI)
+NS_IMPL_CI_INTERFACE_GETTER(nsMozIconURI, nsIURI, nsIMozIconURI, nsIMutable,
+                            nsIURI153)
 
 nsMozIconURI::nsMozIconURI() : mSize(DEFAULT_IMAGE_SIZE) {}
 
@@ -56,12 +56,17 @@ NS_INTERFACE_MAP_BEGIN(nsMozIconURI)
     NS_INTERFACE_MAP_ENTRY(nsIMozIconURI)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIURI)
   NS_INTERFACE_MAP_ENTRY(nsIURI)
+  NS_INTERFACE_MAP_ENTRY(nsIURI153)
+  NS_INTERFACE_MAP_ENTRY(nsIJSMutableURI)
+  NS_INTERFACE_MAP_ENTRY(nsIMutable)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsINestedURI, mIconURL)
   NS_INTERFACE_MAP_ENTRY(nsISerializable)
   NS_INTERFACE_MAP_ENTRY(nsIIPCSerializableURI)
   NS_INTERFACE_MAP_ENTRY(nsIURIWithSizeOf)
   NS_IMPL_QUERY_CLASSINFO(nsMozIconURI)
 NS_INTERFACE_MAP_END
+
+NS_IMPL_NSIURI52_ONLY(nsMozIconURI, mJSMutability)
 
 #define MOZICON_SCHEME "moz-icon:"
 #define MOZICON_SCHEME_LEN (sizeof(MOZICON_SCHEME) - 1)
@@ -290,7 +295,7 @@ nsresult nsMozIconURI::SetSpecInternal(const nsACString& aSpec) {
   mIconURL = do_QueryInterface(uri);
   if (mIconURL) {
     // The inner URI should be a 'file:' one. If not, bail.
-    if (!mIconURL->SchemeIs("file")) {
+    if (!NS_URISchemeIs(mIconURL, "file")) {
       return NS_ERROR_MALFORMED_URI;
     }
     mFileName.Truncate();
@@ -313,7 +318,7 @@ nsMozIconURI::GetScheme(nsACString& aScheme) {
   return NS_OK;
 }
 
-nsresult nsMozIconURI::SetScheme(const nsACString& aScheme) {
+nsresult nsMozIconURI::SetSchemeInternal(const nsACString& aScheme) {
   // doesn't make sense to set the scheme of a moz-icon URL
   return NS_ERROR_FAILURE;
 }
@@ -321,42 +326,44 @@ nsresult nsMozIconURI::SetScheme(const nsACString& aScheme) {
 NS_IMETHODIMP
 nsMozIconURI::GetUsername(nsACString& aUsername) { return NS_ERROR_FAILURE; }
 
-nsresult nsMozIconURI::SetUsername(const nsACString& aUsername) {
+nsresult nsMozIconURI::SetUsernameInternal(const nsACString& aUsername) {
   return NS_ERROR_FAILURE;
 }
 
 NS_IMETHODIMP
 nsMozIconURI::GetPassword(nsACString& aPassword) { return NS_ERROR_FAILURE; }
 
-nsresult nsMozIconURI::SetPassword(const nsACString& aPassword) {
+nsresult nsMozIconURI::SetPasswordInternal(const nsACString& aPassword) {
   return NS_ERROR_FAILURE;
 }
 
 NS_IMETHODIMP
 nsMozIconURI::GetUserPass(nsACString& aUserPass) { return NS_ERROR_FAILURE; }
 
-nsresult nsMozIconURI::SetUserPass(const nsACString& aUserPass) {
+nsresult nsMozIconURI::SetUserPassInternal(const nsACString& aUserPass) {
   return NS_ERROR_FAILURE;
 }
 
 NS_IMETHODIMP
 nsMozIconURI::GetHostPort(nsACString& aHostPort) { return NS_ERROR_FAILURE; }
 
-nsresult nsMozIconURI::SetHostPort(const nsACString& aHostPort) {
+nsresult nsMozIconURI::SetHostPortInternal(const nsACString& aHostPort) {
   return NS_ERROR_FAILURE;
 }
 
 NS_IMETHODIMP
 nsMozIconURI::GetHost(nsACString& aHost) { return NS_ERROR_FAILURE; }
 
-nsresult nsMozIconURI::SetHost(const nsACString& aHost) {
+nsresult nsMozIconURI::SetHostInternal(const nsACString& aHost) {
   return NS_ERROR_FAILURE;
 }
 
 NS_IMETHODIMP
 nsMozIconURI::GetPort(int32_t* aPort) { return NS_ERROR_FAILURE; }
 
-nsresult nsMozIconURI::SetPort(int32_t aPort) { return NS_ERROR_FAILURE; }
+nsresult nsMozIconURI::SetPortInternal(int32_t aPort) {
+  return NS_ERROR_FAILURE;
+}
 
 NS_IMETHODIMP
 nsMozIconURI::GetPathQueryRef(nsACString& aPath) {
@@ -374,7 +381,7 @@ nsMozIconURI::GetFilePath(nsACString& aFilePath) {
   return NS_OK;
 }
 
-nsresult nsMozIconURI::SetFilePath(const nsACString& aFilePath) {
+nsresult nsMozIconURI::SetFilePathInternal(const nsACString& aFilePath) {
   return NS_ERROR_FAILURE;
 }
 
@@ -384,7 +391,7 @@ nsMozIconURI::GetQuery(nsACString& aQuery) {
   return NS_OK;
 }
 
-nsresult nsMozIconURI::SetQuery(const nsACString& aQuery) {
+nsresult nsMozIconURI::SetQueryInternal(const nsACString& aQuery) {
   return NS_ERROR_FAILURE;
 }
 
@@ -399,7 +406,7 @@ nsMozIconURI::GetRef(nsACString& aRef) {
   return NS_OK;
 }
 
-nsresult nsMozIconURI::SetRef(const nsACString& aRef) {
+nsresult nsMozIconURI::SetRefInternal(const nsACString& aRef) {
   return NS_ERROR_FAILURE;
 }
 
@@ -444,7 +451,7 @@ nsMozIconURI::SchemeIs(const char* aScheme, bool* aEquals) {
   return NS_OK;
 }
 
-nsresult nsMozIconURI::Clone(nsIURI** result) {
+NS_IMETHODIMP nsMozIconURI::Clone(nsIURI** result) {
   nsCOMPtr<nsIURL> newIconURL;
   if (mIconURL) {
     newIconURL = mIconURL;

@@ -420,7 +420,7 @@ nsAutoCString GetPathFromURI(nsIURI* aHostURI) {
   if (hostURL) {
     hostURL->GetDirectory(path);
   } else {
-    aHostURI->GetPathQueryRef(path);
+    NS_URI153(aHostURI)->GetPathQueryRef(path);
     int32_t slash = path.RFindChar('/');
     if (slash != kNotFound) {
       path.Truncate(slash + 1);

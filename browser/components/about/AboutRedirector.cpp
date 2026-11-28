@@ -177,7 +177,7 @@ static const RedirEntry kRedirMap[] = {
 
 static nsAutoCString GetAboutModuleName(nsIURI* aURI) {
   nsAutoCString path;
-  aURI->GetPathQueryRef(path);
+  NS_URI153(aURI)->GetPathQueryRef(path);
 
   int32_t f = path.FindChar('#');
   if (f >= 0) path.SetLength(f);

@@ -920,7 +920,7 @@ BasePrincipal::GetExposablePrePath(nsACString& aPrepath) {
   }
 
   nsCOMPtr<nsIURI> exposableURI = net::nsIOService::CreateExposableURI(prinURI);
-  return exposableURI->GetDisplayPrePath(aPrepath);
+  return NS_URI153(exposableURI)->GetDisplayPrePath(aPrepath);
 }
 
 NS_IMETHODIMP
@@ -960,7 +960,7 @@ BasePrincipal::GetFilePath(nsACString& aPath) {
   if (NS_FAILED(rv) || !prinURI) {
     return NS_OK;
   }
-  return prinURI->GetFilePath(aPath);
+  return NS_URI153(prinURI)->GetFilePath(aPath);
 }
 
 NS_IMETHODIMP
@@ -1064,7 +1064,7 @@ BasePrincipal::SchemeIs(const char* aScheme, bool* aResult) {
   if (NS_WARN_IF(NS_FAILED(rv)) || !prinURI) {
     return NS_OK;
   }
-  *aResult = prinURI->SchemeIs(aScheme);
+  *aResult = NS_URISchemeIs(prinURI, aScheme);
   return NS_OK;
 }
 
@@ -1111,7 +1111,7 @@ BasePrincipal::IsContentAccessibleAboutURI(bool* aResult) {
     return NS_OK;
   }
 
-  if (!prinURI->SchemeIs("about")) {
+  if (!NS_URISchemeIs(prinURI, "about")) {
     return NS_OK;
   }
 
@@ -1158,7 +1158,7 @@ BasePrincipal::GetAboutModuleFlags(uint32_t* flags) {
   if (NS_FAILED(rv) || !prinURI) {
     return NS_ERROR_NOT_AVAILABLE;
   }
-  if (!prinURI->SchemeIs("about")) {
+  if (!NS_URISchemeIs(prinURI, "about")) {
     return NS_OK;
   }
 
@@ -1268,7 +1268,7 @@ already_AddRefed<BasePrincipal> BasePrincipal::CreateContentPrincipal(
   // Blob URLs don't derive the principal directly from the URL in the same way
   // as normal content principals, and may have a non-content principal.
   nsCOMPtr<nsIURI> innermost = NS_GetInnermostURI(aURI);
-  if (innermost && innermost->SchemeIs(BLOBURI_SCHEME)) {
+  if (innermost && NS_URISchemeIs(innermost, BLOBURI_SCHEME)) {
     MOZ_ASSERT(!aInitialDomain,
                "an initial domain for a blob URI makes no sense");
     nsCOMPtr<nsIPrincipal> blobPrincipal;
@@ -1425,7 +1425,7 @@ BasePrincipal::GetLocalStorageQuotaKey(nsACString& aKey) {
   rv = uri->GetAsciiHost(baseDomain);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  if (baseDomain.IsEmpty() && uri->SchemeIs("file")) {
+  if (baseDomain.IsEmpty() && NS_URISchemeIs(uri, "file")) {
     nsCOMPtr<nsIURL> url = do_QueryInterface(uri, &rv);
     NS_ENSURE_SUCCESS(rv, rv);
 
@@ -1526,7 +1526,7 @@ BasePrincipal::GetStorageOriginKey(nsACString& aOriginKey) {
 
   if (domainOrigin.IsEmpty()) {
     // For the file:/// protocol use the exact directory as domain.
-    if (uri->SchemeIs("file")) {
+    if (NS_URISchemeIs(uri, "file")) {
       nsCOMPtr<nsIURL> url = do_QueryInterface(uri, &rv);
       NS_ENSURE_SUCCESS(rv, rv);
       rv = url->GetDirectory(domainOrigin);

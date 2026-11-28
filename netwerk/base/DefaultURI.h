@@ -6,6 +6,7 @@
 #define DefaultURI_h_
 
 #include "nsIIPCSerializableURI.h"
+#include "nsIJSMutableURI.h"
 #include "nsIURI.h"
 #include "nsIURIWithSizeOf.h"
 #include "nsISerializable.h"
@@ -16,15 +17,21 @@ namespace mozilla {
 namespace net {
 
 class DefaultURI : public nsIURI,
+                   public nsIURI153,
+                   public nsIJSMutableURI,
                    public nsISerializable,
                    public nsIIPCSerializableURI,
                    public nsIURIWithSizeOf {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIURI
+  NS_DECL_NSIURI153
+  NS_DECL_NSIURI52_ONLY
+  NS_DECL_NSIJSMUTABLEURI(mJSMutability)
   NS_DECL_NSISERIALIZABLE
   NS_DECL_NSIIPCSERIALIZABLEURI
   NS_DECL_NSIURIWITHSIZEOF
+
+  using nsIURI153::GetSpecOrDefault;
 
   class Mutator final : public nsIURIMutator, public nsISerializable {
     NS_DECL_ISUPPORTS
@@ -53,7 +60,23 @@ class DefaultURI : public nsIURI,
 
  private:
   virtual ~DefaultURI() = default;
+
+  // Replaces mURL with the result of applying aSetters to a mutator of it.
+  template <typename F>
+  nsresult ReplaceURL(F&& aSetters);
+  nsresult SetSpecInternal(const nsACString& aSpec);
+  nsresult SetSchemeInternal(const nsACString& aScheme);
+  nsresult SetUserPassInternal(const nsACString& aUserPass);
+  nsresult SetUsernameInternal(const nsACString& aUsername);
+  nsresult SetPasswordInternal(const nsACString& aPassword);
+  nsresult SetHostPortInternal(const nsACString& aHostPort);
+  nsresult SetHostInternal(const nsACString& aHost);
+  nsresult SetPortInternal(int32_t aPort);
+  nsresult SetPathQueryRef(const nsACString& aPathQueryRef);
+  nsresult SetRefInternal(const nsACString& aRef);
+
   RefPtr<MozURL> mURL;
+  URIJSMutability mJSMutability;
 };
 
 }  // namespace net

@@ -72,7 +72,7 @@ bool IsValidAppId(const nsCOMPtr<nsIPrincipal>& aPrincipal,
   // "the Web Origin [RFC6454] of the web page triggering the FIDO operation,
   // written as a URI with an empty path. Default ports are omitted and any path
   // component is ignored."
-  if (!appIdUri->SchemeIs("https")) {
+  if (!NS_URISchemeIs(appIdUri, "https")) {
     nsCString facetId;
     rv = principal->GetWebExposedOriginSerialization(facetId);
     return NS_SUCCEEDED(rv) && facetId == aAppId;

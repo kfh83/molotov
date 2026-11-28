@@ -13,6 +13,9 @@
 #include "nsWrapperCache.h"
 #include "nsJSUtils.h"
 #include "nsQueryObject.h"
+#include "nsIJSMutableURI.h"
+#include "nsIMutable.h"
+#include "nsIURI.h"
 #include "nsScriptError.h"
 #include "WrapperFactory.h"
 
@@ -47,6 +50,57 @@ using namespace JS;
 
 #define ILLEGAL_CHAR_RANGE(c) (0 != ((c) & 0x80))
 
+
+/***************************************************************************/
+// The 52 nsIMutable model for URIs (see nsIJSMutableURI.h).
+
+nsISupports* URIFreezeState::sParamCallee = nullptr;
+nsISupports* URIFreezeState::sInvokeCallee = nullptr;
+bool URIFreezeState::sSuppressed = false;
+
+void xpc::MaybeMarkJSMutableURI(nsISupports* aNative, const nsID& aIID) {
+  if (!aNative || !NS_IsMainThread()) {
+    return;
+  }
+  if (!aIID.Equals(NS_GET_IID(nsISupports))) {
+    const nsXPTInterfaceInfo* info = nsXPTInterfaceInfo::ByIID(aIID);
+    if (!info || !(info->HasAncestor(NS_GET_IID(nsIURI)) ||
+                   info->HasAncestor(NS_GET_IID(nsIURI153)) ||
+                   info->HasAncestor(NS_GET_IID(nsIMutable)))) {
+      return;
+    }
+  }
+  nsCOMPtr<nsIJSMutableURI> uri = do_QueryInterface(aNative);
+  if (!uri) {
+    return;
+  }
+  // Only the reference being handed to script and ours.
+  uri.get()->AddRef();
+  if (uri.get()->Release() == 2) {
+    uri->MarkJSMutable();
+  }
+}
+
+// Native code is receiving aNative from script; returns false if it may
+// stay mutable: script passing it to a JS-implemented callee, or such a
+// callee returning it to script, is not a native crossing.
+static bool FreezeJSMutableURIForNative(nsISupports* aNative) {
+  if (!mozilla::net::URIJSMutability::AnyLive()) {
+    return true;
+  }
+  if (URIFreezeState::sSuppressed) {
+    return false;
+  }
+  if (URIFreezeState::sParamCallee) {
+    nsCOMPtr<nsIXPConnectWrappedJS> wrappedJS =
+        do_QueryInterface(URIFreezeState::sParamCallee);
+    if (wrappedJS) {
+      return false;
+    }
+  }
+  mozilla::net::FreezeJSMutableURI(aNative);
+  return true;
+}
 /***************************************************************************/
 
 // static
@@ -988,12 +1042,17 @@ bool XPCConvert::JSObject2NativeInterface(JSContext* cx, void** dest,
     }
     if (wrappedNative) {
       iface = wrappedNative->GetIdentityObject();
+      if (wrappedNative->MayHoldJSMutableURI() &&
+          FreezeJSMutableURIForNative(iface)) {
+        wrappedNative->ClearMayHoldJSMutableURI();
+      }
       return NS_SUCCEEDED(iface->QueryInterface(*iid, dest));
     }
     // else...
 
     // Deal with slim wrappers here.
     if (GetISupportsFromJSObject(inner ? inner : src, &iface)) {
+      FreezeJSMutableURIForNative(iface);
       if (iface && NS_SUCCEEDED(iface->QueryInterface(*iid, dest))) {
         return true;
       }

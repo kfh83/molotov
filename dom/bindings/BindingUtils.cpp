@@ -71,6 +71,7 @@
 #include "nsGlobalWindowInner.h"
 #include "nsHTMLTags.h"
 #include "nsIDOMGlobalPropertyInitializer.h"
+#include "nsIJSMutableURI.h"
 #include "nsINode.h"
 #include "nsIOService.h"
 #include "nsIPrincipal.h"
@@ -3384,6 +3385,7 @@ nsresult UnwrapArgImpl(JSContext* cx, JS::Handle<JSObject*> src,
     if (NS_FAILED(iface->QueryInterface(iid, ppArg))) {
       return NS_ERROR_XPC_BAD_CONVERT_JS;
     }
+    mozilla::net::FreezeJSMutableURI(iface);
 
     return NS_OK;
   }

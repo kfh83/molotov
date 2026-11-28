@@ -248,7 +248,7 @@ txStylesheetSink::OnStartRequest(nsIRequest* aRequest) {
   mCompiler->setBaseURI(
       baseURI);  // Redirections potentially impact the Base URI, always update
                  // the base URI with the final URL.
-  if (uri->SchemeIs("file") &&
+  if (NS_URISchemeIs(uri, "file") &&
       contentType.EqualsLiteral(UNKNOWN_CONTENT_TYPE)) {
     nsresult rv;
     nsCOMPtr<nsIStreamConverterService> serv =

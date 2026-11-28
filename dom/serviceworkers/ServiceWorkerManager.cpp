@@ -1688,7 +1688,7 @@ void ServiceWorkerManager::LoadRegistration(
     // We do check the URI scheme here because when this is going to run
     // the extension may not have been loaded yet and the WebExtensionPolicy
     // may not exist yet.
-    if (uri->SchemeIs("moz-extension")) {
+    if (NS_URISchemeIs(uri, "moz-extension")) {
       PurgeServiceWorker(aRegistration, principal);
       return;
     }

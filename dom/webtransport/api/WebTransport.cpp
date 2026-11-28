@@ -516,7 +516,7 @@ bool WebTransport::ParseURL(const nsAString& aURL) const {
   NS_ENSURE_SUCCESS(rv, false);
 
   // 5.4 #3
-  if (!uri->SchemeIs("https")) {
+  if (!NS_URISchemeIs(uri, "https")) {
     return false;
   }
 

@@ -1431,7 +1431,7 @@ void DocAccessibleParent::URL(nsACString& aURL) const {
   }
   // Let's avoid treating too long URI in the main process for avoiding
   // memory fragmentation as far as possible.
-  if (uri->SchemeIs("data") || uri->SchemeIs("blob")) {
+  if (NS_URISchemeIs(uri, "data") || NS_URISchemeIs(uri, "blob")) {
     return;
   }
   nsCOMPtr<nsIIOService> io = mozilla::components::IO::Service();

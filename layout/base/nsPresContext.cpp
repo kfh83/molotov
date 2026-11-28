@@ -844,7 +844,7 @@ void nsPresContext::AttachPresShell(mozilla::PresShell* aPresShell) {
   nsIURI* docURI = doc->GetDocumentURI();
 
   if (IsDynamic() && docURI) {
-    if (!docURI->SchemeIs("chrome") && !docURI->SchemeIs("resource")) {
+    if (!NS_URISchemeIs(docURI, "chrome") && !NS_URISchemeIs(docURI, "resource")) {
       mImageAnimationMode = mImageAnimationModePref;
     } else {
       mImageAnimationMode = imgIContainer::kNormalAnimMode;

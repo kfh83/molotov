@@ -190,7 +190,7 @@ nsHyphenator::nsHyphenator(nsIURI* aURI, bool aHyphenateCapitalized)
   // tables; we also support uncompiled ".dic" files, but they are more
   // expensive to process on first load.
   nsAutoCString path;
-  aURI->GetFilePath(path);
+  NS_URI153(aURI)->GetFilePath(path);
   bool precompiled = StringEndsWith(path, ".hyf"_ns);
 
   // Content processes don't do compilation; they depend on the parent giving
@@ -261,7 +261,7 @@ nsHyphenator::nsHyphenator(nsIURI* aURI, bool aHyphenateCapitalized)
   // We get file:// URIs when running an unpackaged build; they could also
   // occur if we support adding hyphenation dictionaries by putting files in
   // a directory of the profile, for example.
-  if (aURI->SchemeIs("file")) {
+  if (NS_URISchemeIs(aURI, "file")) {
     // Ask the Rust lib to mmap the file. In this case our mDictSize field
     // remains zero; mDict is not a pointer to the raw data but an opaque
     // reference to a Rust object, and can only be freed by passing it to

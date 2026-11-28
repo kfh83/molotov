@@ -31,6 +31,7 @@
 #include "nsAppDirectoryServiceDefs.h"
 #include "nsThreadUtils.h"
 #include "nsNetUtil.h"
+#include "nsIJSMutableURI.h"
 #include "nsIWidget.h"
 #include "nsIXPConnect.h"
 #include "nsIXULRuntime.h"
@@ -257,6 +258,7 @@ already_AddRefed<nsIURI> GetJSValueAsURI(JSContext* aCtx,
         xpc->GetWrappedNativeOfJSObject(aCtx, obj, getter_AddRefs(wrappedObj));
     NS_ENSURE_SUCCESS(rv, nullptr);
     nsCOMPtr<nsIURI> uri = do_QueryInterface(wrappedObj->Native());
+    mozilla::net::FreezeJSMutableURI(uri);
     return uri.forget();
   }
   return nullptr;
@@ -1492,7 +1494,7 @@ void NotifyVisitIfHavingUserPass(nsIURI* aURI) {
   MOZ_ASSERT(NS_IsMainThread(), "Must be called on the main thread!");
 
   bool hasUserPass;
-  if (NS_SUCCEEDED(aURI->GetHasUserPass(&hasUserPass)) && hasUserPass) {
+  if (NS_SUCCEEDED(NS_URI153(aURI)->GetHasUserPass(&hasUserPass)) && hasUserPass) {
     nsCOMPtr<nsIRunnable> event =
         new NotifyManyVisitsObservers(VisitData(aURI));
     (void)NS_DispatchToMainThread(event);

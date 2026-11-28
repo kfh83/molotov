@@ -396,7 +396,7 @@ nsresult ScriptPreloader::Observe(nsISupports* subject, const char* topic,
 
       if ((NS_IsAboutBlank(uri) &&
            doc->GetReadyStateEnum() == doc->READYSTATE_UNINITIALIZED) ||
-          uri->SchemeIs("chrome")) {
+          NS_URISchemeIs(uri, "chrome")) {
         return NS_OK;
       }
     }

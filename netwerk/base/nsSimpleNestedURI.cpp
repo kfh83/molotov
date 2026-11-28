@@ -18,8 +18,8 @@ namespace net {
 
 NS_IMPL_CLASSINFO(nsSimpleNestedURI, nullptr, nsIClassInfo::THREADSAFE,
                   NS_SIMPLENESTEDURI_CID)
-// Empty CI getter. We only need nsIClassInfo for Serialization
-NS_IMPL_CI_INTERFACE_GETTER0(nsSimpleNestedURI)
+NS_IMPL_CI_INTERFACE_GETTER(nsSimpleNestedURI, nsIURI, nsIURIWithQuery,
+                            nsIMutable, nsIURI153)
 
 NS_IMPL_ADDREF_INHERITED(nsSimpleNestedURI, nsSimpleURI)
 NS_IMPL_RELEASE_INHERITED(nsSimpleNestedURI, nsSimpleURI)
@@ -44,26 +44,26 @@ nsresult nsSimpleNestedURI::SetPathQueryRef(const nsACString& aPathQueryRef) {
   return NS_OK;
 }
 
-nsresult nsSimpleNestedURI::SetQuery(const nsACString& aQuery) {
+nsresult nsSimpleNestedURI::SetQueryInternal(const nsACString& aQuery) {
   NS_ENSURE_TRUE(mInnerURI, NS_ERROR_NOT_INITIALIZED);
 
   nsCOMPtr<nsIURI> inner;
   nsresult rv = NS_MutateURI(mInnerURI).SetQuery(aQuery).Finalize(inner);
   NS_ENSURE_SUCCESS(rv, rv);
-  rv = nsSimpleURI::SetQuery(aQuery);
+  rv = nsSimpleURI::SetQueryInternal(aQuery);
   NS_ENSURE_SUCCESS(rv, rv);
   // If the regular SetQuery worked, also set it on the inner URI
   mInnerURI = std::move(inner);
   return NS_OK;
 }
 
-nsresult nsSimpleNestedURI::SetRef(const nsACString& aRef) {
+nsresult nsSimpleNestedURI::SetRefInternal(const nsACString& aRef) {
   NS_ENSURE_TRUE(mInnerURI, NS_ERROR_NOT_INITIALIZED);
 
   nsCOMPtr<nsIURI> inner;
   nsresult rv = NS_MutateURI(mInnerURI).SetRef(aRef).Finalize(inner);
   NS_ENSURE_SUCCESS(rv, rv);
-  rv = nsSimpleURI::SetRef(aRef);
+  rv = nsSimpleURI::SetRefInternal(aRef);
   NS_ENSURE_SUCCESS(rv, rv);
   // If the regular SetRef worked, also set it on the inner URI
   mInnerURI = std::move(inner);

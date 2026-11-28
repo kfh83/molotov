@@ -1669,7 +1669,7 @@ bool ParamTraits<mozilla::dom::SessionHistoryInfo>::Read(
     return false;
   }
 
-  if (aResult->mURI && aResult->mURI->SchemeIs("javascript")) {
+  if (aResult->mURI && NS_URISchemeIs(aResult->mURI, "javascript")) {
     aReader->FatalError("javascript: URIs should not enter session history");
     return false;
   }

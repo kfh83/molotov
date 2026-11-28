@@ -58,7 +58,7 @@ bool ContentTriggeredURILoadIsAllowed(nsIURI* aURI,
   // view-source: URIs are not linkable from web content, but the "View Page
   // Source" context menu has the content process itself load them,
   // so decide based on the inner URI instead.
-  if (aURI->SchemeIs("view-source")) {
+  if (NS_URISchemeIs(aURI, "view-source")) {
     nsCOMPtr<nsINestedURI> nestedURI = do_QueryInterface(aURI);
     MOZ_ASSERT(nestedURI);
 
@@ -103,7 +103,7 @@ bool ContentTriggeredURILoadIsAllowed(nsIURI* aURI,
   }
 
   // Automation-Only: Allow loading of chrome://reftest/* URLs.
-  if (aURI->SchemeIs("chrome") && xpc::IsInAutomation()) {
+  if (NS_URISchemeIs(aURI, "chrome") && xpc::IsInAutomation()) {
     nsAutoCString host;
     if (NS_SUCCEEDED(aURI->GetHost(host)) && host.EqualsLiteral("reftest")) {
       return true;
@@ -236,7 +236,7 @@ nsDocShellLoadState::nsDocShellLoadState(
     }
 
     if (mTriggeringRemoteType != NOT_REMOTE_TYPE) {
-      if (mURI->SchemeIs("javascript")) {
+      if (NS_URISchemeIs(mURI, "javascript")) {
         aActor->FatalError("Illegal cross-process javascript: load attempt");
         return;
       }
@@ -251,7 +251,7 @@ nsDocShellLoadState::nsDocShellLoadState(
     if (effectiveRemoteType != NOT_REMOTE_TYPE &&
         !ContentTriggeredURILoadIsAllowed(mURI, effectiveRemoteType)) {
       nsAutoCString aboutModuleOrScheme;
-      if (mURI->SchemeIs("about")) {
+      if (NS_URISchemeIs(mURI, "about")) {
         (void)NS_GetAboutModuleName(mURI, aboutModuleOrScheme);
         aboutModuleOrScheme.InsertLiteral("about:", 0);
       } else {
@@ -313,7 +313,7 @@ nsDocShellLoadState::nsDocShellLoadState(
     }
   }
 
-  if (!mSrcdocData.IsVoid() && !mURI->SchemeIs("view-source") &&
+  if (!mSrcdocData.IsVoid() && !NS_URISchemeIs(mURI, "view-source") &&
       !NS_IsAboutSrcdoc(mURI)) {
     aActor->FatalError("nsDocShellLoadState with invalid srcdoc state");
     return;
@@ -442,7 +442,7 @@ nsDocShellLoadState::nsDocShellLoadState(nsIURI* aURI, uint64_t aLoadIdentifier)
   // Since we record https telemetry only within nsHTTPSChannel, it's fine
   // to set the flag here.
   nsCOMPtr<nsIURI> innerURI = NS_GetInnermostURI(aURI);
-  if (innerURI->SchemeIs("https") || innerURI->SchemeIs("about")) {
+  if (NS_URISchemeIs(innerURI, "https") || NS_URISchemeIs(innerURI, "about")) {
     mHttpsUpgradeTelemetry = nsILoadInfo::ALREADY_HTTPS;
   } else {
     mHttpsUpgradeTelemetry = nsILoadInfo::NO_UPGRADE;
@@ -530,7 +530,7 @@ nsresult nsDocShellLoadState::CreateFromLoadURIOptions(
   rv = NS_NewURI(getter_AddRefs(uri), uriString);
   bool fixup = true;
   if (NS_SUCCEEDED(rv) && uri &&
-      (uri->SchemeIs("about") || uri->SchemeIs("chrome"))) {
+      (NS_URISchemeIs(uri, "about") || NS_URISchemeIs(uri, "chrome"))) {
     // Avoid third party fixup as a performance optimization.
     loadFlags &= ~nsIWebNavigation::LOAD_FLAGS_ALLOW_THIRD_PARTY_FIXUP;
     fixup = false;

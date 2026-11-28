@@ -1757,7 +1757,7 @@ static bool RemoveJavascriptNavigationURLAttribute(Element* aElement,
     }
 
     // Step 3. Return whether url’s scheme is "javascript".
-    return uri->SchemeIs("javascript");
+    return NS_URISchemeIs(uri, "javascript");
   };
 
   // Step 1. If «[elementName, attrName]» matches an entry in the built-in

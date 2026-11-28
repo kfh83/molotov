@@ -864,7 +864,7 @@ already_AddRefed<Promise> CookieStore::GetInternal(
               return;
             }
 
-            rv = resolvedURI->GetFilePath(path);
+            rv = NS_URI153(resolvedURI)->GetFilePath(path);
             if (NS_WARN_IF(NS_FAILED(rv))) {
               promise->MaybeReject(NS_ERROR_DOM_SECURITY_ERR);
               return;

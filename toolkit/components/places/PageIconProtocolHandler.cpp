@@ -283,7 +283,7 @@ RefPtr<FaviconPromise> PageIconProtocolHandler::GetFaviconData(
   // NOTE: We don't need to strip #size= fragments because
   // AsyncGetFaviconForPage strips them when doing the database lookup.
   nsAutoCString pageQuery;
-  aPageIconURI->GetPathQueryRef(pageQuery);
+  NS_URI153(aPageIconURI)->GetPathQueryRef(pageQuery);
   rv = NS_NewURI(getter_AddRefs(pageURI), pageQuery);
   if (NS_FAILED(rv)) {
     return FaviconPromise::CreateAndReject(rv, __func__);

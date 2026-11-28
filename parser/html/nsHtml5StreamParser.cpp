@@ -418,13 +418,13 @@ void nsHtml5StreamParser::SetViewSourceTitle(nsIURI* aURL) {
 
   if (aURL) {
     nsCOMPtr<nsIURI> temp;
-    if (aURL->SchemeIs("view-source")) {
+    if (NS_URISchemeIs(aURL, "view-source")) {
       nsCOMPtr<nsINestedURI> nested = do_QueryInterface(aURL);
       nested->GetInnerURI(getter_AddRefs(temp));
     } else {
       temp = aURL;
     }
-    if (temp->SchemeIs("data")) {
+    if (NS_URISchemeIs(temp, "data")) {
       // Avoid showing potentially huge data: URLs. The three last bytes are
       // UTF-8 for an ellipsis.
       mViewSourceTitle.AssignLiteral("data:\xE2\x80\xA6");
@@ -1096,7 +1096,7 @@ nsresult nsHtml5StreamParser::OnStartRequest(nsIRequest* aRequest) {
       nsCOMPtr<nsIURI> originalURI;
       rv = channel->GetOriginalURI(getter_AddRefs(originalURI));
       if (NS_SUCCEEDED(rv)) {
-        if (originalURI->SchemeIs("resource")) {
+        if (NS_URISchemeIs(originalURI, "resource")) {
           mCharsetSource = kCharsetFromBuiltIn;
           mEncoding = UTF_8_ENCODING;
           mTreeBuilder->SetDocumentCharset(mEncoding, mCharsetSource, false);
@@ -1105,7 +1105,7 @@ nsresult nsHtml5StreamParser::OnStartRequest(nsIRequest* aRequest) {
           rv = channel->GetURI(getter_AddRefs(currentURI));
           if (NS_SUCCEEDED(rv)) {
             nsCOMPtr<nsIURI> innermost = NS_GetInnermostURI(currentURI);
-            if (innermost->SchemeIs("file")) {
+            if (NS_URISchemeIs(innermost, "file")) {
               MOZ_ASSERT(mEncoding == UTF_8_ENCODING);
               if (!(mMode == LOAD_AS_DATA || mMode == VIEW_SOURCE_XML)) {
                 mDecodingLocalFileWithoutTokenizing = true;

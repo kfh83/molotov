@@ -4,13 +4,20 @@
 
 #include "nsIURIMutator.h"
 #include "nsIURI.h"
+#include "nsIJSMutableURI.h"
 #include "nsComponentManagerUtils.h"
+
+mozilla::Atomic<uint32_t> mozilla::net::URIJSMutability::sLiveCount(0);
 
 static nsresult GetURIMutator(nsIURI* aURI, nsIURIMutator** aMutator) {
   if (NS_WARN_IF(!aURI)) {
     return NS_ERROR_INVALID_ARG;
   }
-  return aURI->Mutate(aMutator);
+  nsCOMPtr<nsIURI153> uri = do_QueryInterface(aURI);
+  if (NS_WARN_IF(!uri)) {
+    return NS_ERROR_NO_INTERFACE;
+  }
+  return uri->Mutate(aMutator);
 }
 
 NS_MutateURI::NS_MutateURI(nsIURI* aURI) {

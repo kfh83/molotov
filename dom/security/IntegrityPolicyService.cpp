@@ -137,9 +137,9 @@ bool IntegrityPolicyService::ShouldRequestBeBlocked(nsIURI* aContentLocation,
   }
 
   // 4. If request's url is local, return "Allowed".
-  if (aContentLocation->SchemeIs("data") ||
-      aContentLocation->SchemeIs("blob") ||
-      aContentLocation->SchemeIs("about")) {
+  if (NS_URISchemeIs(aContentLocation, "data") ||
+      NS_URISchemeIs(aContentLocation, "blob") ||
+      NS_URISchemeIs(aContentLocation, "about")) {
     LOG("ShouldLoad: [{}] Allowed because we have data or blob.",
         static_cast<void*>(aLoadInfo));
     return false;

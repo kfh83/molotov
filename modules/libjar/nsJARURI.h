@@ -8,6 +8,7 @@
 
 #include "nsIIPCSerializableURI.h"
 #include "nsIJARURI.h"
+#include "nsIJSMutableURI.h"
 #include "nsISerializable.h"
 #include "nsCOMPtr.h"
 #include "nsString.h"
@@ -37,19 +38,27 @@
    {0xb2, 0xc9, 0xfc, 0xb8, 0x29, 0x6d, 0x6d, 0xcd}}
 
 class nsJARURI final : public nsIJARURI,
+                       public nsIURL153,
+                       public nsIJSMutableURI,
                        public nsISerializable,
                        public nsINestedURI,
                        public nsIIPCSerializableURI,
                        public nsIURIWithSizeOf {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIURI
-  NS_DECL_NSIURL
+  NS_DECL_NSIURI153
+  NS_DECL_NSIURI52_ONLY
+  NS_DECL_NSIURIWITHQUERY52_ONLY
+  NS_DECL_NSIURL153
+  NS_DECL_NSIURL52_ONLY
   NS_DECL_NSIJARURI
+  NS_DECL_NSIJSMUTABLEURI(mJSMutability)
   NS_DECL_NSISERIALIZABLE
   NS_DECL_NSINESTEDURI
   NS_DECL_NSIIPCSERIALIZABLEURI
   NS_DECL_NSIURIWITHSIZEOF
+
+  using nsIURI153::GetSpecOrDefault;
 
   NS_INLINE_DECL_STATIC_IID(NS_THIS_JARURI_IMPL_CID)
 
@@ -79,21 +88,21 @@ class nsJARURI final : public nsIJARURI,
   // like extensions, refs, etc.
   nsCOMPtr<nsIURL> mJAREntry;
   nsCString mCharsetHint;
+  mozilla::net::URIJSMutability mJSMutability;
 
  private:
-  nsresult Clone(nsIURI** aURI);
   nsresult SetSpecInternal(const nsACString& input);
-  nsresult SetScheme(const nsACString& input);
-  nsresult SetUserPass(const nsACString& input);
-  nsresult SetUsername(const nsACString& input);
-  nsresult SetPassword(const nsACString& input);
-  nsresult SetHostPort(const nsACString& aValue);
-  nsresult SetHost(const nsACString& input);
-  nsresult SetPort(int32_t port);
+  nsresult SetSchemeInternal(const nsACString& input);
+  nsresult SetUserPassInternal(const nsACString& input);
+  nsresult SetUsernameInternal(const nsACString& input);
+  nsresult SetPasswordInternal(const nsACString& input);
+  nsresult SetHostPortInternal(const nsACString& aValue);
+  nsresult SetHostInternal(const nsACString& input);
+  nsresult SetPortInternal(int32_t port);
   nsresult SetPathQueryRef(const nsACString& input);
-  nsresult SetRef(const nsACString& input);
-  nsresult SetFilePath(const nsACString& input);
-  nsresult SetQuery(const nsACString& input);
+  nsresult SetRefInternal(const nsACString& input);
+  nsresult SetFilePathInternal(const nsACString& input);
+  nsresult SetQueryInternal(const nsACString& input);
   nsresult SetQueryWithEncoding(const nsACString& input,
                                 const mozilla::Encoding* encoding);
   bool Deserialize(const mozilla::ipc::URIParams&);

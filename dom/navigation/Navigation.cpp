@@ -1075,7 +1075,7 @@ void Navigation::Navigate(JSContext* aCx, const nsAString& aUrl,
 
   // 3. If urlRecord's scheme is "javascript", then return an early error result
   //    for a "NotSupportedError" DOMException.
-  if (urlRecord->SchemeIs("javascript")) {
+  if (NS_URISchemeIs(urlRecord, "javascript")) {
     ErrorResult rv;
     rv.ThrowNotSupportedError("The javascript: protocol is not supported");
     SetEarlyErrorResult(aCx, aResult, std::move(rv));

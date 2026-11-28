@@ -147,7 +147,7 @@ WindowGlobalInit WindowGlobalActor::WindowInitializer(
   // Init Mixed Content Fields
   nsCOMPtr<nsIURI> innerDocURI = NS_GetInnermostURI(doc->GetDocumentURI());
   fields.Get<Indexes::IDX_IsSecure>() =
-      innerDocURI && innerDocURI->SchemeIs("https");
+      innerDocURI && NS_URISchemeIs(innerDocURI, "https");
 
   if (nsCOMPtr<nsIChannel> channel = doc->GetChannel()) {
     nsCOMPtr<nsILoadInfo> loadInfo(channel->LoadInfo());

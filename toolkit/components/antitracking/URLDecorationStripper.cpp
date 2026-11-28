@@ -26,7 +26,7 @@ nsresult URLDecorationStripper::StripTrackingIdentifiers(nsIURI* aURI,
   ToLowerCase(tokenList);
 
   nsAutoCString path;
-  rv = aURI->GetPathQueryRef(path);
+  rv = NS_URI153(aURI)->GetPathQueryRef(path);
   NS_ENSURE_SUCCESS(rv, rv);
   ToLowerCase(path);
 

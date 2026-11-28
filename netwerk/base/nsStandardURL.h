@@ -11,6 +11,7 @@
 #include "nsIIPCSerializableURI.h"
 #include "nsISerializable.h"
 #include "nsIFileURL.h"
+#include "nsIJSMutableURI.h"
 #include "nsIStandardURL.h"
 #include "mozilla/Encoding.h"
 #include "nsCOMPtr.h"
@@ -109,7 +110,9 @@ class URLSegmentNumber {
 //-----------------------------------------------------------------------------
 
 class nsStandardURL : public nsIFileURL,
+                      public nsIFileURL153,
                       public nsIStandardURL,
+                      public nsIJSMutableURI,
                       public nsISerializable,
                       public nsISensitiveInfoHiddenURI,
                       public nsIIPCSerializableURI,
@@ -125,17 +128,28 @@ class nsStandardURL : public nsIFileURL,
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIURI
-  NS_DECL_NSIURL
-  NS_DECL_NSIFILEURL
+  NS_DECL_NSIURI153
+  NS_DECL_NSIURI52_ONLY
+  NS_DECL_NSIURIWITHQUERY52_ONLY
+  NS_DECL_NSIURL153
+  NS_DECL_NSIURL52_ONLY
+  NS_DECL_NSIFILEURL153
+  NS_IMETHOD SetFile(nsIFile* aFile) override;
   NS_DECL_NSISTANDARDURL
+  NS_DECL_NSIJSMUTABLEURI(mJSMutability)
   NS_DECL_NSISERIALIZABLE
   NS_DECL_NSISENSITIVEINFOHIDDENURI
   NS_DECL_NSIIPCSERIALIZABLEURI
   NS_DECL_NSIURIWITHSIZEOF
 
+  using nsIURI153::GetSpecOrDefault;
+
   static void InitGlobalObjects();
   static void ShutdownGlobalObjects();
+
+  // A URL without a spec, for 52's @mozilla.org/network/standard-url;1;
+  // script then calls nsIStandardURL.init on it.
+  static already_AddRefed<nsIURI> CreateUninitialized();
 
   //
   // location and length of an url segment relative to mSpec
@@ -221,19 +235,18 @@ class nsStandardURL : public nsIFileURL,
   // a file.  Must not write mFile: the URL may be in use on other threads.
   virtual nsresult ResolveFile(nsIFile** aResult);
 
-  virtual nsresult Clone(nsIURI** aURI);
   virtual nsresult SetSpecInternal(const nsACString& input);
-  virtual nsresult SetScheme(const nsACString& input);
-  virtual nsresult SetUserPass(const nsACString& input);
-  virtual nsresult SetUsername(const nsACString& input);
-  virtual nsresult SetPassword(const nsACString& input);
-  virtual nsresult SetHostPort(const nsACString& aValue);
-  virtual nsresult SetHost(const nsACString& input);
-  virtual nsresult SetPort(int32_t port);
+  virtual nsresult SetSchemeInternal(const nsACString& input);
+  virtual nsresult SetUserPassInternal(const nsACString& input);
+  virtual nsresult SetUsernameInternal(const nsACString& input);
+  virtual nsresult SetPasswordInternal(const nsACString& input);
+  virtual nsresult SetHostPortInternal(const nsACString& aValue);
+  virtual nsresult SetHostInternal(const nsACString& input);
+  virtual nsresult SetPortInternal(int32_t port);
   virtual nsresult SetPathQueryRef(const nsACString& input);
-  virtual nsresult SetRef(const nsACString& input);
-  virtual nsresult SetFilePath(const nsACString& input);
-  virtual nsresult SetQuery(const nsACString& input);
+  virtual nsresult SetRefInternal(const nsACString& input);
+  virtual nsresult SetFilePathInternal(const nsACString& input);
+  virtual nsresult SetQueryInternal(const nsACString& input);
   virtual nsresult SetQueryWithEncoding(const nsACString& input,
                                         const Encoding* encoding);
   bool Deserialize(const mozilla::ipc::URIParams&);
@@ -242,10 +255,11 @@ class nsStandardURL : public nsIFileURL,
   bool CheckSegmentInvariants() const;
 
  private:
-  nsresult Init(uint32_t urlType, int32_t defaultPort, const nsACString& spec,
-                const char* charset, nsIURI* baseURI);
-  nsresult SetDefaultPort(int32_t aNewDefaultPort);
-  nsresult SetFile(nsIFile* file);
+  nsresult InitInternal(uint32_t urlType, int32_t defaultPort,
+                        const nsACString& spec, const char* charset,
+                        nsIURI* baseURI);
+  nsresult SetDefaultPortInternal(int32_t aNewDefaultPort);
+  nsresult SetFileInternal(nsIFile* file);
 
   nsresult SetFileNameInternal(const nsACString& input);
   nsresult SetFileBaseNameInternal(const nsACString& input);
@@ -375,6 +389,8 @@ class nsStandardURL : public nsIFileURL,
                                   // mDisplayHost has a been initialized, or
                                   // that the hostname is not punycode
 
+  URIJSMutability mJSMutability;
+
   // global objects.
   static StaticRefPtr<nsIIDNService> gIDN;
   static const char gHostLimitDigits[];
@@ -444,7 +460,7 @@ class nsStandardURL : public nsIFileURL,
         uri = Create();
       }
       nsresult rv =
-          uri->Init(aURLType, aDefaultPort, aSpec, aCharset, aBaseURI);
+          uri->InitInternal(aURLType, aDefaultPort, aSpec, aCharset, aBaseURI);
       if (NS_FAILED(rv)) {
         return rv;
       }
@@ -461,7 +477,7 @@ class nsStandardURL : public nsIFileURL,
         nsCOMPtr<nsIURIMutator> mutator = this;
         mutator.forget(aMutator);
       }
-      return BaseURIMutator<T>::mURI->SetDefaultPort(aNewDefaultPort);
+      return BaseURIMutator<T>::mURI->SetDefaultPortInternal(aNewDefaultPort);
     }
 
     [[nodiscard]] NS_IMETHOD SetFileName(const nsACString& aFileName,
@@ -516,7 +532,7 @@ class nsStandardURL : public nsIFileURL,
         uri = new T(/* aSupportsFileURL = */ true);
       }
 
-      nsresult rv = uri->SetFile(aFile);
+      nsresult rv = uri->SetFileInternal(aFile);
       if (NS_FAILED(rv)) {
         return rv;
       }

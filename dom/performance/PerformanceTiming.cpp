@@ -138,7 +138,7 @@ CacheablePerformanceTimingData::CacheablePerformanceTimingData(
   }
 
   if (uri) {
-    mSecureConnection = uri->SchemeIs("https");
+    mSecureConnection = NS_URISchemeIs(uri, "https");
   }
 
   if (aChannel) {

@@ -1125,8 +1125,8 @@ SHIFT_FROM_LAST(ShiftFromRef, mRef)
 
 NS_IMPL_CLASSINFO(nsStandardURL, nullptr, nsIClassInfo::THREADSAFE,
                   NS_STANDARDURL_CID)
-// Empty CI getter. We only need nsIClassInfo for Serialization
-NS_IMPL_CI_INTERFACE_GETTER0(nsStandardURL)
+NS_IMPL_CI_INTERFACE_GETTER(nsStandardURL, nsIURI, nsIURIWithQuery, nsIURL,
+                            nsIStandardURL, nsIMutable, nsIURI153, nsIURL153)
 
 //----------------------------------------------------------------------------
 // nsStandardURL::nsISupports
@@ -1138,9 +1138,19 @@ NS_IMPL_RELEASE(nsStandardURL)
 NS_INTERFACE_MAP_BEGIN(nsStandardURL)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIStandardURL)
   NS_INTERFACE_MAP_ENTRY(nsIURI)
+  NS_INTERFACE_MAP_ENTRY(nsIURIWithQuery)
   NS_INTERFACE_MAP_ENTRY(nsIURL)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIFileURL, mSupportsFileURL)
+  NS_INTERFACE_MAP_ENTRY(nsIURI153)
+  NS_INTERFACE_MAP_ENTRY(nsIURL153)
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIFileURL153, mSupportsFileURL)
   NS_INTERFACE_MAP_ENTRY(nsIStandardURL)
+  // nsIStandardURL153 only declares constants; nsIStandardURL serves it.
+  if (aIID.Equals(NS_GET_IID(nsIStandardURL153))) {
+    foundInterface = static_cast<nsIStandardURL*>(this);
+  } else
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsIMutable, nsIStandardURL)
+  NS_INTERFACE_MAP_ENTRY(nsIJSMutableURI)
   NS_INTERFACE_MAP_ENTRY(nsISerializable)
   NS_IMPL_QUERY_CLASSINFO(nsStandardURL)
   NS_INTERFACE_MAP_ENTRY(nsISensitiveInfoHiddenURI)
@@ -1151,6 +1161,62 @@ NS_INTERFACE_MAP_BEGIN(nsStandardURL)
     foundInterface = static_cast<nsIURI*>(this);
   } else
 NS_INTERFACE_MAP_END
+
+//----------------------------------------------------------------------------
+// nsStandardURL: the 52 setters
+//----------------------------------------------------------------------------
+
+NS_IMPL_NSIURI52_ONLY(nsStandardURL, mJSMutability)
+NS_IMPL_NSIURIWITHQUERY52_ONLY(nsStandardURL, mJSMutability)
+
+/* static */
+already_AddRefed<nsIURI> nsStandardURL::CreateUninitialized() {
+  RefPtr<nsStandardURL> url = new nsStandardURL();
+  return do_AddRef(static_cast<nsIURI*>(url.get()));
+}
+
+NS_IMETHODIMP
+nsStandardURL::SetDirectory(const nsACString& aDirectory) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsStandardURL::SetFileName(const nsACString& aFileName) {
+  NS_ENSURE_SUCCESS(mJSMutability.EnsureMutable(), NS_ERROR_ABORT);
+  return SetFileNameInternal(aFileName);
+}
+
+NS_IMETHODIMP
+nsStandardURL::SetFileBaseName(const nsACString& aFileBaseName) {
+  NS_ENSURE_SUCCESS(mJSMutability.EnsureMutable(), NS_ERROR_ABORT);
+  return SetFileBaseNameInternal(aFileBaseName);
+}
+
+NS_IMETHODIMP
+nsStandardURL::SetFileExtension(const nsACString& aFileExtension) {
+  NS_ENSURE_SUCCESS(mJSMutability.EnsureMutable(), NS_ERROR_ABORT);
+  return SetFileExtensionInternal(aFileExtension);
+}
+
+NS_IMETHODIMP
+nsStandardURL::SetFile(nsIFile* aFile) {
+  NS_ENSURE_SUCCESS(mJSMutability.EnsureMutable(), NS_ERROR_ABORT);
+  return SetFileInternal(aFile);
+}
+
+NS_IMETHODIMP
+nsStandardURL::Init(uint32_t aUrlType, int32_t aDefaultPort,
+                    const nsACString& aSpec, const char* aOriginCharset,
+                    nsIURI* aBaseURI) {
+  NS_ENSURE_SUCCESS(mJSMutability.EnsureMutable(), NS_ERROR_ABORT);
+  return InitInternal(aUrlType, aDefaultPort, aSpec, aOriginCharset, aBaseURI);
+}
+
+NS_IMETHODIMP
+nsStandardURL::SetDefaultPort(int32_t aNewDefaultPort) {
+  NS_ENSURE_SUCCESS(mJSMutability.EnsureMutable(), NS_ERROR_ABORT);
+  return SetDefaultPortInternal(aNewDefaultPort);
+}
 
 //----------------------------------------------------------------------------
 // nsStandardURL::nsIURI
@@ -1474,7 +1540,7 @@ nsresult nsStandardURL::SetSpecWithEncoding(const nsACString& input,
   return rv;
 }
 
-nsresult nsStandardURL::SetScheme(const nsACString& input) {
+nsresult nsStandardURL::SetSchemeInternal(const nsACString& input) {
   // Strip tabs, newlines, carriage returns from input
   nsAutoCString scheme(input);
   scheme.StripTaggedASCII(ASCIIMask::MaskCRLFTab());
@@ -1524,14 +1590,14 @@ nsresult nsStandardURL::SetScheme(const nsACString& input) {
     mDefaultPort = 443;
   }
   if (mPort == mDefaultPort && mAuthority.mLen >= 0) {
-    nsresult rv = SetPort(-1);
+    nsresult rv = SetPortInternal(-1);
     NS_ENSURE_SUCCESS(rv, rv);
   }
 
   return NS_OK;
 }
 
-nsresult nsStandardURL::SetUserPass(const nsACString& input) {
+nsresult nsStandardURL::SetUserPassInternal(const nsACString& input) {
   const nsPromiseFlatCString& userpass = PromiseFlatCString(input);
 
   LOG(("nsStandardURL::SetUserPass [userpass=%s]\n", userpass.get()));
@@ -1645,7 +1711,7 @@ nsresult nsStandardURL::SetUserPass(const nsACString& input) {
   return NS_OK;
 }
 
-nsresult nsStandardURL::SetUsername(const nsACString& input) {
+nsresult nsStandardURL::SetUsernameInternal(const nsACString& input) {
   const nsPromiseFlatCString& username = PromiseFlatCString(input);
 
   LOG(("nsStandardURL::SetUsername [username=%s]\n", username.get()));
@@ -1716,7 +1782,7 @@ nsresult nsStandardURL::SetUsername(const nsACString& input) {
   return NS_OK;
 }
 
-nsresult nsStandardURL::SetPassword(const nsACString& input) {
+nsresult nsStandardURL::SetPasswordInternal(const nsACString& input) {
   const nsPromiseFlatCString& password = PromiseFlatCString(input);
 
   auto clearedPassword = MakeScopeExit([&password, this]() {
@@ -1818,7 +1884,7 @@ void nsStandardURL::FindHostLimit(nsACString::const_iterator& aStart,
 
 // If aValue only has a host part and no port number, the port
 // will not be reset!!!
-nsresult nsStandardURL::SetHostPort(const nsACString& aValue) {
+nsresult nsStandardURL::SetHostPortInternal(const nsACString& aValue) {
   // We cannot simply call nsIURI::SetHost because that would treat the name as
   // an IPv6 address (like http:://[server:443]/).  We also cannot call
   // nsIURI::SetHostPort because that isn't implemented.  Sadfaces.
@@ -1860,7 +1926,7 @@ nsresult nsStandardURL::SetHostPort(const nsACString& aValue) {
 
   auto onExitGuard = MakeScopeExit([&] { SanityCheck(); });
 
-  nsresult rv = SetHost(Substring(start, iter));
+  nsresult rv = SetHostInternal(Substring(start, iter));
   NS_ENSURE_SUCCESS(rv, rv);
 
   if (iter == end) {
@@ -1881,11 +1947,11 @@ nsresult nsStandardURL::SetHostPort(const nsACString& aValue) {
     return NS_OK;
   }
 
-  (void)SetPort(port);
+  (void)SetPortInternal(port);
   return NS_OK;
 }
 
-nsresult nsStandardURL::SetHost(const nsACString& input) {
+nsresult nsStandardURL::SetHostInternal(const nsACString& input) {
   nsAutoCString hostname(input);
   hostname.StripTaggedASCII(ASCIIMask::MaskCRLFTab());
 
@@ -1982,7 +2048,7 @@ nsresult nsStandardURL::SetHost(const nsACString& input) {
   return NS_OK;
 }
 
-nsresult nsStandardURL::SetPort(int32_t port) {
+nsresult nsStandardURL::SetPortInternal(int32_t port) {
   LOG(("nsStandardURL::SetPort [port=%d]\n", port));
 
   if ((port == mPort) || (mPort == -1 && port == mDefaultPort)) {
@@ -2192,7 +2258,7 @@ nsStandardURL::SchemeIs(const char* scheme, bool* result) {
   return clone;
 }
 
-nsresult nsStandardURL::Clone(nsIURI** aURI) {
+NS_IMETHODIMP nsStandardURL::Clone(nsIURI** aURI) {
   return CloneInternal(eHonorRef, ""_ns, aURI);
 }
 
@@ -2247,9 +2313,9 @@ nsresult nsStandardURL::CopyMembers(
   }
 
   if (refHandlingMode == eIgnoreRef) {
-    SetRef(""_ns);
+    SetRefInternal(""_ns);
   } else if (refHandlingMode == eReplaceRef) {
-    SetRef(newRef);
+    SetRefInternal(newRef);
   }
 
   return NS_OK;
@@ -2668,7 +2734,7 @@ nsStandardURL::GetFileExtension(nsACString& result) {
   return NS_OK;
 }
 
-nsresult nsStandardURL::SetFilePath(const nsACString& input) {
+nsresult nsStandardURL::SetFilePathInternal(const nsACString& input) {
   nsAutoCString str(input);
   str.StripTaggedASCII(ASCIIMask::MaskCRLFTab());
   const char* filepath = str.get();
@@ -2773,7 +2839,7 @@ inline bool IsUTFEncoding(const Encoding* aEncoding) {
          aEncoding == UTF_16LE_ENCODING;
 }
 
-nsresult nsStandardURL::SetQuery(const nsACString& input) {
+nsresult nsStandardURL::SetQueryInternal(const nsACString& input) {
   return SetQueryWithEncoding(input, nullptr);
 }
 
@@ -2865,7 +2931,7 @@ nsresult nsStandardURL::SetQueryWithEncoding(const nsACString& input,
   return NS_OK;
 }
 
-nsresult nsStandardURL::SetRef(const nsACString& input) {
+nsresult nsStandardURL::SetRefInternal(const nsACString& input) {
   const nsPromiseFlatCString& flat = PromiseFlatCString(input);
   const char* ref = flat.get();
 
@@ -3117,7 +3183,7 @@ nsStandardURL::GetFile(nsIFile** result) {
   return NS_OK;
 }
 
-nsresult nsStandardURL::SetFile(nsIFile* file) {
+nsresult nsStandardURL::SetFileInternal(nsIFile* file) {
   NS_ENSURE_ARG_POINTER(file);
 
   nsresult rv;
@@ -3130,7 +3196,8 @@ nsresult nsStandardURL::SetFile(nsIFile* file) {
 
   uint32_t oldURLType = mURLType;
   uint32_t oldDefaultPort = mDefaultPort;
-  rv = Init(nsIStandardURL::URLTYPE_NO_AUTHORITY, -1, url, nullptr, nullptr);
+  rv = InitInternal(nsIStandardURL::URLTYPE_NO_AUTHORITY, -1, url, nullptr,
+                    nullptr);
 
   if (NS_FAILED(rv)) {
     // Restore the old url type and default port if the call to Init fails.
@@ -3154,9 +3221,9 @@ nsresult nsStandardURL::SetFile(nsIFile* file) {
 // nsStandardURL::nsIStandardURL
 //----------------------------------------------------------------------------
 
-nsresult nsStandardURL::Init(uint32_t urlType, int32_t defaultPort,
-                             const nsACString& spec, const char* charset,
-                             nsIURI* baseURI) {
+nsresult nsStandardURL::InitInternal(uint32_t urlType, int32_t defaultPort,
+                                     const nsACString& spec,
+                                     const char* charset, nsIURI* baseURI) {
   if (spec.Length() > StaticPrefs::network_standard_url_max_length() ||
       defaultPort > std::numeric_limits<uint16_t>::max()) {
     return NS_ERROR_MALFORMED_URI;
@@ -3208,7 +3275,7 @@ nsresult nsStandardURL::Init(uint32_t urlType, int32_t defaultPort,
   return SetSpecWithEncoding(buf, encoding);
 }
 
-nsresult nsStandardURL::SetDefaultPort(int32_t aNewDefaultPort) {
+nsresult nsStandardURL::SetDefaultPortInternal(int32_t aNewDefaultPort) {
   InvalidateCache();
 
   // should never be more than 16 bit

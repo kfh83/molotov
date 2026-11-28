@@ -8,6 +8,7 @@
 
 #include "nsIIPCSerializableURI.h"
 #include "nsIIconURI.h"
+#include "nsIJSMutableURI.h"
 #include "nsCOMPtr.h"
 #include "nsString.h"
 #include "nsINestedURI.h"
@@ -27,18 +28,24 @@ class Encoding;
 }
 
 class nsMozIconURI final : public nsIMozIconURI,
+                           public nsIURI153,
+                           public nsIJSMutableURI,
                            public nsINestedURI,
                            public nsISerializable,
                            public nsIIPCSerializableURI,
                            public nsIURIWithSizeOf {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIURI
+  NS_DECL_NSIURI153
+  NS_DECL_NSIURI52_ONLY
   NS_DECL_NSIMOZICONURI
+  NS_DECL_NSIJSMUTABLEURI(mJSMutability)
   NS_DECL_NSINESTEDURI
   NS_DECL_NSISERIALIZABLE
   NS_DECL_NSIIPCSERIALIZABLEURI
   NS_DECL_NSIURIWITHSIZEOF
+
+  using nsIURI153::GetSpecOrDefault;
 
  protected:
   nsMozIconURI();
@@ -53,21 +60,21 @@ class nsMozIconURI final : public nsIMozIconURI,
   nsCString mStockIcon;
   uint32_t mScale = 1;
   mozilla::Maybe<bool> mDark;
+  mozilla::net::URIJSMutability mJSMutability;
 
  private:
-  nsresult Clone(nsIURI** aURI);
   nsresult SetSpecInternal(const nsACString& input);
-  nsresult SetScheme(const nsACString& input);
-  nsresult SetUserPass(const nsACString& input);
-  nsresult SetUsername(const nsACString& input);
-  nsresult SetPassword(const nsACString& input);
-  nsresult SetHostPort(const nsACString& aValue);
-  nsresult SetHost(const nsACString& input);
-  nsresult SetPort(int32_t port);
+  nsresult SetSchemeInternal(const nsACString& input);
+  nsresult SetUserPassInternal(const nsACString& input);
+  nsresult SetUsernameInternal(const nsACString& input);
+  nsresult SetPasswordInternal(const nsACString& input);
+  nsresult SetHostPortInternal(const nsACString& aValue);
+  nsresult SetHostInternal(const nsACString& input);
+  nsresult SetPortInternal(int32_t port);
   nsresult SetPathQueryRef(const nsACString& input);
-  nsresult SetRef(const nsACString& input);
-  nsresult SetFilePath(const nsACString& input);
-  nsresult SetQuery(const nsACString& input);
+  nsresult SetRefInternal(const nsACString& input);
+  nsresult SetFilePathInternal(const nsACString& input);
+  nsresult SetQueryInternal(const nsACString& input);
   nsresult SetQueryWithEncoding(const nsACString& input,
                                 const mozilla::Encoding* encoding);
   nsresult ReadPrivate(nsIObjectInputStream* stream);
