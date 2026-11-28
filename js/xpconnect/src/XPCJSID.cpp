@@ -422,6 +422,19 @@ nsresult HasInstance(JSContext* cx, HandleObject objArg, const nsID* iid,
   identity->QueryInterface(*iid, getter_AddRefs(supp));
   *bp = supp;
 
+  // 52 answered true without QI when an interface already on the wrapper
+  // derives from |iid| (XPCNativeSet::HasInterfaceWithAncestor), so a wrapper
+  // for nsIContentPolicy is an instance of nsIContentPolicyBase.
+  if (!*bp && IsWrappedNativeReflector(obj)) {
+    XPCNativeSet* set = XPCWrappedNative::Get(obj)->GetSet();
+    for (uint16_t i = 0; i < set->GetInterfaceCount(); i++) {
+      if (set->GetInterfaceAt(i)->GetInterfaceInfo()->HasAncestor(*iid)) {
+        *bp = true;
+        break;
+      }
+    }
+  }
+
   // Our old HasInstance implementation operated by invoking FindTearOff on
   // XPCWrappedNatives, and various bits of chrome JS came to depend on
   // |instanceof| doing an implicit QI if it succeeds. Do a drive-by QI to
