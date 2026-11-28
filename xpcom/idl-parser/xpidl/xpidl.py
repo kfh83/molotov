@@ -1971,7 +1971,8 @@ class IDLParser:
         t.lexer.begin("INITIAL")
         return t
 
-    t_nativeid_ignore = ""
+    # Firefox 52 IDL writes `native Element (mozilla::dom::Element)`.
+    t_nativeid_ignore = " \t"
 
     def t_ANY_error(self, t):
         raise IDLError(
