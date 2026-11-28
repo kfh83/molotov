@@ -12,7 +12,7 @@ Services.scriptloader.loadSubScript(
   this
 );
 
-const nsIAccessibleRole = Ci.nsIAccessibleRole; // eslint-disable-line no-unused-vars
+const nsIAccessibleRole = Ci.nsIAccessibleRole153; // eslint-disable-line no-unused-vars
 
 /* import-globals-from ../../mochitest/role.js */
 loadScripts({ name: "role.js", dir: MOCHITESTS_DIR });
@@ -29,9 +29,7 @@ async function openNewTab(url) {
 
 async function initAccessibilityService() {
   info("Create accessibility service.");
-  let accService = Cc["@mozilla.org/accessibilityService;1"].getService(
-    Ci.nsIAccessibilityService
-  );
+  let accService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
 
   await new Promise(resolve => {
     if (Services.appinfo.accessibilityEnabled) {

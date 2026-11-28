@@ -8,10 +8,10 @@
     function waitForDocLoad() {
       if (!gService) {
         gService = Cc["@mozilla.org/accessibilityService;1"].
-         getService(Ci.nsIAccessibilityService);
+         getService(Ci.nsIAccessibilityService153);
       }
 
-      var accDoc = gService.getAccessibleFor(document);
+      var accDoc = gService.getAccessibleFor153(document);
 
       var state = {};
       accDoc.getState(state, {});
@@ -25,7 +25,7 @@
 
     function hideIFrame() {
       var iframe = document.getElementById("iframe");
-      gService.getAccessibleFor(iframe.contentDocument);
+      gService.getAccessibleFor153(iframe.contentDocument);
       iframe.style.display = "none";
     }
   </script>

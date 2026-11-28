@@ -1,0 +1,103 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+#include "nsISupports.idl"
+
+webidl Element;
+webidl Node;
+
+/** The later (153) declaration of nsIHTMLEditor. */
+[scriptable, builtinclass, uuid(afe2c7fb-49b8-431b-8597-2ebadecab327)]
+interface nsIHTMLEditor153 : nsISupports
+{
+%{C++
+  typedef short EAlignment;
+%}
+
+  const short eLeft = 0;
+  const short eCenter = 1;
+  const short eRight = 2;
+  const short eJustify = 3;
+
+  [can_run_script, binaryname(SetInlineProperty)]
+  void setInlineProperty153(in AString aProperty,
+                            in AString aAttribute,
+                            in AString aValue);
+
+  [can_run_script, binaryname(GetInlinePropertyWithAttrValue)]
+  AString getInlinePropertyWithAttrValue153(in AString aProperty,
+                                            in AString aAttribute,
+                                            in AString aValue,
+                                            out boolean aFirst,
+                                            out boolean aAny,
+                                            out boolean aAll);
+
+  [can_run_script, binaryname(RemoveInlineProperty)]
+  void removeInlineProperty153(in AString aProperty, in AString aAttribute);
+
+  [can_run_script, binaryname(NodeIsBlock)]
+  boolean nodeIsBlock153(in Node aNode);
+
+  [can_run_script]
+  void insertHTML(in AString aInputString);
+
+  [can_run_script, binaryname(InsertElementAtSelection)]
+  void insertElementAtSelection153(in Element aElement,
+                                   in boolean aDeleteSelection);
+
+  void updateBaseURL();
+
+  [can_run_script, binaryname(SelectElement)]
+  void selectElement153(in Element aElement);
+
+  AString getParagraphState(out boolean aMixed);
+
+  [can_run_script]
+  AString getFontFaceState(out boolean aMixed);
+
+  [can_run_script]
+  AString getHighlightColorState(out boolean aMixed);
+
+  void getListState(out boolean aMixed, out boolean aOL, out boolean aUL,
+                    out boolean aDL);
+
+  void getListItemState(out boolean aMixed, out boolean aLI,
+                        out boolean aDT, out boolean aDD);
+
+  [can_run_script]
+  void getAlignment(out boolean aMixed, out short aAlign);
+
+  [can_run_script]
+  void makeOrChangeList(in AString aListType, in boolean entireList,
+                        in AString aBulletType);
+
+  [can_run_script]
+  void removeList(in AString aListType);
+
+  [binaryname(GetElementOrParentByTagName)]
+  Element getElementOrParentByTagName153(in AString aTagName,
+                                         in Node aNode);
+
+  [binaryname(GetSelectedElement)]
+  nsISupports getSelectedElement153(in AString aTagName);
+
+  [can_run_script, binaryname(CreateElementWithDefaults)]
+  Element createElementWithDefaults153(in AString aTagName);
+
+  [can_run_script, binaryname(InsertLinkAroundSelection)]
+  void insertLinkAroundSelection153(in Element aAnchorElement);
+
+  [can_run_script]
+  void setBackgroundColor(in AString aColor);
+
+  [setter_can_run_script] attribute boolean isCSSEnabled;
+
+  [can_run_script, binaryname(CheckSelectionStateForAnonymousButtons)]
+  void checkSelectionStateForAnonymousButtons153();
+
+  [binaryname(IsAnonymousElement)]
+  boolean isAnonymousElement153(in Element aElement);
+
+  attribute boolean returnInParagraphCreatesNewParagraph;
+};

@@ -6624,7 +6624,7 @@ uint32_t ComputeSanitizationFlags(nsIPrincipal* aPrincipal, int32_t aFlags) {
              (aPrincipal->IsSystemPrincipal()
                   ? nsIParserUtils::SanitizerDropForms
                   : 0) |
-             nsIParserUtils::SanitizerLogRemovals;
+             nsIParserUtils153::SanitizerLogRemovals;
     }
 
     // If the caller explicitly passes flags, then we use those

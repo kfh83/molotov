@@ -1410,10 +1410,10 @@ nsresult TextServicesDocument::CreateFilteredContentIterator(
 
   UniquePtr<nsComposeTxtSrvFilter> composeFilter;
   switch (mTxtSvcFilterType) {
-    case nsIEditorSpellCheck::FILTERTYPE_NORMAL:
+    case nsIEditorSpellCheck153::FILTERTYPE_NORMAL:
       composeFilter = nsComposeTxtSrvFilter::CreateNormalFilter();
       break;
-    case nsIEditorSpellCheck::FILTERTYPE_MAIL:
+    case nsIEditorSpellCheck153::FILTERTYPE_MAIL:
       composeFilter = nsComposeTxtSrvFilter::CreateMailFilter();
       break;
   }

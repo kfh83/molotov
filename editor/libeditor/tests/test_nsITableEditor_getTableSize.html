@@ -21,21 +21,21 @@ SimpleTest.waitForFocus(function() {
   let rowCount = {}, columnCount = {};
 
   try {
-    getTableEditor().getTableSize(undefined, rowCount, columnCount);
+    getTableEditor().getTableSize153(undefined, rowCount, columnCount);
     ok(false, "nsITableEditor.getTableSize(undefined) should cause throwing an exception");
   } catch (e) {
     ok(true, "nsITableEditor.getTableSize(undefined) should cause throwing an exception");
   }
 
   try {
-    getTableEditor().getTableSize(null, rowCount, columnCount);
+    getTableEditor().getTableSize153(null, rowCount, columnCount);
     ok(false, "nsITableEditor.getTableSize(null) should cause throwing an exception");
   } catch (e) {
     ok(true, "nsITableEditor.getTableSize(null) should cause throwing an exception");
   }
 
   try {
-    getTableEditor().getTableSize(editor, rowCount, columnCount);
+    getTableEditor().getTableSize153(editor, rowCount, columnCount);
     ok(false, "nsITableEditor.getTableSize() should cause throwing an exception if given node is not in a <table>");
   } catch (e) {
     ok(true, "nsITableEditor.getTableSize() should cause throwing an exception if given node is not in a <table>");
@@ -64,14 +64,14 @@ SimpleTest.waitForFocus(function() {
   for (const kTest of kTests) {
     editor.innerHTML = kTest;
     let element = document.getElementById("test");
-    getTableEditor().getTableSize(element, rowCount, columnCount);
+    getTableEditor().getTableSize153(element, rowCount, columnCount);
     is(rowCount.value.toString(10), element.getAttribute("data-rows"),
        `Specified an element in a <table> directly, its parent table row count should be retrieved: ${kTest}`);
     is(columnCount.value.toString(10), element.getAttribute("data-cols"),
        `Specified an element in a <table> directly, its parent table column count should be retrieved: ${kTest}`);
     if (element.firstChild && element.firstChild.nodeType == Node.TEXT_NODE) {
       selection.collapse(element.firstChild, 0);
-      getTableEditor().getTableSize(null, rowCount, columnCount);
+      getTableEditor().getTableSize153(null, rowCount, columnCount);
       is(rowCount.value.toString(10), element.getAttribute("data-rows"),
          `Selection is collapsed in a cell element, its parent table row count should be retrieved: ${kTest}`);
       is(columnCount.value.toString(10), element.getAttribute("data-cols"),
@@ -85,7 +85,7 @@ SimpleTest.waitForFocus(function() {
 function getTableEditor() {
   var Ci = SpecialPowers.Ci;
   var editingSession = SpecialPowers.wrap(window).docShell.editingSession;
-  return editingSession.getEditorForWindow(window).QueryInterface(Ci.nsITableEditor);
+  return editingSession.getEditorForWindow(window).QueryInterface(Ci.nsITableEditor153);
 }
 
 </script>

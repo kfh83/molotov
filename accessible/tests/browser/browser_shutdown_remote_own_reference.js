@@ -40,9 +40,7 @@ add_task(async function () {
         contentConsumersChangedObserver,
       ]);
 
-      let accService = Cc["@mozilla.org/accessibilityService;1"].getService(
-        Ci.nsIAccessibilityService
-      );
+      let accService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
       ok(accService, "Service initialized in parent");
       await Promise.all([parentA11yInit, contentA11yInit]);
       await contentConsumersChanged.then(data =>

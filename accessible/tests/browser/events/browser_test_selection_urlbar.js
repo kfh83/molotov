@@ -24,7 +24,7 @@ async function runTests() {
   // XXX: See bug 2016839
   let focused = waitForEvent(
     EVENT_FOCUS,
-    event => event.accessible.role == ROLE_EDITCOMBOBOX
+    event => event.accessible.role153 == ROLE_EDITCOMBOBOX
   );
   info("Creating new window");
   let newWin = await BrowserTestUtils.openNewBrowserWindow();
@@ -48,7 +48,7 @@ async function runTests() {
   // XXX: See bug 2016839
   let caretMoved = waitForEvent(
     EVENT_TEXT_CARET_MOVED,
-    event => event.accessible.role == ROLE_EDITCOMBOBOX
+    event => event.accessible.role153 == ROLE_EDITCOMBOBOX
   );
 
   info("Autofilling after typing `a` in new window URL bar.");

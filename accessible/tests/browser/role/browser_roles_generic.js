@@ -697,26 +697,26 @@ addAccessibleTask(
   async function testRoleQuirks(browser, accDoc) {
     await invokeSetAttribute(browser, "body", "role", "application");
     await untilCacheIs(
-      () => accDoc.role,
+      () => accDoc.role153,
       ROLE_APPLICATION,
       "Doc role is 'application'"
     );
 
     await invokeSetAttribute(browser, "body", "role", "dialog");
-    await untilCacheIs(() => accDoc.role, ROLE_DIALOG, "Doc role is 'dialog'");
+    await untilCacheIs(() => accDoc.role153, ROLE_DIALOG, "Doc role is 'dialog'");
 
     // Other roles aren't valid on body elements.
 
     await invokeSetAttribute(browser, "body", "role", "document");
     await untilCacheIs(
-      () => accDoc.role,
+      () => accDoc.role153,
       ROLE_DOCUMENT,
       "Doc role is 'document'"
     );
 
     await invokeSetAttribute(browser, "body", "role", "button");
     await untilCacheIs(
-      () => accDoc.role,
+      () => accDoc.role153,
       ROLE_DOCUMENT,
       "Doc role is 'document'"
     );
@@ -725,13 +725,13 @@ addAccessibleTask(
 
     await invokeSetAttribute(browser, "body", "role", "ApPLiCaTiOn");
     await untilCacheIs(
-      () => accDoc.role,
+      () => accDoc.role153,
       ROLE_APPLICATION,
       "Doc role is 'application'"
     );
 
     await invokeSetAttribute(browser, "body", "role", "dIaLoG");
-    await untilCacheIs(() => accDoc.role, ROLE_DIALOG, "Doc role is 'dialog'");
+    await untilCacheIs(() => accDoc.role153, ROLE_DIALOG, "Doc role is 'dialog'");
   },
   { chrome: true, topLevel: true }
 );
@@ -744,7 +744,7 @@ addAccessibleTask(
   <div role="option" id="option">Bananas</div>`,
   async function testRelocation(browser, accDoc) {
     is(
-      findAccessibleChildByID(accDoc, "option").role,
+      findAccessibleChildByID(accDoc, "option").role153,
       ROLE_OPTION,
       "option outside of combobox should have option role"
     );
@@ -754,7 +754,7 @@ addAccessibleTask(
     await evt;
 
     is(
-      findAccessibleChildByID(accDoc, "option").role,
+      findAccessibleChildByID(accDoc, "option").role153,
       ROLE_COMBOBOX_OPTION,
       "option in combobox should have combobox option role"
     );

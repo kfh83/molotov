@@ -1167,8 +1167,8 @@ function runTests() {
       const editingHost = aDocument.getElementById("editTarget") || aDocument.getElementById("eventTarget");
       try {
         editingHost.removeAttribute("dir");
-        htmlEditor.flags &= ~SpecialPowers.Ci.nsIEditor.eEditorRightToLeft;
-        htmlEditor.flags |= SpecialPowers.Ci.nsIEditor.eEditorLeftToRight; // XXX flags update is required, must be a bug.
+        htmlEditor.flags &= ~SpecialPowers.Ci.nsIEditor153.eEditorRightToLeft;
+        htmlEditor.flags |= SpecialPowers.Ci.nsIEditor153.eEditorLeftToRight; // XXX flags update is required, must be a bug.
         aDocument.documentElement.scrollTop; // XXX Update the body frame
         editTarget.focus();
 
@@ -1199,8 +1199,8 @@ function runTests() {
         );
       } finally {
         editingHost.removeAttribute("dir");
-        htmlEditor.flags &= ~SpecialPowers.Ci.nsIEditor.eEditorRightToLeft;
-        htmlEditor.flags |= SpecialPowers.Ci.nsIEditor.eEditorLeftToRight; // XXX flags update is required, must be a bug.
+        htmlEditor.flags &= ~SpecialPowers.Ci.nsIEditor153.eEditorRightToLeft;
+        htmlEditor.flags |= SpecialPowers.Ci.nsIEditor153.eEditorLeftToRight; // XXX flags update is required, must be a bug.
         aDocument.documentElement.scrollTop; // XXX Update the body frame
       }
     }
@@ -1217,8 +1217,8 @@ function runTests() {
       const editingHost = aDocument.getElementById("editTarget") || aDocument.getElementById("eventTarget");
       try {
         editingHost.setAttribute("dir", "rtl");
-        htmlEditor.flags &= ~SpecialPowers.Ci.nsIEditor.eEditorLeftToRight;
-        htmlEditor.flags |= SpecialPowers.Ci.nsIEditor.eEditorRightToLeft; // XXX flags update is required, must be a bug.
+        htmlEditor.flags &= ~SpecialPowers.Ci.nsIEditor153.eEditorLeftToRight;
+        htmlEditor.flags |= SpecialPowers.Ci.nsIEditor153.eEditorRightToLeft; // XXX flags update is required, must be a bug.
         aDocument.documentElement.scrollTop; // XXX Update the body frame
         editTarget.focus();
 
@@ -1245,8 +1245,8 @@ function runTests() {
         );
       } finally {
         editingHost.removeAttribute("dir");
-        htmlEditor.flags &= ~SpecialPowers.Ci.nsIEditor.eEditorRightToLeft;
-        htmlEditor.flags |= SpecialPowers.Ci.nsIEditor.eEditorLeftToRight; // XXX flags update is required, must be a bug.
+        htmlEditor.flags &= ~SpecialPowers.Ci.nsIEditor153.eEditorRightToLeft;
+        htmlEditor.flags |= SpecialPowers.Ci.nsIEditor153.eEditorLeftToRight; // XXX flags update is required, must be a bug.
         aDocument.documentElement.scrollTop; // XXX Update the body frame
       }
     }

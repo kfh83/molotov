@@ -77,7 +77,7 @@ function focusURLBar() {
   // XXX: See bug 2016839
   const focused = waitForEvent(
     EVENT_FOCUS,
-    event => event.accessible.role == ROLE_EDITCOMBOBOX
+    event => event.accessible.role153 == ROLE_EDITCOMBOBOX
   );
   gURLBar.focus();
   return focused;

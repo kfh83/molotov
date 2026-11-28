@@ -50,7 +50,7 @@
 
       info("Focusing on the newly opened tab.");
       const focused = waitForEvent(EVENT_FOCUS, event =>
-        event.DOMNode === win.gBrowser.getBrowserAtIndex(1).contentDocument);
+        event.DOMNode153 === win.gBrowser.getBrowserAtIndex(1).contentDocument);
       await BrowserTestUtils.synthesizeKey("VK_TAB", { ctrlKey: true },
         win.gBrowser.selectedBrowser);
       const focusEvent = await focused;

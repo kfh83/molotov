@@ -12,6 +12,8 @@ MOCHITEST_CHROME_MANIFESTS += ["tests/chrome.toml"]
 
 BROWSER_CHROME_MANIFESTS += ["tests/browser.toml"]
 
+XPCSHELL_TESTS_MANIFESTS += ["tests/unit/xpcshell.toml"]
+
 TEST_DIRS += ["gtest"]
 
 EXPORTS.mozilla += [
@@ -54,6 +56,7 @@ UNIFIED_SOURCES += [
     "HTMLAnonymousNodeEditor.cpp",
     "HTMLEditHelpers.cpp",
     "HTMLEditor.cpp",
+    "HTMLEditor52.cpp",
     "HTMLEditorCommands.cpp",
     "HTMLEditorController.cpp",
     "HTMLEditorDataTransfer.cpp",
@@ -87,6 +90,11 @@ UNIFIED_SOURCES += [
     "WhiteSpaceVisibilityKeeper.cpp",
     "WSRunScanner.cpp",
     "WSRunScannerNestedClasses.cpp",
+]
+
+# Not unified: its 52 DOM conversion helpers share names with HTMLEditor52.cpp.
+SOURCES += [
+    "EditorBase52.cpp",
 ]
 
 LOCAL_INCLUDES += [

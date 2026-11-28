@@ -71,8 +71,8 @@
       let liAcc = getAccessible("list_element");
 
       let events = waitForEvents([
-        [EVENT_HIDE, evt => evt.accessible.role == ROLE_LISTITEM_MARKER],
-        [EVENT_SHOW, evt => evt.accessible.role == ROLE_LISTITEM_MARKER],
+        [EVENT_HIDE, evt => evt.accessible.role153 == ROLE_LISTITEM_MARKER],
+        [EVENT_SHOW, evt => evt.accessible.role153 == ROLE_LISTITEM_MARKER],
         [EVENT_REORDER, liAcc]
       ]);
 
@@ -86,8 +86,8 @@
 
     async function changeBulletPositionAndType() {
       let events = waitForEvents([
-        [EVENT_HIDE, evt => evt.accessible.role == ROLE_LISTITEM_MARKER],
-        [EVENT_REORDER, evt => evt.accessible.role == ROLE_LISTITEM]
+        [EVENT_HIDE, evt => evt.accessible.role153 == ROLE_LISTITEM_MARKER],
+        [EVENT_REORDER, evt => evt.accessible.role153 == ROLE_LISTITEM]
       ]);
 
       let list = getNode("inside-marker-list");

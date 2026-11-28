@@ -19,10 +19,10 @@ addAccessibleTask(
     // would fire with empty text and this promise would never resolve.
     let messageTextAtAlertTime;
     const onAlert = waitForEvent(EVENT_ALERT, event => {
-      if (event.accessible?.DOMNode?.localName !== "notification-message") {
+      if (event.accessible?.DOMNode153?.localName !== "notification-message") {
         return false;
       }
-      const text = event.accessible.DOMNode.shadowRoot
+      const text = event.accessible.DOMNode153.shadowRoot
         ?.querySelector(".message")
         ?.textContent?.trim();
       if (!text) {

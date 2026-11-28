@@ -26,9 +26,7 @@ function snippetBodyId(variant) {
 addPdfTabTask(
   async function testStaysEnabled(ctx) {
     ok(!Services.appinfo.accessibilityEnabled, "a11y disabled at start");
-    gAccService = Cc["@mozilla.org/accessibilityService;1"].getService(
-      Ci.nsIAccessibilityService
-    );
+    gAccService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
     ok(Services.appinfo.accessibilityEnabled, "a11y enabled in parent");
     CommonUtils.addAccServiceShutdownObserver();
     let docLoaded = waitForEvent(
@@ -170,9 +168,7 @@ function hasCacheKey(acc, key) {
 addPdfTabTask(
   async function testCacheDomains(ctx) {
     ok(!Services.appinfo.accessibilityEnabled, "a11y disabled at start");
-    gAccService = Cc["@mozilla.org/accessibilityService;1"].getService(
-      Ci.nsIAccessibilityService
-    );
+    gAccService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
     gAccService.setCacheDomains(
       CacheDomain.DOMNodeIDAndClass | CacheDomain.Bounds
     );

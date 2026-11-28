@@ -817,7 +817,7 @@
           let numItems = suggestionsHidden ? 0 : popup.matchCount;
           return popup.oneOffButtons.handleKeyDown(aEvent, numItems, true);
         } else if (aEvent.keyCode == KeyEvent.DOM_VK_ESCAPE) {
-          if (this.textbox.editor.canUndo) {
+          if (this.textbox.editor.canUndo153) {
             this.textbox.editor.undoAll();
           } else {
             this.textbox.select();

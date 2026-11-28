@@ -286,7 +286,7 @@ SimpleTest.waitForFocus(() => {
 function getTableEditor() {
   var Ci = SpecialPowers.Ci;
   var editingSession = SpecialPowers.wrap(window).docShell.editingSession;
-  return editingSession.getEditorForWindow(window).QueryInterface(Ci.nsITableEditor);
+  return editingSession.getEditorForWindow(window).QueryInterface(Ci.nsITableEditor153);
 }
 
 </script>

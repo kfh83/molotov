@@ -15,42 +15,42 @@
 // //////////////////////////////////////////////////////////////////////////////
 // Interfaces
 
-const nsIAccessibilityService = Ci.nsIAccessibilityService;
+const nsIAccessibilityService = Ci.nsIAccessibilityService153;
 
-const nsIAccessibleEvent = Ci.nsIAccessibleEvent;
+const nsIAccessibleEvent = Ci.nsIAccessibleEvent153;
 const nsIAccessibleStateChangeEvent = Ci.nsIAccessibleStateChangeEvent;
-const nsIAccessibleCaretMoveEvent = Ci.nsIAccessibleCaretMoveEvent;
+const nsIAccessibleCaretMoveEvent = Ci.nsIAccessibleCaretMoveEvent153;
 const nsIAccessibleScrollingEvent = Ci.nsIAccessibleScrollingEvent;
 const nsIAccessibleTextChangeEvent = Ci.nsIAccessibleTextChangeEvent;
 const nsIAccessibleTextSelectionChangeEvent =
   Ci.nsIAccessibleTextSelectionChangeEvent;
 const nsIAccessibleObjectAttributeChangedEvent =
-  Ci.nsIAccessibleObjectAttributeChangedEvent;
+  Ci.nsIAccessibleObjectAttributeChangedEvent153;
 const nsIAccessibleAnnouncementEvent = Ci.nsIAccessibleAnnouncementEvent;
 
-const nsIAccessibleStates = Ci.nsIAccessibleStates;
-const nsIAccessibleRole = Ci.nsIAccessibleRole;
+const nsIAccessibleStates = Ci.nsIAccessibleStates153;
+const nsIAccessibleRole = Ci.nsIAccessibleRole153;
 const nsIAccessibleScrollType = Ci.nsIAccessibleScrollType;
 const nsIAccessibleCoordinateType = Ci.nsIAccessibleCoordinateType;
 
-const nsIAccessibleRelation = Ci.nsIAccessibleRelation;
-const nsIAccessibleTextRange = Ci.nsIAccessibleTextRange;
+const nsIAccessibleRelation = Ci.nsIAccessibleRelation153;
+const nsIAccessibleTextRange = Ci.nsIAccessibleTextRange153;
 
-const nsIAccessible = Ci.nsIAccessible;
+const nsIAccessible = Ci.nsIAccessible153;
 
-const nsIAccessibleDocument = Ci.nsIAccessibleDocument;
+const nsIAccessibleDocument = Ci.nsIAccessibleDocument153;
 const nsIAccessibleApplication = Ci.nsIAccessibleApplication;
 
-const nsIAccessibleText = Ci.nsIAccessibleText;
+const nsIAccessibleText = Ci.nsIAccessibleText153;
 const nsIAccessibleEditableText = Ci.nsIAccessibleEditableText;
 
 const nsIAccessibleHyperLink = Ci.nsIAccessibleHyperLink;
 const nsIAccessibleHyperText = Ci.nsIAccessibleHyperText;
 
 const nsIAccessibleImage = Ci.nsIAccessibleImage;
-const nsIAccessiblePivot = Ci.nsIAccessiblePivot;
+const nsIAccessiblePivot = Ci.nsIAccessiblePivot153;
 const nsIAccessibleSelectable = Ci.nsIAccessibleSelectable;
-const nsIAccessibleTable = Ci.nsIAccessibleTable;
+const nsIAccessibleTable = Ci.nsIAccessibleTable153;
 const nsIAccessibleTableCell = Ci.nsIAccessibleTableCell;
 const nsIAccessibleTraversalRule = Ci.nsIAccessibleTraversalRule;
 const nsIAccessibleValue = Ci.nsIAccessibleValue;
@@ -242,7 +242,7 @@ function getNode(aAccOrNodeOrID, aDocument) {
   }
 
   if (aAccOrNodeOrID instanceof nsIAccessible) {
-    return aAccOrNodeOrID.DOMNode;
+    return aAccOrNodeOrID.DOMNode153;
   }
 
   var node = (aDocument || document).getElementById(aAccOrNodeOrID);
@@ -287,7 +287,7 @@ function getAccessible(aAccOrElmOrID, aInterfaces, aElmObj, aDoNotFailIf) {
 
   if (aAccOrElmOrID instanceof nsIAccessible) {
     try {
-      elm = aAccOrElmOrID.DOMNode;
+      elm = aAccOrElmOrID.DOMNode153;
     } catch (e) {}
   } else if (Node.isInstance(aAccOrElmOrID)) {
     elm = aAccOrElmOrID;
@@ -306,7 +306,7 @@ function getAccessible(aAccOrElmOrID, aInterfaces, aElmObj, aDoNotFailIf) {
   var acc = aAccOrElmOrID instanceof nsIAccessible ? aAccOrElmOrID : null;
   if (!acc) {
     try {
-      acc = gAccService.getAccessibleFor(elm);
+      acc = gAccService.getAccessibleFor153(elm);
     } catch (e) {}
 
     if (!acc) {
@@ -503,7 +503,7 @@ function testAccessibleTree(aAccOrElmOrID, aAccTree, aFlags) {
       }
 
       case "tagName":
-        is(accTree[prop], acc.DOMNode.tagName, msg);
+        is(accTree[prop], acc.DOMNode153.tagName, msg);
         break;
 
       case "textAttrs": {
@@ -578,7 +578,7 @@ function testAccessibleTree(aAccOrElmOrID, aAccTree, aFlags) {
           }
 
           testChild = normalizeAccTreeObj(testChild);
-          if (accChild.role !== testChild.role) {
+          if (accChild.role153 !== testChild.role) {
             ok(
               false,
               prettyName(accTree) +
@@ -711,7 +711,7 @@ function testAccessibleTree(aAccOrElmOrID, aAccTree, aFlags) {
  */
 function isAccessibleInCache(aNodeOrId) {
   var node = getNode(aNodeOrId);
-  return !!gAccService.getAccessibleFromCache(node);
+  return !!gAccService.getAccessibleFromCache153(node);
 }
 
 /**
@@ -799,7 +799,7 @@ function testDefunctAccessible(aAcc, aNodeOrId) {
  * Convert role to human readable string.
  */
 function roleToString(aRole) {
-  return gAccService.getStringRole(aRole);
+  return gAccService.getStringRole153(aRole);
 }
 
 /**
@@ -824,7 +824,7 @@ function statesToString(aStates, aExtraStates) {
  * Convert event type to human readable string.
  */
 function eventTypeToString(aEventType) {
-  return gAccService.getStringEventType(aEventType);
+  return gAccService.getStringEventType153(aEventType);
 }
 
 /**
@@ -913,9 +913,9 @@ function prettyName(aIdentifier) {
           msg += `DOM node id: ${domID}, `;
         }
       } else {
-        msg += `${getNodePrettyName(acc.DOMNode)}, `;
+        msg += `${getNodePrettyName(acc.DOMNode153)}, `;
       }
-      msg += "role: " + roleToString(acc.role);
+      msg += "role: " + roleToString(acc.role153);
       if (acc.name) {
         msg += ", name: '" + shortenString(acc.name) + "'";
       }

@@ -23,9 +23,7 @@ class ParentAccessibilityActor extends Actor {
       // Set a local reference to an accessibility service if accessibility was
       // started elsewhere to ensure that parent process a11y service does not
       // get GC'ed away.
-      this.accService = Cc["@mozilla.org/accessibilityService;1"].getService(
-        Ci.nsIAccessibilityService
-      );
+      this.accService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
     }
 
     Services.obs.addObserver(this, "a11y-consumers-changed");
@@ -80,9 +78,7 @@ class ParentAccessibilityActor extends Actor {
    */
   get canBeDisabled() {
     if (this.enabled) {
-      const a11yService = Cc["@mozilla.org/accessibilityService;1"].getService(
-        Ci.nsIAccessibilityService
-      );
+      const a11yService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
       const { PlatformAPI } = JSON.parse(a11yService.getConsumers());
       return !PlatformAPI;
     }
@@ -108,9 +104,7 @@ class ParentAccessibilityActor extends Actor {
       return;
     }
 
-    this.accService = Cc["@mozilla.org/accessibilityService;1"].getService(
-      Ci.nsIAccessibilityService
-    );
+    this.accService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
   }
 
   /**

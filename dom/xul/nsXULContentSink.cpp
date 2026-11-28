@@ -146,6 +146,7 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(XULContentSinkImpl)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIXMLContentSink)
   NS_INTERFACE_MAP_ENTRY(nsIXMLContentSink)
   NS_INTERFACE_MAP_ENTRY(nsIExpatSink)
+  NS_INTERFACE_MAP_ENTRY(nsIExpatSink153)
   NS_INTERFACE_MAP_ENTRY(nsIContentSink)
 NS_INTERFACE_MAP_END
 
@@ -302,6 +303,13 @@ nsresult XULContentSinkImpl::NormalizeAttributeString(
 }
 
 /**** BEGIN NEW APIs ****/
+
+NS_IMETHODIMP
+XULContentSinkImpl::HandleStartElement(const char16_t* aName,
+                                       const char16_t** aAtts,
+                                       uint32_t aAttsCount, uint32_t aLineNumber) {
+  return HandleStartElement(aName, aAtts, aAttsCount, aLineNumber, 0);
+}
 
 NS_IMETHODIMP
 XULContentSinkImpl::HandleStartElement(const char16_t* aName,

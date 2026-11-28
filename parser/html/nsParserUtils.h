@@ -7,12 +7,17 @@
 
 #include "nsIParserUtils.h"
 
-class nsParserUtils final : public nsIParserUtils {
+class nsParserUtils final : public nsIParserUtils, public nsIParserUtils153 {
   ~nsParserUtils() = default;
 
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIPARSERUTILS
+  NS_DECL_NSIPARSERUTILS153
+
+  NS_IMETHOD ParseFragment(const nsAString& aFragment, uint32_t aFlags,
+                           bool aIsXML, nsIURI* aBaseURI,
+                           nsIDOMElement* aElement,
+                           nsIDOMDocumentFragment** aReturn) override;
 };
 
 #endif  // nsParserUtils_h

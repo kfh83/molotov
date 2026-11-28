@@ -17,10 +17,8 @@ addAccessibleTask(
         (cAnnouncement, cPriority) => {
           const accService = Cc[
             "@mozilla.org/accessibilityService;1"
-          ].getService(Ci.nsIAccessibilityService);
-          const cAcc = accService.getAccessibleFor(
-            content.document.getElementById("p")
-          );
+          ].getService(Ci.nsIAccessibilityService153);
+          const cAcc = accService.getAccessibleFor153(content.document.getElementById("p"));
           cAcc.announce(cAnnouncement, cPriority);
         }
       );

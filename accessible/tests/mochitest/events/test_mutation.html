@@ -82,7 +82,7 @@
         let parentNode = getNode(id).parentNode;
         let shown = waitForEvent(
           EVENT_SHOW,
-          e => e.DOMNode.parentNode === parentNode && e.DOMNode !== getNode(id)
+          e => e.DOMNode153.parentNode === parentNode && e.DOMNode153 !== getNode(id)
         );
         let reordered = waitForEvent(EVENT_REORDER, parentNode);
         getNode(id).parentNode.appendChild(getNode(id).cloneNode(true));
@@ -102,7 +102,7 @@
       {
         let parentNode = getNode(id).parentNode;
         let unexpected = new UnexpectedEvents([
-          [EVENT_SHOW, e => e.DOMNode.parentNode === parentNode],
+          [EVENT_SHOW, e => e.DOMNode153.parentNode === parentNode],
           [EVENT_REORDER, parentNode],
         ]);
         let newElm = getNode(id).cloneNode(true);
@@ -130,7 +130,7 @@
         let parentNode = getNode(id).parentNode;
         let shown = waitForEvent(
           EVENT_SHOW,
-          e => e.DOMNode.parentNode === parentNode && e.DOMNode !== getNode(id)
+          e => e.DOMNode153.parentNode === parentNode && e.DOMNode153 !== getNode(id)
         );
         let reordered = waitForEvent(EVENT_REORDER, parentNode);
         getNode(id).parentNode.appendChild(getNode(id).cloneNode(true));
@@ -157,7 +157,7 @@
         newElm.removeAttribute("id");
         let shown = waitForEvent(
           EVENT_SHOW,
-          e => e.DOMNode === newElm.firstChild
+          e => e.DOMNode153 === newElm.firstChild
         );
         let reordered = waitForEvent(EVENT_REORDER, parentNode);
         parentNode.appendChild(newElm);
@@ -317,11 +317,11 @@
         input.setAttribute("aria-labelledby", "insertReferredElms_span");
         let show1 = waitForEvent(
           EVENT_SHOW,
-          e => e.DOMNode === containerNode.firstChild
+          e => e.DOMNode153 === containerNode.firstChild
         );
         let show2 = waitForEvent(
           EVENT_SHOW,
-          e => e.DOMNode === containerNode.lastChild
+          e => e.DOMNode153 === containerNode.lastChild
         );
         let reordered = waitForEvent(EVENT_REORDER, containerNode);
         containerNode.appendChild(span);
@@ -342,7 +342,7 @@
       {
         let txt = getAccessible("c5").firstChild.firstChild;
         let hidden = waitForEvent(EVENT_HIDE, txt);
-        txt.DOMNode.remove();
+        txt.DOMNode153.remove();
         await hidden;
         getNode("c5").remove();
       }
@@ -354,8 +354,8 @@
         let target = l1.firstChild;
         let l2 = doc.lastChild;
         let hidden = waitForEvent(EVENT_HIDE, target);
-        l1.DOMNode.firstChild.remove();
-        l2.DOMNode.firstChild.remove();
+        l1.DOMNode153.firstChild.remove();
+        l2.DOMNode153.firstChild.remove();
         await hidden;
         getNode("c6").remove();
       }

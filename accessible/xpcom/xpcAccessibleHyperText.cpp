@@ -6,6 +6,7 @@
 
 #include "TextRange.h"
 #include "AccAttributes.h"
+#include "nsAccUtils.h"
 #include "nsComponentManagerUtils.h"
 #include "nsPersistentProperties.h"
 #include "xpcAccessibleDocument.h"
@@ -20,6 +21,8 @@ using namespace mozilla::a11y;
 
 NS_INTERFACE_MAP_BEGIN(xpcAccessibleHyperText)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIAccessibleText,
+                                     mSupportedIfaces & eText)
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIAccessibleText153,
                                      mSupportedIfaces & eText)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIAccessibleEditableText,
                                      mSupportedIfaces & eText)
@@ -353,10 +356,115 @@ xpcAccessibleHyperText::GetSelectionRanges(nsIArray** aRanges) {
   Intl()->SelectionRanges(&ranges);
   uint32_t len = ranges.Length();
   for (uint32_t idx = 0; idx < len; idx++) {
-    xpcRanges->AppendElement(new xpcAccessibleTextRange(ranges[idx]), false);
+    xpcRanges->AppendElement(
+        static_cast<nsIAccessibleTextRange*>(
+            new xpcAccessibleTextRange(ranges[idx])),
+        false);
   }
 
   xpcRanges.forget(aRanges);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+xpcAccessibleHyperText::GetEnclosingRange(nsIAccessibleTextRange** aRange) {
+  NS_ENSURE_ARG_POINTER(aRange);
+  *aRange = nullptr;
+
+  if (!mIntl) return NS_ERROR_FAILURE;
+
+  Accessible* doc = nsAccUtils::DocumentFor(mIntl);
+  Accessible* container = mIntl->IsTextField() ? mIntl : doc;
+  HyperTextAccessibleBase* text =
+      container ? container->AsHyperTextBase() : nullptr;
+  if (!text) return NS_ERROR_FAILURE;
+
+  TextRange range(doc, container, 0, container,
+                  static_cast<int32_t>(text->CharacterCount()));
+  RefPtr<xpcAccessibleTextRange> xpcRange = new xpcAccessibleTextRange(range);
+  xpcRange.forget(aRange);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+xpcAccessibleHyperText::GetVisibleRanges(nsIArray** aRanges) {
+  NS_ENSURE_ARG_POINTER(aRanges);
+  *aRanges = nullptr;
+
+  nsresult rv = NS_OK;
+  nsCOMPtr<nsIMutableArray> xpcRanges =
+      do_CreateInstance(NS_ARRAY_CONTRACTID, &rv);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  xpcRanges.forget(aRanges);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+xpcAccessibleHyperText::GetRangeByChild(nsIAccessible* aChild,
+                                        nsIAccessibleTextRange** aRange) {
+  NS_ENSURE_ARG_POINTER(aRange);
+  *aRange = nullptr;
+
+  if (!mIntl) return NS_ERROR_FAILURE;
+
+  Accessible* child = aChild ? GenericFromXPC(aChild) : nullptr;
+  NS_ENSURE_TRUE(child, NS_ERROR_INVALID_ARG);
+
+  Accessible* doc = nsAccUtils::DocumentFor(mIntl);
+  TextRange range;
+  if (HyperTextAccessibleBase* text = child->AsHyperTextBase()) {
+    range = TextRange(doc, child, 0, child,
+                      static_cast<int32_t>(text->CharacterCount()));
+  } else {
+    Accessible* parent = nullptr;
+    while ((parent = child->Parent()) && !parent->IsHyperText()) {
+      child = parent;
+    }
+    if (parent) {
+      HyperTextAccessibleBase* text = parent->AsHyperTextBase();
+      int32_t childIdx = child->IndexInParent();
+      int32_t startOffset = text->GetChildOffset(childIdx);
+      int32_t endOffset =
+          child->IsTextLeaf() ? text->GetChildOffset(childIdx + 1)
+                              : startOffset;
+      range = TextRange(doc, parent, startOffset, parent, endOffset);
+    }
+  }
+
+  if (range.IsValid()) {
+    RefPtr<xpcAccessibleTextRange> xpcRange =
+        new xpcAccessibleTextRange(range);
+    xpcRange.forget(aRange);
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+xpcAccessibleHyperText::GetRangeAtPoint(int32_t aX, int32_t aY,
+                                        nsIAccessibleTextRange** aRange) {
+  NS_ENSURE_ARG_POINTER(aRange);
+  *aRange = nullptr;
+
+  if (!mIntl) return NS_ERROR_FAILURE;
+
+  Accessible* doc = nsAccUtils::DocumentFor(mIntl);
+  Accessible* child =
+      doc ? doc->ChildAtPoint(aX, aY,
+                              Accessible::EWhichChildAtPoint::DeepestChild)
+          : nullptr;
+  if (!child) return NS_OK;
+
+  Accessible* parent = nullptr;
+  while ((parent = child->Parent()) && !parent->IsHyperText()) {
+    child = parent;
+  }
+  if (!parent) return NS_OK;
+
+  int32_t offset = parent->AsHyperTextBase()->GetChildOffset(child);
+  TextRange range(doc, parent, offset, parent, offset);
+  RefPtr<xpcAccessibleTextRange> xpcRange = new xpcAccessibleTextRange(range);
+  xpcRange.forget(aRange);
   return NS_OK;
 }
 
@@ -453,7 +561,7 @@ xpcAccessibleHyperText::GetLinkIndex(nsIAccessibleHyperLink* aLink,
   if (!mIntl) return NS_ERROR_FAILURE;
 
   nsCOMPtr<nsIAccessible> xpcLink(do_QueryInterface(aLink));
-  Accessible* accLink = xpcLink->ToInternalGeneric();
+  Accessible* accLink = GenericFromXPC(xpcLink);
   *aIndex = Intl()->LinkIndexOf(accLink);
   return NS_OK;
 }

@@ -31,6 +31,8 @@ DIRS += [
 
 TEST_DIRS += ["tests/mochitest"]
 
+XPCSHELL_TESTS_MANIFESTS += ["tests/xpcshell/xpcshell.toml"]
+
 BROWSER_CHROME_MANIFESTS += [
     "tests/browser/atk/browser.toml",
     "tests/browser/bounds/browser.toml",

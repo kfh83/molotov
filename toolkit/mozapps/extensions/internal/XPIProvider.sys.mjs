@@ -47,7 +47,7 @@ XPCOMUtils.defineLazyServiceGetters(lazy, {
   ],
   spellCheck: [
     "@mozilla.org/spellchecker/engine;1",
-    Ci.mozISpellCheckingEngine,
+    Ci.mozISpellCheckingEngine153,
   ],
   timerManager: [
     "@mozilla.org/updates/timer-manager;1",

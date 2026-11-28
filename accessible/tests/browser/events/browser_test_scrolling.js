@@ -177,7 +177,7 @@ add_task(async function testSlowLoad() {
   let focused = waitForEvent(
     EVENT_FOCUS,
     evt =>
-      evt.accessible.role == ROLE_DOCUMENT && evt.accessibleDocument.URL == url
+      evt.accessible.role153 == ROLE_DOCUMENT && evt.accessibleDocument.URL == url
   );
   await BrowserTestUtils.withNewTab(
     { url, gBrowser, waitForLoad: false },
@@ -200,7 +200,7 @@ add_task(async function testSlowLoad() {
   focused = waitForEvent(
     EVENT_FOCUS,
     evt =>
-      evt.accessible.role == ROLE_DOCUMENT && evt.accessibleDocument.URL == url
+      evt.accessible.role153 == ROLE_DOCUMENT && evt.accessibleDocument.URL == url
   );
   await BrowserTestUtils.withNewTab(
     { url, gBrowser, waitForLoad: false },
@@ -222,7 +222,7 @@ add_task(async function testSlowLoad() {
   focused = waitForEvent(
     EVENT_FOCUS,
     evt =>
-      evt.accessible.role == ROLE_DOCUMENT && evt.accessibleDocument.URL == url
+      evt.accessible.role153 == ROLE_DOCUMENT && evt.accessibleDocument.URL == url
   );
   await BrowserTestUtils.withNewTab(
     { url, gBrowser, waitForLoad: false },
@@ -244,7 +244,7 @@ add_task(async function testSlowLoad() {
   focused = waitForEvent(
     EVENT_FOCUS,
     evt =>
-      evt.accessible.role == ROLE_DOCUMENT && evt.accessibleDocument.URL == url
+      evt.accessible.role153 == ROLE_DOCUMENT && evt.accessibleDocument.URL == url
   );
   await BrowserTestUtils.withNewTab(
     { url, gBrowser, waitForLoad: false },
@@ -256,7 +256,7 @@ add_task(async function testSlowLoad() {
       focused = waitForEvent(
         EVENT_FOCUS,
         evt =>
-          evt.accessible.role == ROLE_DOCUMENT &&
+          evt.accessible.role153 == ROLE_DOCUMENT &&
           evt.accessibleDocument.URL == secondUrl
       );
       let secondTab = await BrowserTestUtils.openNewForegroundTab({
@@ -280,7 +280,7 @@ add_task(async function testSlowLoad() {
         [
           EVENT_FOCUS,
           evt =>
-            evt.accessible.role == ROLE_DOCUMENT &&
+            evt.accessible.role153 == ROLE_DOCUMENT &&
             evt.accessibleDocument.URL == url,
         ],
         [EVENT_SCROLLING_START, evt => evt.accessible.name == "second"],

@@ -15,7 +15,7 @@ async function runTests() {
   A11yUtils.announce({ raw: "first" });
   let event = await alerted;
   const alertAcc = event.accessible;
-  is(alertAcc.role, ROLE_ALERT);
+  is(alertAcc.role153, ROLE_ALERT);
   ok(!alertAcc.name);
   is(alertAcc.childCount, 1);
   is(alertAcc.firstChild.name, "first");

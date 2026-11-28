@@ -20,13 +20,18 @@ class nsXULPrototypeDocument;
 class nsXULPrototypeElement;
 class nsXULPrototypeNode;
 
-class XULContentSinkImpl final : public nsIXMLContentSink, public nsIExpatSink {
+class XULContentSinkImpl final : public nsIXMLContentSink,
+                                 public nsIExpatSink,
+                                 public nsIExpatSink153 {
  public:
   XULContentSinkImpl();
 
   // nsISupports
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS_FINAL
-  NS_DECL_NSIEXPATSINK
+  NS_DECL_NSIEXPATSINK153
+  NS_IMETHOD HandleStartElement(const char16_t* aName, const char16_t** aAtts,
+                                uint32_t aAttsCount,
+                                uint32_t aLineNumber) override;
 
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(XULContentSinkImpl,
                                            nsIXMLContentSink)

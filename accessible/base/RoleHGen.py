@@ -8,7 +8,9 @@ import re
 
 
 def generate(roleH, roleIdl):
-    input = open(roleIdl).read()
+    # The file declares the 52 interface first and the internal (153)
+    # numbering in nsIAccessibleRole153; roles follow the latter.
+    input = open(roleIdl).read().split("interface nsIAccessibleRole153")[1]
     roles = re.findall(r"const unsigned long ROLE_([A-Z_]+) = (\d+);", input)
 
     roleH.write(

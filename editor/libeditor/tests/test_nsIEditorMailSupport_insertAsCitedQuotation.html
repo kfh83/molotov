@@ -13,7 +13,7 @@
 SimpleTest.waitForExplicitFinish();
 SimpleTest.waitForFocus(() => {
   function testInputEvents() {
-    const inReadonlyMode = getEditor().flags & SpecialPowers.Ci.nsIEditor.eEditorReadonlyMask;
+    const inReadonlyMode = getEditor().flags & SpecialPowers.Ci.nsIEditor153.eEditorReadonlyMask;
     const editorDescription = `(readonly=${!!inReadonlyMode})`;
 
     const editor = document.querySelector("div[contenteditable]");
@@ -82,11 +82,11 @@ SimpleTest.waitForFocus(() => {
 
     // Tests when the editor is in plaintext mode.
 
-    getEditor().flags |= SpecialPowers.Ci.nsIEditor.eEditorPlaintextMask;
+    getEditor().flags |= SpecialPowers.Ci.nsIEditor153.eEditorPlaintextMask;
 
     beforeInputEvents = [];
     inputEvents = [];
-    getEditorMailSupport().insertAsCitedQuotation("this is quoted text\nAnd here is second line.", "this is cited text", false);
+    getEditorMailSupport().insertAsCitedQuotation153("this is quoted text\nAnd here is second line.", "this is cited text", false);
 
     ok(
       selection.isCollapsed,
@@ -129,13 +129,13 @@ SimpleTest.waitForFocus(() => {
     );
 
     // Tests when the editor is in HTML editor mode.
-    getEditor().flags &= ~SpecialPowers.Ci.nsIEditor.eEditorPlaintextMask;
+    getEditor().flags &= ~SpecialPowers.Ci.nsIEditor153.eEditorPlaintextMask;
 
     editor.innerHTML = "";
 
     beforeInputEvents = [];
     inputEvents = [];
-    getEditorMailSupport().insertAsCitedQuotation("this is quoted text<br>", "this is cited text", false);
+    getEditorMailSupport().insertAsCitedQuotation153("this is quoted text<br>", "this is cited text", false);
 
     ok(
       selection.isCollapsed,
@@ -183,7 +183,7 @@ SimpleTest.waitForFocus(() => {
 
     beforeInputEvents = [];
     inputEvents = [];
-    getEditorMailSupport().insertAsCitedQuotation("this is quoted text<br>And here is second line.", "this is cited text", true);
+    getEditorMailSupport().insertAsCitedQuotation153("this is quoted text<br>And here is second line.", "this is cited text", true);
 
     ok(
       selection.isCollapsed,
@@ -232,16 +232,16 @@ SimpleTest.waitForFocus(() => {
   }
 
   function testStyleOfPlaintextMode() {
-    const inReadonlyMode = getEditor().flags & SpecialPowers.Ci.nsIEditor.eEditorReadonlyMask;
+    const inReadonlyMode = getEditor().flags & SpecialPowers.Ci.nsIEditor153.eEditorReadonlyMask;
     const editorDescription = `(readonly=${!!inReadonlyMode})`;
 
-    getEditor().flags |= SpecialPowers.Ci.nsIEditor.eEditorPlaintextMask;
+    getEditor().flags |= SpecialPowers.Ci.nsIEditor153.eEditorPlaintextMask;
 
     (function testInDiv() {
       const editor = document.querySelector("div[contenteditable]");
       editor.innerHTML = "";
       editor.focus();
-      getEditorMailSupport().insertAsCitedQuotation(
+      getEditorMailSupport().insertAsCitedQuotation153(
         "this is quoted text.",
         "this is cited text",
         false
@@ -268,7 +268,7 @@ SimpleTest.waitForFocus(() => {
       document.body.contentEditable = true;
       (function testInBody() {
         getSelection().collapse(document.body, 0);
-        getEditorMailSupport().insertAsCitedQuotation(
+        getEditorMailSupport().insertAsCitedQuotation153(
           "this is quoted text.",
           "this is cited text",
           false
@@ -300,7 +300,7 @@ SimpleTest.waitForFocus(() => {
   testStyleOfPlaintextMode();
 
   // Even if the HTMLEditor is readonly, XPCOM API should keep working.
-  getEditor().flags |= SpecialPowers.Ci.nsIEditor.eEditorReadonlyMask;
+  getEditor().flags |= SpecialPowers.Ci.nsIEditor153.eEditorReadonlyMask;
   testInputEvents();
   testStyleOfPlaintextMode();
 
@@ -313,7 +313,7 @@ function getEditor() {
 }
 
 function getEditorMailSupport() {
-  return getEditor().QueryInterface(SpecialPowers.Ci.nsIEditorMailSupport);
+  return getEditor().QueryInterface(SpecialPowers.Ci.nsIEditorMailSupport153);
 }
 
 </script>

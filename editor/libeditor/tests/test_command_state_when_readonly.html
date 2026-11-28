@@ -85,9 +85,9 @@
   function testCommands(content) {
     for (let readonly of [true, false]){
       if (readonly) {
-        htmlEditor.flags |= SpecialPowers.Ci.nsIEditor.eEditorReadonlyMask;
+        htmlEditor.flags |= SpecialPowers.Ci.nsIEditor153.eEditorReadonlyMask;
       } else {
-        htmlEditor.flags &= ~SpecialPowers.Ci.nsIEditor.eEditorReadonlyMask;
+        htmlEditor.flags &= ~SpecialPowers.Ci.nsIEditor153.eEditorReadonlyMask;
       }
 
       for (let selected of [true, false]) {

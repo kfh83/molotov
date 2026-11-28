@@ -83,6 +83,7 @@ NS_IMPL_CYCLE_COLLECTING_RELEASE(mozHunspell)
 
 NS_INTERFACE_MAP_BEGIN(mozHunspell)
   NS_INTERFACE_MAP_ENTRY(mozISpellCheckingEngine)
+  NS_INTERFACE_MAP_ENTRY(mozISpellCheckingEngine153)
   NS_INTERFACE_MAP_ENTRY(nsIObserver)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY(nsIMemoryReporter)
@@ -482,7 +483,12 @@ mozHunspell::Check(const nsAString& aWord, bool* aResult) {
   }
 
   if (!*aResult && mPersonalDictionary) {
-    return mPersonalDictionary->Check(aWord, aResult);
+    if (nsCOMPtr<mozIPersonalDictionary153> dictionary =
+            do_QueryInterface(mPersonalDictionary)) {
+      return dictionary->Check(aWord, aResult);
+    }
+    return mPersonalDictionary->Check(PromiseFlatString(aWord).get(), u"",
+                                      aResult);
   }
 
   return NS_OK;
@@ -589,5 +595,111 @@ NS_IMETHODIMP mozHunspell::RemoveDictionary(const nsAString& aLang,
     LoadDictionaryList(true);
     *aRetVal = true;
   }
+  return NS_OK;
+}
+
+NS_IMETHODIMP mozHunspell::GetDictionary(char16_t** aDictionary) {
+  NS_ENSURE_ARG_POINTER(aDictionary);
+  nsTArray<nsCString> dictionaries;
+  GetDictionaries(dictionaries);
+  nsAutoString dictionary;
+  if (!dictionaries.IsEmpty()) {
+    CopyUTF8toUTF16(dictionaries[0], dictionary);
+  }
+  *aDictionary = ToNewUnicode(dictionary);
+  return NS_OK;
+}
+
+NS_IMETHODIMP mozHunspell::SetDictionary(const char16_t* aDictionary) {
+  NS_ENSURE_ARG_POINTER(aDictionary);
+  AutoTArray<nsCString, 1> dictionaries;
+  if (*aDictionary) {
+    dictionaries.AppendElement(NS_ConvertUTF16toUTF8(aDictionary));
+  }
+  return SetDictionaries(dictionaries);
+}
+
+NS_IMETHODIMP mozHunspell::GetLanguage(char16_t** aLanguage) {
+  NS_ENSURE_ARG_POINTER(aLanguage);
+  nsTArray<nsCString> dictionaries;
+  GetDictionaries(dictionaries);
+  if (dictionaries.IsEmpty()) {
+    return NS_ERROR_NOT_INITIALIZED;
+  }
+  NS_ConvertUTF8toUTF16 language(dictionaries[0]);
+  int32_t pos = language.FindChar('-');
+  if (pos == -1) {
+    pos = language.FindChar('_');
+  }
+  if (pos != -1) {
+    language.SetLength(pos);
+  }
+  *aLanguage = ToNewUnicode(language);
+  return NS_OK;
+}
+
+NS_IMETHODIMP mozHunspell::GetProvidesPersonalDictionary(
+    bool* aProvidesPersonalDictionary) {
+  NS_ENSURE_ARG_POINTER(aProvidesPersonalDictionary);
+  *aProvidesPersonalDictionary = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP mozHunspell::GetProvidesWordUtils(bool* aProvidesWordUtils) {
+  NS_ENSURE_ARG_POINTER(aProvidesWordUtils);
+  *aProvidesWordUtils = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP mozHunspell::GetName(char16_t** aName) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP mozHunspell::GetCopyright(char16_t** aCopyright) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP mozHunspell::GetDictionaryList(char16_t*** aDictionaries,
+                                             uint32_t* aCount) {
+  if (!aDictionaries || !aCount) {
+    return NS_ERROR_NULL_POINTER;
+  }
+  nsTArray<nsCString> dictionaries;
+  GetDictionaryList(dictionaries);
+  char16_t** dicts = static_cast<char16_t**>(
+      moz_xmalloc(sizeof(char16_t*) * std::max<size_t>(dictionaries.Length(), 1)));
+  for (uint32_t i = 0; i < dictionaries.Length(); ++i) {
+    dicts[i] = ToNewUnicode(NS_ConvertUTF8toUTF16(dictionaries[i]));
+  }
+  *aDictionaries = dicts;
+  *aCount = dictionaries.Length();
+  return NS_OK;
+}
+
+NS_IMETHODIMP mozHunspell::Check(const char16_t* aWord, bool* aResult) {
+  NS_ENSURE_ARG_POINTER(aWord);
+  return Check(nsDependentString(aWord), aResult);
+}
+
+NS_IMETHODIMP mozHunspell::Suggest(const char16_t* aWord,
+                                   char16_t*** aSuggestions,
+                                   uint32_t* aSuggestionCount) {
+  NS_ENSURE_ARG_POINTER(aWord);
+  NS_ENSURE_ARG_POINTER(aSuggestions);
+  NS_ENSURE_ARG_POINTER(aSuggestionCount);
+  *aSuggestions = nullptr;
+  *aSuggestionCount = 0;
+  nsTArray<nsString> suggestions;
+  nsresult rv = Suggest(nsDependentString(aWord), suggestions);
+  NS_ENSURE_SUCCESS(rv, rv);
+  if (suggestions.IsEmpty()) {
+    return NS_OK;
+  }
+  *aSuggestions = static_cast<char16_t**>(
+      moz_xmalloc(sizeof(char16_t*) * suggestions.Length()));
+  for (uint32_t i = 0; i < suggestions.Length(); ++i) {
+    (*aSuggestions)[i] = ToNewUnicode(suggestions[i]);
+  }
+  *aSuggestionCount = suggestions.Length();
   return NS_OK;
 }

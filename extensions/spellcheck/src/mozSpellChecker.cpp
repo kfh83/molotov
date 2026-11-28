@@ -358,12 +358,12 @@ nsresult mozSpellChecker::GetDictionaryList(
   // For catching duplicates
   nsTHashSet<nsCString> dictionaries;
 
-  nsCOMArray<mozISpellCheckingEngine> spellCheckingEngines;
+  nsCOMArray<mozISpellCheckingEngine153> spellCheckingEngines;
   rv = GetEngineList(&spellCheckingEngines);
   NS_ENSURE_SUCCESS(rv, rv);
 
   for (int32_t i = 0; i < spellCheckingEngines.Count(); i++) {
-    nsCOMPtr<mozISpellCheckingEngine> engine = spellCheckingEngines[i];
+    nsCOMPtr<mozISpellCheckingEngine153> engine = spellCheckingEngines[i];
 
     nsTArray<nsCString> dictNames;
     engine->GetDictionaryList(dictNames);
@@ -417,7 +417,7 @@ nsresult mozSpellChecker::SetCurrentDictionary(const nsACString& aDictionary) {
   }
 
   nsresult rv;
-  nsCOMArray<mozISpellCheckingEngine> spellCheckingEngines;
+  nsCOMArray<mozISpellCheckingEngine153> spellCheckingEngines;
   rv = GetEngineList(&spellCheckingEngines);
   NS_ENSURE_SUCCESS(rv, rv);
 
@@ -468,7 +468,7 @@ RefPtr<GenericPromise> mozSpellChecker::SetCurrentDictionaries(
   }
 
   nsresult rv;
-  nsCOMArray<mozISpellCheckingEngine> spellCheckingEngines;
+  nsCOMArray<mozISpellCheckingEngine153> spellCheckingEngines;
   rv = GetEngineList(&spellCheckingEngines);
   if (NS_FAILED(rv)) {
     return GenericPromise::CreateAndReject(rv, __func__);
@@ -615,7 +615,7 @@ nsresult mozSpellChecker::GetCurrentBlockIndex(
 }
 
 nsresult mozSpellChecker::GetEngineList(
-    nsCOMArray<mozISpellCheckingEngine>* aSpellCheckingEngines) {
+    nsCOMArray<mozISpellCheckingEngine153>* aSpellCheckingEngines) {
   MOZ_ASSERT(!XRE_IsContentProcess());
 
   nsresult rv;
@@ -647,16 +647,16 @@ nsresult mozSpellChecker::GetEngineList(
 
     // Try to load spellchecker engine. Ignore errors silently
     // except for the last one (HunSpell).
-    nsCOMPtr<mozISpellCheckingEngine> engine =
-        do_GetService(contractId.get(), &rv);
+    nsCOMPtr<mozISpellCheckingEngine153> engine =
+        GetSpellCheckingEngine(contractId.get(), &rv);
     if (NS_SUCCEEDED(rv)) {
       aSpellCheckingEngines->AppendObject(engine);
     }
   }
 
   // Try to load HunSpell spellchecker engine.
-  nsCOMPtr<mozISpellCheckingEngine> engine =
-      do_GetService(DEFAULT_SPELL_CHECKER, &rv);
+  nsCOMPtr<mozISpellCheckingEngine153> engine =
+      GetSpellCheckingEngine(DEFAULT_SPELL_CHECKER, &rv);
   if (NS_FAILED(rv)) {
     // Fail if not succeeded to load HunSpell. Ignore errors
     // for external spellcheck engines.

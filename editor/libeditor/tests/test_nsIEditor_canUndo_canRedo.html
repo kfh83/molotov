@@ -43,12 +43,12 @@ SimpleTest.waitForFocus(() => {
     const editor = getEditor(editableElement);
     setValue(editableElement, "");
     is(
-      editor.canUndo,
+      editor.canUndo153,
       false,
       `Editor for ${selector} shouldn't have undo transaction at start`
     );
     is(
-      editor.canRedo,
+      editor.canRedo153,
       false,
       `Editor for ${selector} shouldn't have redo transaction at start`
     );
@@ -60,12 +60,12 @@ SimpleTest.waitForFocus(() => {
       `Editor for ${selector} should've handled inserting "b"`
     );
     is(
-      editor.canUndo,
+      editor.canUndo153,
       true,
       `Editor for ${selector} should have undo transaction after inserting "b"`
     );
     is(
-      editor.canRedo,
+      editor.canRedo153,
       false,
       `Editor for ${selector} shouldn't have redo transaction after inserting "b"`
     );
@@ -78,12 +78,12 @@ SimpleTest.waitForFocus(() => {
       `Editor for ${selector} should've handled inserting "a" before "b"`
     );
     is(
-      editor.canUndo,
+      editor.canUndo153,
       true,
       `Editor for ${selector} should have undo transaction after inserting text again`
     );
     is(
-      editor.canRedo,
+      editor.canRedo153,
       false,
       `Editor for ${selector} should have redo transaction after inserting text again`
     );
@@ -95,12 +95,12 @@ SimpleTest.waitForFocus(() => {
       `Editor for ${selector} should've undone inserting "a"`
     );
     is(
-      editor.canUndo,
+      editor.canUndo153,
       true,
       `Editor for ${selector} should have undo transaction for inserting "b" after undoing inserting "a"`
     );
     is(
-      editor.canRedo,
+      editor.canRedo153,
       true,
       `Editor for ${selector} should have redo transaction for inserting "b" after undoing inserting "a"`
     );
@@ -112,12 +112,12 @@ SimpleTest.waitForFocus(() => {
       `Editor for ${selector} should've undone inserting "b"`
     );
     is(
-      editor.canUndo,
+      editor.canUndo153,
       false,
       `Editor for ${selector} shouldn't have undo transaction after undoing all things`
     );
     is(
-      editor.canRedo,
+      editor.canRedo153,
       true,
       `Editor for ${selector} should have redo transaction after undoing all things`
     );
@@ -129,12 +129,12 @@ SimpleTest.waitForFocus(() => {
       `Editor for ${selector} should've redone inserting "b"`
     );
     is(
-      editor.canUndo,
+      editor.canUndo153,
       true,
       `Editor for ${selector} should have undo transaction after redoing inserted "a"`
     );
     is(
-      editor.canRedo,
+      editor.canRedo153,
       true,
       `Editor for ${selector} should have redo transaction after redoing inserted "a"`
     );
@@ -146,12 +146,12 @@ SimpleTest.waitForFocus(() => {
       `Editor for ${selector} should've redone inserting "b"`
     );
     is(
-      editor.canUndo,
+      editor.canUndo153,
       true,
       `Editor for ${selector} should have undo transaction after redoing all things`
     );
     is(
-      editor.canRedo,
+      editor.canRedo153,
       false,
       `Editor for ${selector} shouldn't have redo transaction for after redoing all things`
     );
@@ -164,12 +164,12 @@ SimpleTest.waitForFocus(() => {
       `Editor for ${selector} should've redone inserting "b"`
     );
     is(
-      editor.canUndo,
+      editor.canUndo153,
       true,
       `Editor for ${selector} should have undo transaction after inserting another undoing once`
     );
     is(
-      editor.canRedo,
+      editor.canRedo153,
       false,
       `Editor for ${selector} shouldn't have redo transaction after inserting another undoing once`
     );

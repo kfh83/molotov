@@ -17,7 +17,7 @@ addAccessibleTask(
   `,
   async function (browser, accDoc) {
     let link = findAccessibleChildByID(accDoc, "link");
-    is(link.role, ROLE_TEXT, "Checking role of anchor element without href");
+    is(link.role153, ROLE_TEXT, "Checking role of anchor element without href");
 
     let onHideAndShow = waitForEvents({
       expected: [
@@ -32,7 +32,7 @@ addAccessibleTask(
     await onHideAndShow;
 
     link = findAccessibleChildByID(accDoc, "link");
-    is(link.role, ROLE_LINK, "Checking role of anchor element with href");
+    is(link.role153, ROLE_LINK, "Checking role of anchor element with href");
 
     onHideAndShow = waitForEvents({
       expected: [
@@ -46,7 +46,7 @@ addAccessibleTask(
     });
     await onHideAndShow;
     link = findAccessibleChildByID(accDoc, "link");
-    is(link.role, ROLE_TEXT, "Checking role of anchor element without href");
+    is(link.role153, ROLE_TEXT, "Checking role of anchor element without href");
   },
   {
     chrome: true,
@@ -68,7 +68,7 @@ addAccessibleTask(
   async function (browser, accDoc) {
     let link = findAccessibleChildByID(accDoc, "link");
     is(
-      link.role,
+      link.role153,
       ROLE_TEXT,
       "Checking role of anchor element without click listener"
     );
@@ -89,7 +89,7 @@ addAccessibleTask(
 
     link = findAccessibleChildByID(accDoc, "link");
     is(
-      link.role,
+      link.role153,
       ROLE_LINK,
       "Checking role of anchor element with click listener"
     );
@@ -116,7 +116,7 @@ addAccessibleTask(
 `,
   async function (browser, accDoc) {
     let link = findAccessibleChildByID(accDoc, "link");
-    is(link.role, ROLE_TEXT, "Checking role of area element without href");
+    is(link.role153, ROLE_TEXT, "Checking role of area element without href");
 
     let img = findAccessibleChildByID(accDoc, "img");
     let onHideAndShow = waitForEvents({
@@ -132,7 +132,7 @@ addAccessibleTask(
     await onHideAndShow;
 
     link = findAccessibleChildByID(accDoc, "link");
-    is(link.role, ROLE_LINK, "Checking role of area element with href");
+    is(link.role153, ROLE_LINK, "Checking role of area element with href");
 
     img = findAccessibleChildByID(accDoc, "img");
     onHideAndShow = waitForEvents({
@@ -147,7 +147,7 @@ addAccessibleTask(
     });
     await onHideAndShow;
     link = findAccessibleChildByID(accDoc, "link");
-    is(link.role, ROLE_TEXT, "Checking role of area element without href");
+    is(link.role153, ROLE_TEXT, "Checking role of area element without href");
   },
   {
     chrome: true,
@@ -172,7 +172,7 @@ addAccessibleTask(
   async function (browser, accDoc) {
     let link = findAccessibleChildByID(accDoc, "link");
     is(
-      link.role,
+      link.role153,
       ROLE_TEXT,
       "Checking role of area element without click listener"
     );
@@ -194,7 +194,7 @@ addAccessibleTask(
 
     link = findAccessibleChildByID(accDoc, "link");
     is(
-      link.role,
+      link.role153,
       ROLE_LINK,
       "Checking role of area element with click listener"
     );

@@ -69,20 +69,20 @@ loader.lazyGetter(
 );
 
 const RELATIONS_TO_IGNORE = new Set([
-  Ci.nsIAccessibleRelation.RELATION_CONTAINING_APPLICATION,
-  Ci.nsIAccessibleRelation.RELATION_CONTAINING_TAB_PANE,
-  Ci.nsIAccessibleRelation.RELATION_CONTAINING_WINDOW,
-  Ci.nsIAccessibleRelation.RELATION_PARENT_WINDOW_OF,
-  Ci.nsIAccessibleRelation.RELATION_SUBWINDOW_OF,
+  Ci.nsIAccessibleRelation153.RELATION_CONTAINING_APPLICATION,
+  Ci.nsIAccessibleRelation153.RELATION_CONTAINING_TAB_PANE,
+  Ci.nsIAccessibleRelation153.RELATION_CONTAINING_WINDOW,
+  Ci.nsIAccessibleRelation153.RELATION_PARENT_WINDOW_OF,
+  Ci.nsIAccessibleRelation153.RELATION_SUBWINDOW_OF,
 ]);
 
-const nsIAccessibleRole = Ci.nsIAccessibleRole;
+const nsIAccessibleRole = Ci.nsIAccessibleRole153;
 const TEXT_ROLES = new Set([
   nsIAccessibleRole.ROLE_TEXT_LEAF,
   nsIAccessibleRole.ROLE_STATICTEXT,
 ]);
 
-const STATE_DEFUNCT = Ci.nsIAccessibleStates.EXT_STATE_DEFUNCT;
+const STATE_DEFUNCT = Ci.nsIAccessibleStates153.EXT_STATE_DEFUNCT;
 const CSS_TEXT_SELECTOR = "#text";
 
 /**
@@ -152,14 +152,14 @@ function getSnapshot(acc, a11yService, targetActor) {
     // Ignore children from different documents when we have targets for every documents.
     if (
       targetActor.ignoreSubFrames &&
-      child.DOMNode.ownerDocument !== targetActor.contentDocument
+      child.DOMNode153.ownerDocument !== targetActor.contentDocument
     ) {
       continue;
     }
     children.push(getSnapshot(child, a11yService, targetActor));
   }
 
-  const { nodeType, nodeCssSelector } = getNodeDescription(acc.DOMNode);
+  const { nodeType, nodeCssSelector } = getNodeDescription(acc.DOMNode153);
   const snapshot = {
     name: acc.name,
     role: getStringRole(acc, a11yService),
@@ -176,12 +176,12 @@ function getSnapshot(acc, a11yService, targetActor) {
     attributes,
   };
   const useChildTargetToFetchChildren =
-    acc.role === Ci.nsIAccessibleRole.ROLE_INTERNAL_FRAME &&
-    isFrameWithChildTarget(targetActor, acc.DOMNode);
+    acc.role153 === Ci.nsIAccessibleRole153.ROLE_INTERNAL_FRAME &&
+    isFrameWithChildTarget(targetActor, acc.DOMNode153);
   if (useChildTargetToFetchChildren) {
     snapshot.useChildTargetToFetchChildren = useChildTargetToFetchChildren;
     snapshot.childCount = 1;
-    snapshot.contentDOMReference = lazy.ContentDOMReference.get(acc.DOMNode);
+    snapshot.contentDOMReference = lazy.ContentDOMReference.get(acc.DOMNode153);
   }
 
   return snapshot;
@@ -204,7 +204,7 @@ function getStringRole(acc, a11yService) {
   let role = acc.computedARIARole;
   if (!role) {
     // We couldn't map to an ARIA role, so use a Gecko role string.
-    role = a11yService.getStringRole(acc.role);
+    role = a11yService.getStringRole153(acc.role153);
   }
   return role;
 }
@@ -302,7 +302,7 @@ class AccessibleActor extends Actor {
     if (this.isDefunct) {
       return 0;
     }
-    return this.rawAccessible.DOMNode ? this.rawAccessible.DOMNode.nodeType : 0;
+    return this.rawAccessible.DOMNode153 ? this.rawAccessible.DOMNode153.nodeType : 0;
   }
 
   get parentAcc() {
@@ -477,10 +477,10 @@ class AccessibleActor extends Actor {
     }
 
     return (
-      this.rawAccessible.role === Ci.nsIAccessibleRole.ROLE_INTERNAL_FRAME &&
+      this.rawAccessible.role153 === Ci.nsIAccessibleRole153.ROLE_INTERNAL_FRAME &&
       isFrameWithChildTarget(
         this.walker.targetActor,
-        this.rawAccessible.DOMNode
+        this.rawAccessible.DOMNode153
       )
     );
   }
@@ -521,7 +521,7 @@ class AccessibleActor extends Actor {
   _isValidTextLeaf(rawAccessible) {
     return (
       !isDefunct(rawAccessible) &&
-      TEXT_ROLES.has(rawAccessible.role) &&
+      TEXT_ROLES.has(rawAccessible.role153) &&
       rawAccessible.name &&
       !!rawAccessible.name.trim().length
     );

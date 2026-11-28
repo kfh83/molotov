@@ -17,7 +17,7 @@ addAccessibleTask(``, async function (browser) {
   info("Showing alert");
   let shown = waitForEvent(
     EVENT_SHOW,
-    evt => evt.accessible.role == ROLE_INTERNAL_FRAME
+    evt => evt.accessible.role153 == ROLE_INTERNAL_FRAME
   );
   // Let's make sure the dialog content gets focus.
   // On macOS, we unfortunately focus the label. We focus the OK button on
@@ -26,7 +26,7 @@ addAccessibleTask(``, async function (browser) {
   let expectedRole =
     AppConstants.platform == "macosx" ? ROLE_LABEL : ROLE_PUSHBUTTON;
   let focused = waitForEvent(EVENT_FOCUS, evt => {
-    return evt.accessible.role == expectedRole;
+    return evt.accessible.role153 == expectedRole;
   });
   await invokeContentTask(browser, [], () => {
     // Use setTimeout to avoid blocking the return of the content task
@@ -36,13 +36,13 @@ addAccessibleTask(``, async function (browser) {
   const frame = (await shown).accessible;
   const focusedEl = (await focused).accessible;
   ok(true, "Dialog shown and something got focused");
-  let dialog = getAccessible(focusedEl.DOMNode.ownerDocument);
+  let dialog = getAccessible(focusedEl.DOMNode153.ownerDocument);
   testRole(dialog, ROLE_DIALOG);
-  let infoBody = focusedEl.DOMNode.ownerDocument.getElementById("infoBody");
+  let infoBody = focusedEl.DOMNode153.ownerDocument.getElementById("infoBody");
   testRelation(dialog, RELATION_DESCRIBED_BY, infoBody);
   testDescr(dialog, "test  ");
   info("Dismissing alert");
   let hidden = waitForEvent(EVENT_HIDE, frame);
-  EventUtils.synthesizeKey("KEY_Escape", {}, frame.DOMNode.contentWindow);
+  EventUtils.synthesizeKey("KEY_Escape", {}, frame.DOMNode153.contentWindow);
   await hidden;
 });

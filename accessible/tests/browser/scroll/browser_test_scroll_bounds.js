@@ -341,7 +341,7 @@ addAccessibleTask(
   async function (browser, docAcc) {
     const fixed = findAccessibleChildByID(docAcc, "fixed");
     ok(fixed, "fixed is accessible");
-    isnot(fixed.role, ROLE_TABLE, "fixed doesn't have ROLE_TABLE");
+    isnot(fixed.role153, ROLE_TABLE, "fixed doesn't have ROLE_TABLE");
     ok(!findAccessibleChildByID(docAcc, "mutate"), "mutate inaccessible");
     info("Setting position: fixed on mutate");
     let shown = waitForEvent(EVENT_SHOW, "mutate");

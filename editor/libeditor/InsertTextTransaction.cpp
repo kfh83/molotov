@@ -159,7 +159,7 @@ NS_IMETHODIMP InsertTextTransaction::Merge(nsITransaction* aOtherTransaction,
   *aDidMerge = false;
 
   RefPtr<EditTransactionBase> otherTransactionBase =
-      aOtherTransaction->GetAsEditTransactionBase();
+      ToEditTransactionBase(aOtherTransaction);
   if (!otherTransactionBase) {
     MOZ_LOG(
         GetLogModule(), LogLevel::Debug,

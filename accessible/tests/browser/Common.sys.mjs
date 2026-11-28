@@ -24,9 +24,7 @@ export const CommonUtils = {
    */
   get accService() {
     if (!this._accService) {
-      this._accService = Cc["@mozilla.org/accessibilityService;1"].getService(
-        Ci.nsIAccessibilityService
-      );
+      this._accService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
     }
 
     return this._accService;
@@ -177,7 +175,7 @@ export const CommonUtils = {
    * Convert role to human readable string.
    */
   roleToString(role) {
-    return this.accService.getStringRole(role);
+    return this.accService.getStringRole153(role);
   },
 
   /**
@@ -204,9 +202,9 @@ export const CommonUtils = {
   normalizeAccTreeObj(obj) {
     const key = Object.keys(obj)[0];
     const roleName = `ROLE_${key}`;
-    if (roleName in Ci.nsIAccessibleRole) {
+    if (roleName in Ci.nsIAccessibleRole153) {
       return {
-        role: Ci.nsIAccessibleRole[roleName],
+        role: Ci.nsIAccessibleRole153[roleName],
         children: obj[key],
       };
     }
@@ -255,9 +253,9 @@ export const CommonUtils = {
             msg += `DOM node id: ${domID}, `;
           }
         } else {
-          msg += `${this.getNodePrettyName(acc.DOMNode)}, `;
+          msg += `${this.getNodePrettyName(acc.DOMNode153)}, `;
         }
-        msg += `role: ${this.roleToString(acc.role)}`;
+        msg += `role: ${this.roleToString(acc.role153)}`;
         if (acc.name) {
           msg += `, name: "${this.shortenString(acc.name)}"`;
         }
@@ -315,7 +313,7 @@ export const CommonUtils = {
     let elm = null;
     if (accOrElmOrID instanceof Ci.nsIAccessible) {
       try {
-        elm = accOrElmOrID.DOMNode;
+        elm = accOrElmOrID.DOMNode153;
       } catch (e) {}
     } else if (Node.isInstance(accOrElmOrID)) {
       elm = accOrElmOrID;
@@ -334,7 +332,7 @@ export const CommonUtils = {
     let acc = accOrElmOrID instanceof Ci.nsIAccessible ? accOrElmOrID : null;
     if (!acc) {
       try {
-        acc = this.accService.getAccessibleFor(elm);
+        acc = this.accService.getAccessibleFor153(elm);
       } catch (e) {}
 
       if (!acc) {
@@ -392,7 +390,7 @@ export const CommonUtils = {
     }
 
     if (accOrNodeOrID instanceof Ci.nsIAccessible) {
-      return accOrNodeOrID.DOMNode;
+      return accOrNodeOrID.DOMNode153;
     }
 
     const node = doc.getElementById(accOrNodeOrID);

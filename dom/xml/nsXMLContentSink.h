@@ -37,7 +37,8 @@ enum XMLContentSinkState {
 class nsXMLContentSink : public nsContentSink,
                          public nsIXMLContentSink,
                          public nsITransformObserver,
-                         public nsIExpatSink {
+                         public nsIExpatSink,
+                         public nsIExpatSink153 {
  public:
   nsXMLContentSink();
 
@@ -49,7 +50,10 @@ class nsXMLContentSink : public nsContentSink,
 
   NS_DECL_CYCLE_COLLECTION_CLASS_INHERITED(nsXMLContentSink, nsContentSink)
 
-  NS_DECL_NSIEXPATSINK
+  NS_DECL_NSIEXPATSINK153
+  NS_IMETHOD HandleStartElement(const char16_t* aName, const char16_t** aAtts,
+                                uint32_t aAttsCount,
+                                uint32_t aLineNumber) override;
 
   // nsIContentSink
   NS_IMETHOD WillParse(void) override;

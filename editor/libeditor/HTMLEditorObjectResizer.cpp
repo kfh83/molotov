@@ -256,7 +256,7 @@ nsresult HTMLEditor::SetAllResizersPosition() {
   return NS_OK;
 }
 
-nsresult HTMLEditor::RefreshResizers() {
+NS_IMETHODIMP HTMLEditor::RefreshResizers() {
   AutoEditActionDataSetter editActionData(*this, EditAction::eNotEditing);
   if (NS_WARN_IF(!editActionData.CanHandle())) {
     return NS_ERROR_NOT_INITIALIZED;

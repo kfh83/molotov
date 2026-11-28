@@ -248,7 +248,7 @@ nsresult TextEditor::InitEditorContentAndSelection() {
   return NS_OK;
 }
 
-nsresult TextEditor::PostCreate() {
+NS_IMETHODIMP TextEditor::PostCreate() {
   MOZ_LOG(gTextEditorLog, LogLevel::Info,
           ("%p: PostCreate(), mDidPostCreate=%s", this,
            TrueOrFalse(mDidPostCreate)));

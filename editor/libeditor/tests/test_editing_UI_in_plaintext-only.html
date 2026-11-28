@@ -72,9 +72,9 @@ function getHTMLEditor() {
   const Ci = SpecialPowers.Ci;
   const editingSession = SpecialPowers.wrap(window).docShell.editingSession;
   return editingSession.getEditorForWindow(window)
-    .QueryInterface(Ci.nsIHTMLAbsPosEditor)
-    .QueryInterface(Ci.nsIHTMLInlineTableEditor)
-    .QueryInterface(Ci.nsIHTMLObjectResizer);
+    .QueryInterface(Ci.nsIHTMLAbsPosEditor153)
+    .QueryInterface(Ci.nsIHTMLInlineTableEditor153)
+    .QueryInterface(Ci.nsIHTMLObjectResizer153);
 }
 </script>
 </head>

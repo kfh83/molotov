@@ -22,7 +22,7 @@ SimpleTest.waitForFocus(() => {
     SpecialPowers.Ci.nsISelectionController.SELECTION_FIND
   );
   const editActionListener = {
-    QueryInterface: SpecialPowers.ChromeUtils.generateQI(["nsIEditActionListener"]),
+    QueryInterface: SpecialPowers.ChromeUtils.generateQI(["nsIEditActionListener153"]),
     WillDeleteText: () => {},
     DidInsertText: () => {},
     WillDeleteRanges: () => {},
@@ -33,7 +33,7 @@ SimpleTest.waitForFocus(() => {
     editor.rootElement.firstChild, 1
   );
   try {
-    editor.addEditActionListener(editActionListener);
+    editor.addEditActionListener153(editActionListener);
     // Start composition at end of <input>
     editor.selection.collapse(editor.rootElement.firstChild, "abc".length);
     synthesizeCompositionChange({
@@ -53,7 +53,7 @@ SimpleTest.waitForFocus(() => {
     });
     ok(true, "Should not crash");
   } finally {
-    editor.removeEditActionListener(editActionListener);
+    editor.removeEditActionListener153(editActionListener);
     SimpleTest.finish();
   }
 });

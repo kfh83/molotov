@@ -4575,7 +4575,7 @@ async function runIMEStateUpdateTests() {
   // run IMEStateManager::UpdateIMEState to disable IME
   notifications = [];
   const editor = getHTMLEditor(window);
-  editor.flags |= Ci.nsIEditor.eEditorReadonlyMask;
+  editor.flags |= Ci.nsIEditor153.eEditorReadonlyMask;
   await new Promise(resolve => requestAnimationFrame(() =>
     requestAnimationFrame(resolve)
   )); // wait for flush pending notification even if handled asynchronously.
@@ -4599,7 +4599,7 @@ async function runIMEStateUpdateTests() {
 
   // run IMEStateManager::UpdateIMEState to enable IME
   notifications = [];
-  editor.flags &= ~Ci.nsIEditor.eEditorReadonlyMask;
+  editor.flags &= ~Ci.nsIEditor153.eEditorReadonlyMask;
   await new Promise(resolve => requestAnimationFrame(() =>
     requestAnimationFrame(resolve)
   )); // wait for flush pending notification even if handled asynchronously.

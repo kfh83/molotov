@@ -16,9 +16,7 @@ add_task(async function () {
   });
 
   (function () {
-    let accService = Cc["@mozilla.org/accessibilityService;1"].getService(
-      Ci.nsIAccessibilityService
-    );
+    let accService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
     ok(accService, "Service initialized");
   })();
 

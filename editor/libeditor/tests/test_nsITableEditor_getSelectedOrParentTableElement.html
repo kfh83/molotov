@@ -22,7 +22,7 @@ SimpleTest.waitForFocus(function() {
   selection.collapse(editor, 0);
   let tagNameWrapper = {};
   let countWrapper = {};
-  let cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement(tagNameWrapper, countWrapper));
+  let cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement153(tagNameWrapper, countWrapper));
   is(cell, null,
      "nsITableEditor.getSelectedOrParentTableElement() should return null if Selection does not select cells nor in <table>");
   is(tagNameWrapper.value, "",
@@ -48,7 +48,7 @@ SimpleTest.waitForFocus(function() {
 
   let tr = document.getElementById("r1");
   selection.setBaseAndExtent(tr, 0, tr, 1);
-  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement(tagNameWrapper, countWrapper));
+  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement153(tagNameWrapper, countWrapper));
   is(cell, document.getElementById("c1-1"),
      "#1-1 nsITableEditor.getSelectedOrParentTableElement() should return the first cell element in the first row");
   is(tagNameWrapper.value, "td",
@@ -58,7 +58,7 @@ SimpleTest.waitForFocus(function() {
 
   tr = document.getElementById("r1");
   selection.setBaseAndExtent(tr, 3, tr, 4);
-  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement(tagNameWrapper, countWrapper));
+  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement153(tagNameWrapper, countWrapper));
   is(cell, document.getElementById("c1-4"),
      "#1-4 nsITableEditor.getSelectedOrParentTableElement() should return the last cell element whose colspan and rowspan are 2 in the first row");
   is(tagNameWrapper.value, "td",
@@ -68,7 +68,7 @@ SimpleTest.waitForFocus(function() {
 
   tr = document.getElementById("r2");
   selection.setBaseAndExtent(tr, 0, tr, 1);
-  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement(tagNameWrapper, countWrapper));
+  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement153(tagNameWrapper, countWrapper));
   is(cell, document.getElementById("c2-1"),
      "#2-1 nsITableEditor.getSelectedOrParentTableElement() should return the first cell element in the second row");
   is(tagNameWrapper.value, "td",
@@ -78,7 +78,7 @@ SimpleTest.waitForFocus(function() {
 
   tr = document.getElementById("r7");
   selection.setBaseAndExtent(tr, 0, tr, 1);
-  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement(tagNameWrapper, countWrapper));
+  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement153(tagNameWrapper, countWrapper));
   is(cell, document.getElementById("c7-2"),
      "#7-2 nsITableEditor.getSelectedOrParentTableElement() should return the second cell element in the last row");
   is(tagNameWrapper.value, "td",
@@ -93,7 +93,7 @@ SimpleTest.waitForFocus(function() {
   range = document.createRange();
   range.selectNode(document.getElementById("c2-3"));
   selection.addRange(range);
-  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement(tagNameWrapper, countWrapper));
+  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement153(tagNameWrapper, countWrapper));
   is(cell, document.getElementById("c2-2"),
      "#2-2 nsITableEditor.getSelectedOrParentTableElement() should return the second cell element in the second row");
   is(tagNameWrapper.value, "td",
@@ -108,7 +108,7 @@ SimpleTest.waitForFocus(function() {
   range = document.createRange();
   range.selectNode(document.getElementById("c5-2"));
   selection.addRange(range);
-  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement(tagNameWrapper, countWrapper));
+  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement153(tagNameWrapper, countWrapper));
   is(cell, document.getElementById("c3-4"),
      "#3-4 nsITableEditor.getSelectedOrParentTableElement() should return the last cell element in the third row");
   is(tagNameWrapper.value, "td",
@@ -126,7 +126,7 @@ SimpleTest.waitForFocus(function() {
   range.setStart(cell.firstChild, 1);
   range.setEnd(cell.firstChild, 2);
   selection.addRange(range);
-  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement(tagNameWrapper, countWrapper));
+  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement153(tagNameWrapper, countWrapper));
   is(cell, document.getElementById("c2-1-1"),
      "#2-1-1 nsITableEditor.getSelectedOrParentTableElement() should return the cell which contains the last selection range if first selection range does not select a cell");
   is(tagNameWrapper.value, "td",
@@ -136,7 +136,7 @@ SimpleTest.waitForFocus(function() {
 
   tr = document.getElementById("r2-2");
   selection.setBaseAndExtent(tr, 0, tr, 1);
-  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement(tagNameWrapper, countWrapper));
+  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement153(tagNameWrapper, countWrapper));
   is(cell, document.getElementById("c2-2-1"),
      "#2-2-1 nsITableEditor.getSelectedOrParentTableElement() should return the first cell element in the first row of nested <table>");
   is(tagNameWrapper.value, "td",
@@ -146,7 +146,7 @@ SimpleTest.waitForFocus(function() {
 
   cell = document.getElementById("c2-1-2");
   selection.setBaseAndExtent(cell.firstChild, 0, cell.firstChild, 0);
-  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement(tagNameWrapper, countWrapper));
+  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement153(tagNameWrapper, countWrapper));
   is(cell, document.getElementById("c2-1-2"),
      "#2-1-2 nsITableEditor.getSelectedOrParentTableElement() should return the first cell element in the first row of nested <table>");
   is(tagNameWrapper.value, "td",
@@ -159,7 +159,7 @@ SimpleTest.waitForFocus(function() {
   range = document.createRange();
   range.selectNode(table);
   selection.addRange(range);
-  table = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement(tagNameWrapper, countWrapper));
+  table = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement153(tagNameWrapper, countWrapper));
   is(table, document.getElementById("table2"),
      "nsITableEditor.getSelectedOrParentTableElement() should return a <table> element which is selected");
   is(tagNameWrapper.value, "table",
@@ -174,7 +174,7 @@ SimpleTest.waitForFocus(function() {
   range = document.createRange();
   range.selectNode(document.getElementById("r2-2"));
   selection.addRange(range);
-  table = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement(tagNameWrapper, countWrapper));
+  table = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement153(tagNameWrapper, countWrapper));
   is(table, document.getElementById("r2-2"),
      "nsITableEditor.getSelectedOrParentTableElement() should return a <tr> element which is selected by the last selection range");
   is(tagNameWrapper.value, "tr",
@@ -189,7 +189,7 @@ SimpleTest.waitForFocus(function() {
   range = document.createRange();
   range.selectNode(document.getElementById("c5-5"));
   selection.addRange(range);
-  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement(tagNameWrapper, countWrapper));
+  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement153(tagNameWrapper, countWrapper));
   is(cell, document.getElementById("c5-5"),
      "#5-5 nsITableEditor.getSelectedOrParentTableElement() should return the cell selected by the last range when first range selects <tr>");
   is(tagNameWrapper.value, "td",
@@ -204,7 +204,7 @@ SimpleTest.waitForFocus(function() {
   range = document.createRange();
   range.selectNode(document.getElementById("c5-2"));
   selection.addRange(range);
-  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement(tagNameWrapper, countWrapper));
+  cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement153(tagNameWrapper, countWrapper));
   is(cell, null,
      "#5-5 nsITableEditor.getSelectedOrParentTableElement() should return null if the last range selects <th> when first range selects <tr>");
   is(tagNameWrapper.value, "",
@@ -217,7 +217,7 @@ SimpleTest.waitForFocus(function() {
   //     selection ranges, throwing an exception.  This inconsistency is odd.
   selection.removeAllRanges();
   try {
-    cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement(tagNameWrapper, countWrapper));
+    cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement153(tagNameWrapper, countWrapper));
     ok(false, "nsITableEditor.getSelectedOrParentTableElement() should throw an exception if there is no selection ranges");
   } catch (e) {
     ok(true, "nsITableEditor.getSelectedOrParentTableElement() should throw an exception if there is no selection ranges");
@@ -226,7 +226,7 @@ SimpleTest.waitForFocus(function() {
   tr = document.getElementById("r6");
   selection.setBaseAndExtent(tr, 0, tr, 1);
   try {
-    cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement());
+    cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement153());
     ok(false, "nsITableEditor.getSelectedOrParentTableElement() should throw an exception if it does not have argument");
   } catch (e) {
     ok(true, "nsITableEditor.getSelectedOrParentTableElement() should throw an exception if it does not have argument");
@@ -235,7 +235,7 @@ SimpleTest.waitForFocus(function() {
   tr = document.getElementById("r6");
   selection.setBaseAndExtent(tr, 0, tr, 1);
   try {
-    cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement(null));
+    cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement153(null));
     ok(false, "nsITableEditor.getSelectedOrParentTableElement() should throw an exception if its argument is only one null");
   } catch (e) {
     ok(true, "nsITableEditor.getSelectedOrParentTableElement() should throw an exception if its argument is only one null");
@@ -244,7 +244,7 @@ SimpleTest.waitForFocus(function() {
   tr = document.getElementById("r6");
   selection.setBaseAndExtent(tr, 0, tr, 1);
   try {
-    cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement(null, null));
+    cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement153(null, null));
     ok(false, "nsITableEditor.getSelectedOrParentTableElement() should throw an exception if its arguments are all null");
   } catch (e) {
     ok(true, "nsITableEditor.getSelectedOrParentTableElement() should throw an exception if its arguments are all null");
@@ -253,7 +253,7 @@ SimpleTest.waitForFocus(function() {
   tr = document.getElementById("r6");
   selection.setBaseAndExtent(tr, 0, tr, 1);
   try {
-    cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement(tagNameWrapper, null));
+    cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement153(tagNameWrapper, null));
     ok(false, "nsITableEditor.getSelectedOrParentTableElement() should throw an exception if its count argument is null");
   } catch (e) {
     ok(true, "nsITableEditor.getSelectedOrParentTableElement() should throw an exception if its count argument is null");
@@ -262,7 +262,7 @@ SimpleTest.waitForFocus(function() {
   tr = document.getElementById("r6");
   selection.setBaseAndExtent(tr, 0, tr, 1);
   try {
-    cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement(null, countWrapper));
+    cell = SpecialPowers.unwrap(getTableEditor().getSelectedOrParentTableElement153(null, countWrapper));
     ok(false, "nsITableEditor.getSelectedOrParentTableElement() should throw an exception if its tag name argument is null");
   } catch (e) {
     ok(true, "nsITableEditor.getSelectedOrParentTableElement() should throw an exception if its tag name argument is null");
@@ -274,7 +274,7 @@ SimpleTest.waitForFocus(function() {
 function getTableEditor() {
   var Ci = SpecialPowers.Ci;
   var editingSession = SpecialPowers.wrap(window).docShell.editingSession;
-  return editingSession.getEditorForWindow(window).QueryInterface(Ci.nsITableEditor);
+  return editingSession.getEditorForWindow(window).QueryInterface(Ci.nsITableEditor153);
 }
 
 </script>

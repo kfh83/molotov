@@ -7,7 +7,8 @@
 
 #include "nsIAccessible.h"
 
-class nsIAccessible;
+class nsIDOMNode;
+class nsINode;
 
 namespace mozilla {
 namespace a11y {
@@ -19,7 +20,7 @@ class LocalAccessible;
  * XPCOM nsIAccessible interface implementation, used by xpcAccessibleGeneric
  * class.
  */
-class xpcAccessible : public nsIAccessible {
+class xpcAccessible : public nsIAccessible, public nsIAccessible153 {
  public:
   xpcAccessible(const xpcAccessible&) = delete;
   xpcAccessible& operator=(const xpcAccessible&) = delete;
@@ -37,13 +38,16 @@ class xpcAccessible : public nsIAccessible {
 
   NS_IMETHOD GetUniqueID(int64_t* aUniqueID) final;
   NS_IMETHOD GetDOMNode(nsINode** aDOMNode) final;
+  NS_IMETHOD GetDOMNode(nsIDOMNode** aDOMNode) final;
   NS_IMETHOD GetId(nsAString& aID) final;
   NS_IMETHOD GetDocument(nsIAccessibleDocument** aDocument) final;
   NS_IMETHOD GetRootDocument(nsIAccessibleDocument** aRootDocument) final;
 
   NS_IMETHOD GetRole(uint32_t* aRole) final;
+  NS_IMETHOD GetRole153(uint32_t* aRole) final;
   NS_IMETHOD GetState(uint32_t* aState, uint32_t* aExtraState) final;
 
+  NS_IMETHOD GetHelp(nsAString& aHelp) final;
   NS_IMETHOD GetDescription(nsAString& aDescription) final;
   NS_IMETHOD GetName(nsAString& aName) final;
   NS_IMETHOD GetLanguage(nsAString& aLanguage) final;
@@ -103,6 +107,14 @@ class xpcAccessible : public nsIAccessible {
   LocalAccessible* Intl();
   Accessible* IntlGeneric();
 };
+
+/**
+ * Return the internal accessible of an nsIAccessible; every nsIAccessible is
+ * an xpcAccessible (builtinclass).
+ */
+inline Accessible* GenericFromXPC(nsIAccessible* aAccessible) {
+  return static_cast<xpcAccessible*>(aAccessible)->ToInternalGeneric();
+}
 
 }  // namespace a11y
 }  // namespace mozilla

@@ -37,7 +37,7 @@ const NS_ERROR_NOT_IN_TREE = 0x80780026;
  */
 const HeadersTraversalRule = {
   match(acc) {
-    return acc.role == ROLE_HEADING ? FILTER_MATCH : FILTER_IGNORE;
+    return acc.role153 == ROLE_HEADING ? FILTER_MATCH : FILTER_IGNORE;
   },
 
   QueryInterface: ChromeUtils.generateQI([nsIAccessibleTraversalRule]),
@@ -58,7 +58,7 @@ const ObjectTraversalRule = {
     }
 
     let rv = FILTER_IGNORE;
-    let role = acc.role;
+    let role = acc.role153;
     if (
       hasState(acc, STATE_FOCUSABLE) &&
       role != ROLE_DOCUMENT &&

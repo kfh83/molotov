@@ -299,7 +299,7 @@ NS_IMETHODIMP CompositionTransaction::Merge(nsITransaction* aOtherTransaction,
   }
 
   RefPtr<EditTransactionBase> otherTransactionBase =
-      aOtherTransaction->GetAsEditTransactionBase();
+      ToEditTransactionBase(aOtherTransaction);
   if (!otherTransactionBase) {
     MOZ_LOG(GetLogModule(), LogLevel::Debug,
             ("%p CompositionTransaction::%s returned false due to not edit "

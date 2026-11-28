@@ -38,6 +38,11 @@ class xpcAccessibleGeneric : public xpcAccessible,
   NS_DECL_ISUPPORTS
 
   // nsIAccessible
+  Accessible* ToInternalAccessible() const final {
+    return mIntl ? mIntl->AsLocal() : nullptr;
+  }
+
+  // nsIAccessible153
   LocalAccessible* ToInternalAccessible() final;
   Accessible* ToInternalGeneric() final { return mIntl; }
 

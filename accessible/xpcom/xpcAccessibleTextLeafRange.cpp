@@ -25,7 +25,7 @@ xpcAccessibleTextLeafPoint::xpcAccessibleTextLeafPoint(
   // and adjust the accessible to the appropriate leaf. These
   // might differ from the given constructor arguments.
   if (aAccessible) {
-    TextLeafPoint point(aAccessible->ToInternalGeneric(), aOffset);
+    TextLeafPoint point(GenericFromXPC(aAccessible), aOffset);
     mAccessible = ToXPC(point.mAcc);
     mOffset = point.mOffset;
   }
@@ -74,7 +74,7 @@ NS_IMETHODIMP xpcAccessibleTextLeafPoint::FindBoundary(
 
 TextLeafPoint xpcAccessibleTextLeafPoint::ToPoint() {
   if (mAccessible) {
-    return TextLeafPoint(mAccessible->ToInternalGeneric(), mOffset);
+    return TextLeafPoint(GenericFromXPC(mAccessible), mOffset);
   }
 
   return TextLeafPoint();

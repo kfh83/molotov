@@ -6,15 +6,13 @@
 
 add_task(async function () {
   let docLoaded = waitForEvent(
-    Ci.nsIAccessibleEvent.EVENT_DOCUMENT_LOAD_COMPLETE,
+    Ci.nsIAccessibleEvent153.EVENT_DOCUMENT_LOAD_COMPLETE,
     "body"
   );
   const [a11yInitObserver, a11yInit] = initAccService();
   await a11yInitObserver;
 
-  let accService = Cc["@mozilla.org/accessibilityService;1"].getService(
-    Ci.nsIAccessibilityService
-  );
+  let accService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
   ok(accService, "Service initialized");
   await a11yInit;
 

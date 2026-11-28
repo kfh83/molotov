@@ -39,9 +39,9 @@ add_task(async function testDocumentCreation() {
     await SpecialPowers.spawn(browser, [], async () => {
       let accServiceContent = Cc[
         "@mozilla.org/accessibilityService;1"
-      ].getService(Ci.nsIAccessibilityService);
+      ].getService(Ci.nsIAccessibilityService153);
       Assert.ok(
-        !!accServiceContent.getAccessibleFromCache(content.document),
+        !!accServiceContent.getAccessibleFromCache153(content.document),
         "Document accessible is in cache."
       );
     });

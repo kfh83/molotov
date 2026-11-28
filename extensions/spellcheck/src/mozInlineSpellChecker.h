@@ -143,6 +143,7 @@ class mozInlineSpellStatus {
 };
 
 class mozInlineSpellChecker final : public nsIInlineSpellChecker,
+                                    public nsIInlineSpellChecker153,
                                     public nsIDOMEventListener153,
                                     public nsSupportsWeakReference {
  private:
@@ -206,7 +207,22 @@ class mozInlineSpellChecker final : public nsIInlineSpellChecker,
 
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
-  NS_DECL_NSIINLINESPELLCHECKER
+  NS_DECL_NSIINLINESPELLCHECKER153
+  NS_IMETHOD SpellCheckAfterEditorChange(int32_t aAction,
+                                         nsISelection* aSelection,
+                                         nsIDOMNode* aPreviousSelectedNode,
+                                         int32_t aPreviousSelectedOffset,
+                                         nsIDOMNode* aStartNode,
+                                         int32_t aStartOffset,
+                                         nsIDOMNode* aEndNode,
+                                         int32_t aEndOffset) override;
+  NS_IMETHOD SpellCheckRange(nsIDOMRange* aSelection) override;
+  NS_IMETHOD GetMisspelledWord(nsIDOMNode* aNode, int32_t aOffset,
+                               nsIDOMRange** aResult) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD ReplaceWord(
+      nsIDOMNode* aNode, int32_t aOffset, const nsAString& aNewword) override;
+  NS_IMETHOD IgnoreWords(const char16_t** aWordsToIgnore,
+                         uint32_t aCount) override;
   NS_DECL_NSIDOMEVENTLISTENER153
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(mozInlineSpellChecker,
                                            nsIDOMEventListener153)

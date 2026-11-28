@@ -28,10 +28,10 @@ SimpleTest.waitForFocus(async () => {
     if (!editor) {
       return null;
     }
-    return editor.QueryInterface(SpecialPowers.Ci.nsIHTMLEditor);
+    return editor.QueryInterface(SpecialPowers.Ci.nsIHTMLEditor153);
   }
 
-  const nsIEditor = SpecialPowers.Ci.nsIEditor;
+  const nsIEditor = SpecialPowers.Ci.nsIEditor153;
   const htmlEditor = getHTMLEditor();
   // https://searchfox.org/comm-central/rev/e5e6e24d4ff9d91a457f7252ec7146169fefc5a2/mozilla/editor/composer/nsEditingSession.cpp#300-302
   htmlEditor.flags |=
@@ -70,15 +70,15 @@ SimpleTest.waitForFocus(async () => {
 
   // https://searchfox.org/comm-central/rev/e5e6e24d4ff9d91a457f7252ec7146169fefc5a2/mailnews/compose/src/nsMsgCompose.cpp#706
   // https://searchfox.org/comm-central/rev/e5e6e24d4ff9d91a457f7252ec7146169fefc5a2/mailnews/compose/src/nsMsgCompose.cpp#371-372
-  const wrapperDiv = htmlEditor.createElementWithDefaults("div");
+  const wrapperDiv = htmlEditor.createElementWithDefaults153("div");
   // https://searchfox.org/comm-central/rev/e5e6e24d4ff9d91a457f7252ec7146169fefc5a2/mailnews/compose/src/nsMsgCompose.cpp#390-391,394,401-402,404
   wrapperDiv.appendChild(doc.createTextNode("-- "));
-  wrapperDiv.appendChild(htmlEditor.createElementWithDefaults("br"));
+  wrapperDiv.appendChild(htmlEditor.createElementWithDefaults153("br"));
   // https://searchfox.org/comm-central/rev/e5e6e24d4ff9d91a457f7252ec7146169fefc5a2/mailnews/compose/src/nsMsgCompose.cpp#390-391,394,401-402,404
   wrapperDiv.appendChild(doc.createTextNode("Plaintext signature"));
-  wrapperDiv.appendChild(htmlEditor.createElementWithDefaults("br"));
+  wrapperDiv.appendChild(htmlEditor.createElementWithDefaults153("br"));
   // https://searchfox.org/comm-central/rev/e5e6e24d4ff9d91a457f7252ec7146169fefc5a2/mailnews/compose/src/nsMsgCompose.cpp#414
-  htmlEditor.insertElementAtSelection(wrapperDiv, true);
+  htmlEditor.insertElementAtSelection153(wrapperDiv, true);
 
   is(
     doc.body.innerHTML.trim(),

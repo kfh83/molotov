@@ -26,7 +26,7 @@ addLoadEvent(function() {
   i.select();
   i.focus();
   is(
-    SpecialPowers.wrap(i).editor.canUndo,
+    SpecialPowers.wrap(i).editor.canUndo153,
     false,
     "Editor shouldn't have undo transactions at start"
   );
@@ -37,7 +37,7 @@ addLoadEvent(function() {
   i.select();
   i.focus();
   is(
-    SpecialPowers.wrap(i).editor.canUndo,
+    SpecialPowers.wrap(i).editor.canUndo153,
     false,
     "Editor shouldn't have undo transaction after re-initializing the editor"
   );

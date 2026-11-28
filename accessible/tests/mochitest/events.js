@@ -78,7 +78,7 @@ const EventsLogger = {
  * @param  {nsIAccessibleEvent}  event  event to strigify
  */
 function eventToString(event) {
-  let type = eventTypeToString(event.eventType);
+  let type = eventTypeToString(event.eventType153);
   let info = `Event type: ${type}`;
 
   if (event instanceof nsIAccessibleStateChangeEvent) {
@@ -125,9 +125,9 @@ function matchEvent(event, matchCriteria) {
           EventsLogger.log(`Event matches accessible: ${prettyName(acc)}`);
           return true;
         }
-      } else if (event.DOMNode == matchCriteria) {
+      } else if (event.DOMNode153 == matchCriteria) {
         EventsLogger.log(
-          `Event matches DOM node: ${prettyName(event.DOMNode)}`
+          `Event matches DOM node: ${prettyName(event.DOMNode153)}`
         );
         return true;
       }
@@ -166,7 +166,7 @@ function waitForEvent(eventType, matchCriteria, message) {
         }
 
         // If event type does not match expected type, skip the event.
-        if (event.eventType !== eventType) {
+        if (event.eventType153 !== eventType) {
           return;
         }
 
@@ -206,7 +206,7 @@ class UnexpectedEvents {
 
     let unexpectedEvent = this.unexpected.find(
       ([etype, criteria]) =>
-        etype === event.eventType && matchEvent(event, criteria)
+        etype === event.eventType153 && matchEvent(event, criteria)
     );
 
     if (unexpectedEvent) {

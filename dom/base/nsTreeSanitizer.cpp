@@ -989,7 +989,7 @@ nsTreeSanitizer::nsTreeSanitizer(uint32_t aFlags)
       mCidEmbedsOnly(aFlags & nsIParserUtils::SanitizerCidEmbedsOnly),
       mDropMedia(aFlags & nsIParserUtils::SanitizerDropMedia),
       mFullDocument(false),
-      mLogRemovals(aFlags & nsIParserUtils::SanitizerLogRemovals) {
+      mLogRemovals(aFlags & nsIParserUtils153::SanitizerLogRemovals) {
   if (mCidEmbedsOnly) {
     // Sanitizing styles for external references is not supported.
     mAllowStyles = false;

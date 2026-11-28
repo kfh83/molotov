@@ -289,10 +289,10 @@ GeckoTextMarkerRange GeckoTextMarker::RightLineRange() const {
 GeckoTextMarkerRange GeckoTextMarker::ParagraphRange() const {
   // XXX: WebKit gets trapped in inputs. Maybe we shouldn't?
   TextLeafPoint end =
-      mPoint.FindBoundary(nsIAccessibleText::BOUNDARY_PARAGRAPH, eDirNext,
+      mPoint.FindBoundary(nsIAccessibleText153::BOUNDARY_PARAGRAPH, eDirNext,
                           TextLeafPoint::BoundaryFlags::eStopInEditable);
   TextLeafPoint start =
-      end.FindBoundary(nsIAccessibleText::BOUNDARY_PARAGRAPH, eDirPrevious,
+      end.FindBoundary(nsIAccessibleText153::BOUNDARY_PARAGRAPH, eDirPrevious,
                        TextLeafPoint::BoundaryFlags::eStopInEditable);
 
   return GeckoTextMarkerRange(start, end);

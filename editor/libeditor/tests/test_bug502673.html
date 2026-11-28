@@ -34,16 +34,16 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=502673
       {
         NotifyDocumentWillBeDestroyed() {
           var editor = SpecialPowers.wrap(this.input).editor;
-          editor.removeDocumentStateListener(this);
+          editor.removeDocumentStateListener153(this);
         },
 
         NotifyDocumentStateChanged() {
           var editor = SpecialPowers.wrap(this.input).editor;
-          editor.removeDocumentStateListener(this);
+          editor.removeDocumentStateListener153(this);
         },
 
         QueryInterface: SpecialPowers.wrapCallback(function(iid) {
-          if (iid.equals(SpecialPowers.Ci.nsIDocumentStateListener) ||
+          if (iid.equals(SpecialPowers.Ci.nsIDocumentStateListener153) ||
               iid.equals(SpecialPowers.Ci.nsISupports))
             return this;
           throw SpecialPowers.Cr.NS_ERROR_NO_INTERFACE;
@@ -61,23 +61,23 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=502673
         listener2.input = input;
         var listener3 = new listener();
         listener3.input = input;
-        editor.addDocumentStateListener(listener1);
-        editor.addDocumentStateListener(listener2);
-        editor.addDocumentStateListener(listener3);
+        editor.addDocumentStateListener153(listener1);
+        editor.addDocumentStateListener153(listener2);
+        editor.addDocumentStateListener153(listener3);
 
         // Test 1. Fire NotifyDocumentStateChanged notifications where the
         // listeners remove themselves
         input.value = "mozilla";
-        editor.undo();
+        editor.undo153();
 
         // Report success if we get here - clearly we didn't crash
         ok(true, "Multiple listeners removed themselves after " +
                  "NotifyDocumentStateChanged notifications - didn't crash");
 
         // Add the listeners again for the next test
-        editor.addDocumentStateListener(listener1);
-        editor.addDocumentStateListener(listener2);
-        editor.addDocumentStateListener(listener3);
+        editor.addDocumentStateListener153(listener1);
+        editor.addDocumentStateListener153(listener2);
+        editor.addDocumentStateListener153(listener3);
 
         // Test 2. Fire NotifyDocumentWillBeDestroyed notifications where the
         // listeners remove themselves (though in the real world, listeners

@@ -360,7 +360,7 @@
       // test9: set ARIA owns on a document (part1)
       {
         let p = waitForEvent(EVENT_DOCUMENT_LOAD_COMPLETE,
-          e => e.DOMNode === getNode("t9_container").contentDocument);
+          e => e.DOMNode153 === getNode("t9_container").contentDocument);
         // The \ before the final /script avoids the script from being terminated
         // by the html parser.
         getNode("t9_container").src = `data:text/html,
@@ -389,7 +389,7 @@
         let p = waitForEvent(EVENT_SHOW, e => {
           let doc = getNode("t9_container").contentDocument;
           let input = doc && doc.getElementById("input");
-          return input && e.DOMNode === input;
+          return input && e.DOMNode153 === input;
         });
         let doc = getNode("t9_container").contentDocument;
         doc.body.setAttribute("aria-owns", "input");

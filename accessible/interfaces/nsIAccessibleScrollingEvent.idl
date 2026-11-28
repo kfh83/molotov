@@ -9,7 +9,7 @@
  * Stores new scroll position and max scroll position.
  */
 [scriptable, builtinclass, uuid(f75f0b32-5342-4d60-b1a5-b7bd6888eef5)]
-interface nsIAccessibleScrollingEvent : nsIAccessibleEvent
+interface nsIAccessibleScrollingEvent : nsIAccessibleEvent153
 {
   /**
    * New X scroll position within a scrollable container in device pixels.

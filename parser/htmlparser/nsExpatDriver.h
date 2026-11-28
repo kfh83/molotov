@@ -18,7 +18,7 @@
 #include "nsRLBoxExpatDriver.h"
 #include "mozilla/UniquePtr.h"
 
-class nsIExpatSink;
+class nsIExpatSink153;
 struct nsCatalogData;
 class RLBoxExpatSandboxData;
 namespace mozilla {
@@ -207,7 +207,7 @@ class nsExpatDriver : public nsISupports {
   // identical with the nsIContentSink* passed to WillBuildModel, and exists
   // only to avoid QI-ing back to nsIContentSink*.
   nsCOMPtr<nsIContentSink> mOriginalSink;
-  nsCOMPtr<nsIExpatSink> mSink;
+  nsCOMPtr<nsIExpatSink153> mSink;
 
   const nsCatalogData* mCatalogData;  // weak
   nsTArray<nsCOMPtr<nsIURI>> mURIs;

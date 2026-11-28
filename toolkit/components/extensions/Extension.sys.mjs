@@ -84,7 +84,7 @@ const lazy = XPCOMUtils.declareLazy({
   },
   spellCheck: {
     service: "@mozilla.org/spellchecker/engine;1",
-    iid: Ci.mozISpellCheckingEngine,
+    iid: Ci.mozISpellCheckingEngine153,
   },
 
   processCount: { pref: "dom.ipc.processCount.extension", default: 1 },

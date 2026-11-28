@@ -14,7 +14,7 @@ using namespace mozilla::a11y;
              nameRule)                                                      \
   static_assert(                                                            \
       static_cast<uint32_t>(roles::geckoRole) ==                            \
-          static_cast<uint32_t>(nsIAccessibleRole::ROLE_##geckoRole),       \
+          static_cast<uint32_t>(nsIAccessibleRole153::ROLE_##geckoRole),    \
       "internal and xpcom roles differ!");
 #include "RoleMap.inc"
 #undef ROLE
@@ -22,7 +22,8 @@ using namespace mozilla::a11y;
 #define RELATIONTYPE(geckoType, stringType, atkType, msaaType, ia2Type)       \
   static_assert(                                                              \
       static_cast<uint32_t>(RelationType::geckoType) ==                       \
-          static_cast<uint32_t>(nsIAccessibleRelation::RELATION_##geckoType), \
+          static_cast<uint32_t>(                                              \
+              nsIAccessibleRelation153::RELATION_##geckoType),                \
       "internal and xpcom relations differ!");
 #include "RelationTypeMap.inc"
 #undef RELATIONTYPE

@@ -45,7 +45,7 @@
       // writeIFrameDoc
       {
         let p = waitForEvents([
-          [EVENT_SHOW, e => e.accessible.DOMNode == getDocChildNode("iframe")],
+          [EVENT_SHOW, e => e.accessible.DOMNode153 == getDocChildNode("iframe")],
           [EVENT_REORDER, getDocNode("iframe")],
         ]);
         docNode = getDocNode("iframe");
@@ -70,7 +70,7 @@
       // replaceIFrameHTMLElm
       {
         let p = waitForEvents([
-          [EVENT_SHOW, e => e.accessible.DOMNode == getDocChildNode("iframe")],
+          [EVENT_SHOW, e => e.accessible.DOMNode153 == getDocChildNode("iframe")],
           [EVENT_REORDER, getDocNode("iframe")],
         ]);
         docNode = getDocNode("iframe");
@@ -98,7 +98,7 @@
       // replaceIFrameBody
       {
         let p = waitForEvents([
-          [EVENT_SHOW, e => e.accessible.DOMNode == getDocChildNode("iframe")],
+          [EVENT_SHOW, e => e.accessible.DOMNode153 == getDocChildNode("iframe")],
           [EVENT_REORDER, getDocNode("iframe")],
         ]);
         docNode = getDocNode("iframe");
@@ -141,7 +141,7 @@
       // closeIFrameDoc
       {
         let p = waitForEvents([
-          [EVENT_SHOW, e => e.accessible.DOMNode == getDocChildNode("iframe")],
+          [EVENT_SHOW, e => e.accessible.DOMNode153 == getDocChildNode("iframe")],
           [EVENT_REORDER, getDocNode("iframe")],
         ]);
         getDocNode("iframe").write("Works?"); getDocNode("iframe").close();
@@ -178,7 +178,7 @@
       // insertHTMLToIFrameDoc
       {
         let p = waitForEvents([
-          [EVENT_SHOW, e => e.accessible.DOMNode == getDocChildNode("iframe")],
+          [EVENT_SHOW, e => e.accessible.DOMNode153 == getDocChildNode("iframe")],
           [EVENT_REORDER, getDocNode("iframe")],
         ]);
         docNode = getDocNode("iframe");
@@ -241,7 +241,7 @@
       // insertBodyToIFrameDoc
       {
         let p = waitForEvents([
-          [EVENT_SHOW, e => e.accessible.DOMNode == getDocChildNode("iframe")],
+          [EVENT_SHOW, e => e.accessible.DOMNode153 == getDocChildNode("iframe")],
           [EVENT_REORDER, getDocNode("iframe")],
         ]);
         docNode = getDocNode("iframe");
@@ -280,7 +280,7 @@
       // replaceIFrameBodyOnARIARoleBody
       {
         let p = waitForEvents([
-          [EVENT_SHOW, e => e.accessible.DOMNode == getDocChildNode("iframe")],
+          [EVENT_SHOW, e => e.accessible.DOMNode153 == getDocChildNode("iframe")],
           [EVENT_REORDER, getDocNode("iframe")],
         ]);
         docNode = getDocNode("iframe");

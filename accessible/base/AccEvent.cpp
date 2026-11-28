@@ -215,7 +215,9 @@ already_AddRefed<nsIAccessibleEvent> a11y::MakeXPCEvent(AccEvent* aEvent) {
         do_CreateInstance(NS_ARRAY_CONTRACTID);
     uint32_t len = ranges.Length();
     for (uint32_t idx = 0; idx < len; idx++) {
-      xpcRanges->AppendElement(new xpcAccessibleTextRange(ranges[idx]), false);
+      xpcRanges->AppendElement(static_cast<nsIAccessibleTextRange*>(
+                                   new xpcAccessibleTextRange(ranges[idx])),
+                               false);
     }
 
     xpEvent = new xpcAccTextSelectionChangeEvent(

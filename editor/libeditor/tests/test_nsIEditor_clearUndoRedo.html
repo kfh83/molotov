@@ -44,7 +44,7 @@ SimpleTest.waitForFocus(() => {
     (function test_clearing_undo_history() {
       setValue(editableElement, "");
       is(
-        editor.canUndo,
+        editor.canUndo153,
         false,
         `Editor for ${selector} shouldn't have undo transaction at start`
       );
@@ -55,13 +55,13 @@ SimpleTest.waitForFocus(() => {
         `Editor for ${selector} should've handled typing "a"`
       );
       is(
-        editor.canUndo,
+        editor.canUndo153,
         true,
         `Editor for ${selector} should have undo transaction for the inserted text`
       );
       editor.clearUndoRedo();
       is(
-        editor.canUndo,
+        editor.canUndo153,
         false,
         `Editor for ${selector} shouldn't have undo transaction after calling nsIEditor.clearUndoRedo()`
       );
@@ -76,7 +76,7 @@ SimpleTest.waitForFocus(() => {
     (function test_clearing_redo_history() {
       setValue(editableElement, "");
       is(
-        editor.canRedo,
+        editor.canRedo153,
         false,
         `Editor for ${selector} shouldn't have redo transaction at start`
       );
@@ -87,7 +87,7 @@ SimpleTest.waitForFocus(() => {
         `Editor for ${selector} should've handled typing "b"`
       );
       is(
-        editor.canRedo,
+        editor.canRedo153,
         false,
         `Editor for ${selector} shouldn't have redo transaction after inserting text`
       );
@@ -98,13 +98,13 @@ SimpleTest.waitForFocus(() => {
         `Editor for ${selector} should've handled the typing "b" after undoing`
       );
       is(
-        editor.canRedo,
+        editor.canRedo153,
         true,
         `Editor for ${selector} should have redo transaction of inserting text`
       );
       editor.clearUndoRedo();
       is(
-        editor.canRedo,
+        editor.canRedo153,
         false,
         `Editor for ${selector} shouldn't have redo transaction after calling nsIEditor.clearUndoRedo()`
       );

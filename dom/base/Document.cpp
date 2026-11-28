@@ -6638,7 +6638,9 @@ void Document::DeferredContentEditableCountChange(Element* aElement) {
             return;
           }
 
-          rv = spellChecker->SpellCheckRange(range);
+          nsCOMPtr<nsIInlineSpellChecker153> spellChecker153 =
+              do_QueryInterface(spellChecker);
+          rv = spellChecker153->SpellCheckRange(range);
           NS_ENSURE_SUCCESS_VOID(rv);
         }
       }

@@ -160,7 +160,7 @@ async function isFinalValueCorrect(
   msg = "Value is correct"
 ) {
   let value =
-    acc.role == ROLE_ENTRY
+    acc.role153 == ROLE_ENTRY
       ? acc.value
       : await invokeContentTask(browser, [], () => {
           return content.document.body.textContent;
@@ -180,7 +180,7 @@ function waitForTextChangeEvents(acc, eventSeq) {
     return [eventType, acc];
   });
 
-  if (acc.role == ROLE_ENTRY) {
+  if (acc.role153 == ROLE_ENTRY) {
     events.push([EVENT_TEXT_VALUE_CHANGE, acc]);
   }
 

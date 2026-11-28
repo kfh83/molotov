@@ -23,7 +23,7 @@
 
         // Try to create an accessible for the hidden window's document.
         let doc = Services.appShell.hiddenDOMWindow.document;
-        let hiddenDocAcc = gAccService.getAccessibleFor(doc);
+        let hiddenDocAcc = gAccService.getAccessibleFor153(doc);
         ok(!hiddenDocAcc, "hiddenDOMWindow should not have an accessible.");
       }
 
@@ -45,7 +45,7 @@
       const hidden = waitForEvent(EVENT_HIDE, "iframe");
       let dialog = window.browsingContext.topChromeWindow.openDialog(aURL);
       await reordered;
-      let iframe = (await hidden).DOMNode;
+      let iframe = (await hidden).DOMNode153;
 
       testAccessibleTree(rootAcc, {
         role: ROLE_APP_ROOT,

@@ -8,7 +8,7 @@ XPCOMUtils.defineLazyServiceGetter(
   this,
   "spellCheck",
   "@mozilla.org/spellchecker/engine;1",
-  Ci.mozISpellCheckingEngine
+  Ci.mozISpellCheckingEngine153
 );
 
 const nsFile = Components.Constructor(
@@ -36,7 +36,7 @@ add_task(async function () {
   spellCheck.dictionaries = ["dict"];
 
   ok(
-    spellCheck.check(WORD),
+    spellCheck.check153(WORD),
     "Dictionary should have been loaded from a unicode path"
   );
 });

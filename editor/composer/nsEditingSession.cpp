@@ -84,8 +84,8 @@ nsEditingSession::~nsEditingSession() {
   if (mLoadBlankDocTimer) mLoadBlankDocTimer->Cancel();
 }
 
-NS_IMPL_ISUPPORTS(nsEditingSession, nsIEditingSession, nsIWebProgressListener,
-                  nsIWebProgressListener153,
+NS_IMPL_ISUPPORTS(nsEditingSession, nsIEditingSession, nsIEditingSession52,
+                  nsIWebProgressListener, nsIWebProgressListener153,
                   nsISupportsWeakReference)
 
 /*---------------------------------------------------------------------------
@@ -516,6 +516,85 @@ nsEditingSession::GetEditorForWindow(mozIDOMWindowProxy* aWindow,
   }
   nsCOMPtr<nsIEditor> editor = GetHTMLEditorForWindow(aWindow);
   editor.forget(outEditor);
+  return NS_OK;
+}
+
+/*---------------------------------------------------------------------------
+
+  52 nsIEditingSession members
+
+----------------------------------------------------------------------------*/
+NS_IMETHODIMP
+nsEditingSession::GetEditorForWindow(mozIDOMWindowProxy* aWindow,
+                                     nsIEditor52** outEditor) {
+  NS_ENSURE_ARG_POINTER(outEditor);
+  nsCOMPtr<nsIEditor> editor;
+  nsresult rv = GetEditorForWindow(aWindow, getter_AddRefs(editor));
+  if (NS_FAILED(rv)) {
+    *outEditor = nullptr;
+    return rv;
+  }
+  nsCOMPtr<nsIEditor52> editor52 = do_QueryInterface(editor);
+  editor52.forget(outEditor);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsEditingSession::SetupEditorOnWindow(mozIDOMWindowProxy* aWindow) {
+  NS_ENSURE_TRUE(aWindow, NS_ERROR_NULL_POINTER);
+  const RefPtr<nsEditingSession> kungFuDeathGrip(this);
+  nsCOMPtr<nsPIDOMWindowOuter> window = nsPIDOMWindowOuter::From(aWindow);
+  return kungFuDeathGrip->SetupEditorOnWindow(*window);
+}
+
+NS_IMETHODIMP
+nsEditingSession::SetEditorOnControllers(mozIDOMWindowProxy* aWindow,
+                                         nsIEditor52* aEditor) {
+  NS_ENSURE_TRUE(aWindow, NS_ERROR_NULL_POINTER);
+  nsCOMPtr<nsIEditor> editor = do_QueryInterface(aEditor);
+  if (aEditor && NS_WARN_IF(!editor)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  // 153 controllers hold HTML editors only.
+  RefPtr<HTMLEditor> htmlEditor = HTMLEditor::GetFrom(editor);
+  if (editor && !htmlEditor) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return SetEditorOnControllers(*nsPIDOMWindowOuter::From(aWindow),
+                                htmlEditor);
+}
+
+NS_IMETHODIMP
+nsEditingSession::DisableJSAndPlugins(mozIDOMWindowProxy* aWindow) {
+  NS_ENSURE_TRUE(aWindow, NS_ERROR_NULL_POINTER);
+  nsPIDOMWindowInner* inner =
+      nsPIDOMWindowOuter::From(aWindow)->GetCurrentInnerWindow();
+  NS_ENSURE_TRUE(inner, NS_ERROR_FAILURE);
+  return DisableJS(inner);
+}
+
+NS_IMETHODIMP
+nsEditingSession::RestoreJSAndPlugins(mozIDOMWindowProxy* aWindow) {
+  NS_ENSURE_TRUE(aWindow, NS_ERROR_NULL_POINTER);
+  return RestoreJS(nsPIDOMWindowOuter::From(aWindow)->GetCurrentInnerWindow());
+}
+
+NS_IMETHODIMP
+nsEditingSession::DetachFromWindow(mozIDOMWindowProxy* aWindow) {
+  NS_ENSURE_TRUE(aWindow, NS_ERROR_NULL_POINTER);
+  return DetachFromWindow(nsPIDOMWindowOuter::From(aWindow));
+}
+
+NS_IMETHODIMP
+nsEditingSession::ReattachToWindow(mozIDOMWindowProxy* aWindow) {
+  NS_ENSURE_TRUE(aWindow, NS_ERROR_NULL_POINTER);
+  return ReattachToWindow(nsPIDOMWindowOuter::From(aWindow));
+}
+
+NS_IMETHODIMP
+nsEditingSession::GetJsAndPluginsDisabled(bool* aJsAndPluginsDisabled) {
+  NS_ENSURE_ARG_POINTER(aJsAndPluginsDisabled);
+  *aJsAndPluginsDisabled = mDisabledJS;
   return NS_OK;
 }
 

@@ -23,9 +23,9 @@ const editingHost = document.querySelector("div[contenteditable]");
 editingHost.style.whiteSpace = "pre-wrap";
 
 const editor = SpecialPowers.wrap(window).docShell.editingSession.getEditorForWindow(window);
-editor.flags |= SpecialPowers.Ci.nsIEditor.eEditorMailMask;
+editor.flags |= SpecialPowers.Ci.nsIEditor153.eEditorMailMask;
 if (inPlaintextMode) {
-  editor.flags |= SpecialPowers.Ci.nsIEditor.eEditorPlaintextMask;
+  editor.flags |= SpecialPowers.Ci.nsIEditor153.eEditorPlaintextMask;
 }
 
 test(() => {

@@ -102,14 +102,14 @@ function waitForEvent(eventType, expectedId) {
   return new Promise(resolve => {
     let eventObserver = {
       observe(subject) {
-        let event = subject.QueryInterface(Ci.nsIAccessibleEvent);
+        let event = subject.QueryInterface(Ci.nsIAccessibleEvent153);
         let id;
         try {
           id = event.accessible.id;
         } catch (e) {
           // This can throw NS_ERROR_FAILURE.
         }
-        if (event.eventType === eventType && id === expectedId) {
+        if (event.eventType153 === eventType && id === expectedId) {
           Services.obs.removeObserver(this, "accessible-event");
           resolve(event);
         }

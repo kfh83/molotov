@@ -48,14 +48,14 @@ async function testEditable(browser, acc, aBefore = "", aAfter = "") {
   // When a contentEditable inside a document is cleared, it contains a single
   //  line feed. See dom::HTMLBrElement::IsPaddingForEmptyEditor.
   const clearedText =
-    acc.role == ROLE_DOCUMENT ||
+    acc.role153 == ROLE_DOCUMENT ||
     acc.attributes.getStringProperty("tag") == "input"
       ? ""
       : "\n";
   await isFinalValueCorrect(browser, acc, [aBefore, clearedText, aAfter]);
 
   // XXX: clipboard operation tests don't work well with editable documents.
-  if (acc.role == ROLE_DOCUMENT) {
+  if (acc.role153 == ROLE_DOCUMENT) {
     return;
   }
 

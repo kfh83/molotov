@@ -50,8 +50,8 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=616590
       {
         var editor = this.mEditor.getEditor(this.mEditor.contentWindow);
         if (editor) {
-          editor.QueryInterface(Ci.nsIEditorMailSupport);
-          editor.insertAsCitedQuotation("<html><body><div contenteditable>foo</div></body></html>", "", true);
+          editor.QueryInterface(Ci.nsIEditorMailSupport153);
+          editor.insertAsCitedQuotation153("<html><body><div contenteditable>foo</div></body></html>", "", true);
           document.documentElement.clientWidth;
           progress.removeProgressListener(this);
           ok(true, "Test complete");

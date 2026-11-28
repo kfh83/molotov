@@ -84,12 +84,26 @@
   {0x56c778e4, 0x1bee, 0x45f3, {0xa6, 0x89, 0x88, 0x66, 0x92, 0xa9, 0x7f, 0xe7}}
 
 class mozHunspell final : public mozISpellCheckingEngine,
+                          public mozISpellCheckingEngine153,
                           public nsIObserver,
                           public nsSupportsWeakReference,
                           public nsIMemoryReporter {
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
-  NS_DECL_MOZISPELLCHECKINGENGINE
+  NS_DECL_MOZISPELLCHECKINGENGINE153
+  NS_IMETHOD GetDictionary(char16_t** aDictionary) override;
+  NS_IMETHOD SetDictionary(const char16_t* aDictionary) override;
+  NS_IMETHOD GetLanguage(char16_t** aLanguage) override;
+  NS_IMETHOD GetProvidesPersonalDictionary(
+      bool* aProvidesPersonalDictionary) override;
+  NS_IMETHOD GetProvidesWordUtils(bool* aProvidesWordUtils) override;
+  NS_IMETHOD GetName(char16_t** aName) override;
+  NS_IMETHOD GetCopyright(char16_t** aCopyright) override;
+  NS_IMETHOD GetDictionaryList(char16_t*** aDictionaries,
+                               uint32_t* aCount) override;
+  NS_IMETHOD Check(const char16_t* aWord, bool* aResult) override;
+  NS_IMETHOD Suggest(const char16_t* aWord, char16_t*** aSuggestions,
+                     uint32_t* aSuggestionCount) override;
   NS_DECL_NSIOBSERVER
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(mozHunspell, mozISpellCheckingEngine)
 

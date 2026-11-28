@@ -91,49 +91,49 @@ const {
   EVENT_STATE_CHANGE,
   EVENT_TEXT_ATTRIBUTE_CHANGED,
   EVENT_VALUE_CHANGE,
-} = Ci.nsIAccessibleEvent;
+} = Ci.nsIAccessibleEvent153;
 
 // TODO: We do not need this once bug 1422913 is fixed. We also would not need
 // to fire a name change event for an accessible that has an updated subtree and
 // that has its name calculated from the said subtree.
 const NAME_FROM_SUBTREE_RULE_ROLES = new Set([
-  Ci.nsIAccessibleRole.ROLE_BUTTONDROPDOWN,
-  Ci.nsIAccessibleRole.ROLE_BUTTONMENU,
-  Ci.nsIAccessibleRole.ROLE_CELL,
-  Ci.nsIAccessibleRole.ROLE_CHECKBUTTON,
-  Ci.nsIAccessibleRole.ROLE_CHECK_MENU_ITEM,
-  Ci.nsIAccessibleRole.ROLE_CHECK_RICH_OPTION,
-  Ci.nsIAccessibleRole.ROLE_COLUMNHEADER,
-  Ci.nsIAccessibleRole.ROLE_COMBOBOX_OPTION,
-  Ci.nsIAccessibleRole.ROLE_DEFINITION,
-  Ci.nsIAccessibleRole.ROLE_GRID_CELL,
-  Ci.nsIAccessibleRole.ROLE_HEADING,
-  Ci.nsIAccessibleRole.ROLE_KEY,
-  Ci.nsIAccessibleRole.ROLE_LABEL,
-  Ci.nsIAccessibleRole.ROLE_LINK,
-  Ci.nsIAccessibleRole.ROLE_LISTITEM,
-  Ci.nsIAccessibleRole.ROLE_MATHML_IDENTIFIER,
-  Ci.nsIAccessibleRole.ROLE_MATHML_NUMBER,
-  Ci.nsIAccessibleRole.ROLE_MATHML_OPERATOR,
-  Ci.nsIAccessibleRole.ROLE_MATHML_TEXT,
-  Ci.nsIAccessibleRole.ROLE_MATHML_STRING_LITERAL,
-  Ci.nsIAccessibleRole.ROLE_MATHML_GLYPH,
-  Ci.nsIAccessibleRole.ROLE_MENUITEM,
-  Ci.nsIAccessibleRole.ROLE_OPTION,
-  Ci.nsIAccessibleRole.ROLE_OUTLINEITEM,
-  Ci.nsIAccessibleRole.ROLE_PAGETAB,
-  Ci.nsIAccessibleRole.ROLE_PARENT_MENUITEM,
-  Ci.nsIAccessibleRole.ROLE_PUSHBUTTON,
-  Ci.nsIAccessibleRole.ROLE_RADIOBUTTON,
-  Ci.nsIAccessibleRole.ROLE_RADIO_MENU_ITEM,
-  Ci.nsIAccessibleRole.ROLE_RICH_OPTION,
-  Ci.nsIAccessibleRole.ROLE_ROW,
-  Ci.nsIAccessibleRole.ROLE_ROWHEADER,
-  Ci.nsIAccessibleRole.ROLE_SUMMARY,
-  Ci.nsIAccessibleRole.ROLE_SWITCH,
-  Ci.nsIAccessibleRole.ROLE_TERM,
-  Ci.nsIAccessibleRole.ROLE_TOGGLE_BUTTON,
-  Ci.nsIAccessibleRole.ROLE_TOOLTIP,
+  Ci.nsIAccessibleRole153.ROLE_BUTTONDROPDOWN,
+  Ci.nsIAccessibleRole153.ROLE_BUTTONMENU,
+  Ci.nsIAccessibleRole153.ROLE_CELL,
+  Ci.nsIAccessibleRole153.ROLE_CHECKBUTTON,
+  Ci.nsIAccessibleRole153.ROLE_CHECK_MENU_ITEM,
+  Ci.nsIAccessibleRole153.ROLE_CHECK_RICH_OPTION,
+  Ci.nsIAccessibleRole153.ROLE_COLUMNHEADER,
+  Ci.nsIAccessibleRole153.ROLE_COMBOBOX_OPTION,
+  Ci.nsIAccessibleRole153.ROLE_DEFINITION,
+  Ci.nsIAccessibleRole153.ROLE_GRID_CELL,
+  Ci.nsIAccessibleRole153.ROLE_HEADING,
+  Ci.nsIAccessibleRole153.ROLE_KEY,
+  Ci.nsIAccessibleRole153.ROLE_LABEL,
+  Ci.nsIAccessibleRole153.ROLE_LINK,
+  Ci.nsIAccessibleRole153.ROLE_LISTITEM,
+  Ci.nsIAccessibleRole153.ROLE_MATHML_IDENTIFIER,
+  Ci.nsIAccessibleRole153.ROLE_MATHML_NUMBER,
+  Ci.nsIAccessibleRole153.ROLE_MATHML_OPERATOR,
+  Ci.nsIAccessibleRole153.ROLE_MATHML_TEXT,
+  Ci.nsIAccessibleRole153.ROLE_MATHML_STRING_LITERAL,
+  Ci.nsIAccessibleRole153.ROLE_MATHML_GLYPH,
+  Ci.nsIAccessibleRole153.ROLE_MENUITEM,
+  Ci.nsIAccessibleRole153.ROLE_OPTION,
+  Ci.nsIAccessibleRole153.ROLE_OUTLINEITEM,
+  Ci.nsIAccessibleRole153.ROLE_PAGETAB,
+  Ci.nsIAccessibleRole153.ROLE_PARENT_MENUITEM,
+  Ci.nsIAccessibleRole153.ROLE_PUSHBUTTON,
+  Ci.nsIAccessibleRole153.ROLE_RADIOBUTTON,
+  Ci.nsIAccessibleRole153.ROLE_RADIO_MENU_ITEM,
+  Ci.nsIAccessibleRole153.ROLE_RICH_OPTION,
+  Ci.nsIAccessibleRole153.ROLE_ROW,
+  Ci.nsIAccessibleRole153.ROLE_ROWHEADER,
+  Ci.nsIAccessibleRole153.ROLE_SUMMARY,
+  Ci.nsIAccessibleRole153.ROLE_SWITCH,
+  Ci.nsIAccessibleRole153.ROLE_TERM,
+  Ci.nsIAccessibleRole153.ROLE_TOGGLE_BUTTON,
+  Ci.nsIAccessibleRole153.ROLE_TOOLTIP,
 ]);
 
 const IS_OSX = Services.appinfo.OS === "Darwin";
@@ -156,7 +156,7 @@ function isStale(accessible) {
   accessible.getState({}, extraState);
   // extraState.value is a bitmask. We are applying bitwise AND to mask out
   // irrelevant states.
-  return !!(extraState.value & Ci.nsIAccessibleStates.EXT_STATE_STALE);
+  return !!(extraState.value & Ci.nsIAccessibleStates153.EXT_STATE_STALE);
 }
 
 /**
@@ -291,9 +291,7 @@ class AccessibleWalkerActor extends Actor {
   setA11yServiceGetter() {
     DevToolsUtils.defineLazyGetter(this, "a11yService", () => {
       Services.obs.addObserver(this, "accessible-event");
-      return Cc["@mozilla.org/accessibilityService;1"].getService(
-        Ci.nsIAccessibilityService
-      );
+      return Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
     });
   }
 
@@ -509,7 +507,7 @@ class AccessibleWalkerActor extends Actor {
       return null;
     }
 
-    return this.a11yService.getAccessibleFor(rawNode);
+    return this.a11yService.getAccessibleFor153(rawNode);
   }
 
   async getAncestry(accessible) {
@@ -631,7 +629,7 @@ class AccessibleWalkerActor extends Actor {
    */
   // eslint-disable-next-line complexity
   observe(subject) {
-    const event = subject.QueryInterface(Ci.nsIAccessibleEvent);
+    const event = subject.QueryInterface(Ci.nsIAccessibleEvent153);
     const rawAccessible = event.accessible;
     const accessible = this.getRef(rawAccessible);
 
@@ -645,12 +643,12 @@ class AccessibleWalkerActor extends Actor {
       }
     }
 
-    switch (event.eventType) {
+    switch (event.eventType153) {
       case EVENT_STATE_CHANGE: {
         const { state, isEnabled } = event.QueryInterface(
           Ci.nsIAccessibleStateChangeEvent
         );
-        const isBusy = state & Ci.nsIAccessibleStates.STATE_BUSY;
+        const isBusy = state & Ci.nsIAccessibleStates153.STATE_BUSY;
         if (accessible) {
           // Only propagate state change events for active accessibles.
           if (isBusy && isEnabled) {
@@ -670,7 +668,7 @@ class AccessibleWalkerActor extends Actor {
           accessible.emit(
             "name-change",
             rawAccessible.name,
-            event.DOMNode == this.rootDoc
+            event.DOMNode153 == this.rootDoc
               ? undefined
               : this.getRef(rawAccessible.parent)
           );
@@ -697,7 +695,7 @@ class AccessibleWalkerActor extends Actor {
         }
         break;
       case EVENT_HIDE:
-        if (event.DOMNode == this.rootDoc) {
+        if (event.DOMNode153 == this.rootDoc) {
           this.clearRefs();
         } else {
           this.purgeSubtree(rawAccessible);
@@ -714,11 +712,11 @@ class AccessibleWalkerActor extends Actor {
       case EVENT_TEXT_REMOVED:
         if (accessible) {
           accessible.emit("text-change");
-          if (NAME_FROM_SUBTREE_RULE_ROLES.has(rawAccessible.role)) {
+          if (NAME_FROM_SUBTREE_RULE_ROLES.has(rawAccessible.role153)) {
             accessible.emit(
               "name-change",
               rawAccessible.name,
-              event.DOMNode == this.rootDoc
+              event.DOMNode153 == this.rootDoc
                 ? undefined
                 : this.getRef(rawAccessible.parent)
             );

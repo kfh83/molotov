@@ -42,7 +42,7 @@
       // accessible.
       const aLinkNode = getNode("a");
       const aLink = getAccessible(aLinkNode);
-      let focused = waitForEvent(EVENT_FOCUS, e => e.DOMNode == aLinkNode);
+      let focused = waitForEvent(EVENT_FOCUS, e => e.DOMNode153 == aLinkNode);
       aLinkNode.focus();
       let event = await focused;
       is(aLink, event.accessible,
@@ -50,7 +50,7 @@
 
       const a2LinkNode = getNode("a2");
       const a2Link = getAccessible(a2LinkNode);
-      focused = waitForEvent(EVENT_FOCUS, e => e.DOMNode == a2LinkNode);
+      focused = waitForEvent(EVENT_FOCUS, e => e.DOMNode153 == a2LinkNode);
       synthesizeKey("VK_TAB", { shiftKey: false });
       event = await focused;
       is(a2Link, event.accessible,

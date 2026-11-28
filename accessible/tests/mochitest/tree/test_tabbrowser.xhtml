@@ -28,11 +28,11 @@
       // documents load before we start the test.
 
       let loaded = waitForEvents([
-        [EVENT_DOCUMENT_LOAD_COMPLETE, e => e.DOMNode == tabDocumentAt(0)],
-        [EVENT_DOCUMENT_LOAD_COMPLETE, e => e.DOMNode == tabDocumentAt(1)],
-        [EVENT_DOCUMENT_LOAD_COMPLETE, e => e.DOMNode == tabDocumentAt(2)],
-        [EVENT_DOCUMENT_LOAD_COMPLETE, e => e.DOMNode == tabDocumentAt(3)],
-        [EVENT_DOCUMENT_LOAD_COMPLETE, e => e.DOMNode == tabDocumentAt(4)],
+        [EVENT_DOCUMENT_LOAD_COMPLETE, e => e.DOMNode153 == tabDocumentAt(0)],
+        [EVENT_DOCUMENT_LOAD_COMPLETE, e => e.DOMNode153 == tabDocumentAt(1)],
+        [EVENT_DOCUMENT_LOAD_COMPLETE, e => e.DOMNode153 == tabDocumentAt(2)],
+        [EVENT_DOCUMENT_LOAD_COMPLETE, e => e.DOMNode153 == tabDocumentAt(3)],
+        [EVENT_DOCUMENT_LOAD_COMPLETE, e => e.DOMNode153 == tabDocumentAt(4)],
       ]);
 
       const docURIs = [

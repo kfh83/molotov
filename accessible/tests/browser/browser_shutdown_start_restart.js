@@ -10,9 +10,7 @@ add_task(async function () {
   let [a11yInitObserver, a11yInit] = initAccService();
   await a11yInitObserver;
 
-  let accService = Cc["@mozilla.org/accessibilityService;1"].getService(
-    Ci.nsIAccessibilityService
-  );
+  let accService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
   await a11yInit;
   ok(accService, "Service initialized");
 
@@ -32,9 +30,7 @@ add_task(async function () {
   [a11yInitObserver, a11yInit] = initAccService();
   await a11yInitObserver;
 
-  accService = Cc["@mozilla.org/accessibilityService;1"].getService(
-    Ci.nsIAccessibilityService
-  );
+  accService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
   await a11yInit;
   ok(accService, "Service initialized again");
 

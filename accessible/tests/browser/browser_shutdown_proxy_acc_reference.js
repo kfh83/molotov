@@ -14,9 +14,7 @@ add_task(async function () {
   const [a11yInitObserver, a11yInit] = initAccService();
   await a11yInitObserver;
 
-  let accService = Cc["@mozilla.org/accessibilityService;1"].getService(
-    Ci.nsIAccessibilityService
-  );
+  let accService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
   ok(accService, "Service initialized");
   await a11yInit;
 
@@ -33,7 +31,7 @@ add_task(async function () {
       </html>`,
     },
     async function (browser) {
-      let onShow = waitForEvent(Ci.nsIAccessibleEvent.EVENT_SHOW, "div");
+      let onShow = waitForEvent(Ci.nsIAccessibleEvent153.EVENT_SHOW, "div");
       await invokeSetStyle(browser, "div", "visibility", "visible");
       let showEvent = await onShow;
       let divAcc = showEvent.accessible;

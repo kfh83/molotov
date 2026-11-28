@@ -19,7 +19,7 @@ SimpleTest.waitForFocus(() => {
     document.body.insertBefore(editor, document.body.firstChild);
     editor.getBoundingClientRect();
     const htmlEditor = SpecialPowers.wrap(window).docShell.editingSession.getEditorForWindow(window);
-    htmlEditor.flags &= ~SpecialPowers.Ci.nsIEditor.eEditorAllowInteraction;
+    htmlEditor.flags &= ~SpecialPowers.Ci.nsIEditor153.eEditorAllowInteraction;
     return editor;
   }
 

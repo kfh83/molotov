@@ -5,7 +5,11 @@
 #include "nsISupports.idl"
 #include "domstubs.idl"
 
+interface nsISelection;
+interface nsIDOMNode;
+interface nsIDOMRange;
 interface nsIEditor;
+interface nsIEditor153;
 interface nsIEditorSpellCheck;
 
 webidl Node;
@@ -21,6 +25,42 @@ interface nsIInlineSpellChecker : nsISupports
 
   attribute boolean enableRealTimeSpell;
 
+  void spellCheckAfterEditorChange(in long aAction,
+                                   in nsISelection aSelection,
+                                   in nsIDOMNode aPreviousSelectedNode,
+                                   in long aPreviousSelectedOffset,
+                                   in nsIDOMNode aStartNode,
+                                   in long aStartOffset,
+                                   in nsIDOMNode aEndNode,
+                                   in long aEndOffset);
+
+  void spellCheckRange(in nsIDOMRange aSelection);
+
+  nsIDOMRange getMisspelledWord(in nsIDOMNode aNode, in long aOffset);
+  void replaceWord(in nsIDOMNode aNode, in long aOffset, in AString aNewword);
+  void addWordToDictionary(in AString aWord);
+  void removeWordFromDictionary(in AString aWord);
+
+  void ignoreWord(in AString aWord);
+  void ignoreWords([array, size_is(aCount)] in wstring aWordsToIgnore, in unsigned long aCount);
+  void updateCurrentDictionary();
+
+  readonly attribute boolean spellCheckPending;
+};
+
+/**
+ * nsIInlineSpellChecker as later versions declare it, with Node and Range arguments and no editor-change notification.
+ */
+[scriptable, uuid(e76255b9-1eac-45cf-9aff-0451a5af927d)]
+interface nsIInlineSpellChecker153 : nsISupports
+{
+  readonly attribute nsIEditorSpellCheck spellChecker;
+
+  void init(in nsIEditor153 aEditor);
+  void cleanup(in boolean aDestroyingFrames);
+
+  attribute boolean enableRealTimeSpell;
+
   void spellCheckRange(in Range aSelection);
 
   Range getMisspelledWord(in Node aNode, in unsigned long aOffset);
@@ -32,7 +72,7 @@ interface nsIInlineSpellChecker : nsISupports
   void removeWordFromDictionary(in AString aWord);
 
   void ignoreWord(in AString aWord);
-  void ignoreWords(in Array<AString> aWordsToIgnore);
+  [binaryname(IgnoreWords)] void ignoreWords153(in Array<AString> aWordsToIgnore);
   void updateCurrentDictionary();
 
   readonly attribute boolean spellCheckPending;

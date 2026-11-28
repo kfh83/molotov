@@ -15,7 +15,7 @@ addAccessibleTask(
   "mac/doc_xul_grid.xhtml",
   async function testXULGridMutation(browser, accDoc) {
     let acc = findAccessibleChildByID(accDoc, "button");
-    is(acc.role, ROLE_PUSHBUTTON, "XUL button has push button role");
+    is(acc.role153, ROLE_PUSHBUTTON, "XUL button has push button role");
     is(
       acc.nativeInterface
         .QueryInterface(Ci.nsIAccessibleMacInterface)
@@ -27,9 +27,9 @@ addAccessibleTask(
     await invokeSetAttribute(browser, "button", "role", "grid");
     acc = await TestUtils.waitForCondition(() => {
       const newAcc = findAccessibleChildByID(accDoc, "button");
-      return newAcc && newAcc.role == ROLE_GRID ? newAcc : false;
+      return newAcc && newAcc.role153 == ROLE_GRID ? newAcc : false;
     }, "Waiting for the accessible to be recreated with a grid role");
-    is(acc.role, ROLE_GRID, "XUL button with role=grid is a grid");
+    is(acc.role153, ROLE_GRID, "XUL button with role=grid is a grid");
     is(
       acc.nativeInterface
         .QueryInterface(Ci.nsIAccessibleMacInterface)

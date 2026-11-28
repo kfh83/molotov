@@ -26,13 +26,11 @@ interface nsITransaction : nsISupports
   /**
    * Executes the transaction.
    */
-  [can_run_script]
   void doTransaction();
 
   /**
    * Restores the state to what it was before the transaction was executed.
    */
-  [can_run_script]
   void undoTransaction();
 
   /**
@@ -42,7 +40,6 @@ interface nsITransaction : nsISupports
    * In most cases, the redoTransaction() method will actually call the
    * doTransaction() method to execute the transaction again.
    */
-  [can_run_script]
   void redoTransaction();
 
   /**
@@ -71,7 +68,15 @@ interface nsITransaction : nsISupports
    * @param aTransaction the previously executed transaction to merge.
    */
   boolean merge(in nsITransaction aTransaction);
+};
 
+/**
+ * nsITransaction as later versions declare it: the 52 members, then the
+ * native access to editor transactions.
+ */
+[scriptable, uuid(6c77b302-0d16-4c16-834a-21aa77bec635)]
+interface nsITransaction153 : nsITransaction
+{
   [noscript] EditTransactionBasePtr getAsEditTransactionBase();
 
 %{ C++

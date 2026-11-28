@@ -8,7 +8,7 @@
  * Fired when announce() is called on the target accessible.
  */
 [scriptable, builtinclass, uuid(8818e49c-1286-4fe6-ae82-4d1b795ec88d)]
-interface nsIAccessibleAnnouncementEvent : nsIAccessibleEvent
+interface nsIAccessibleAnnouncementEvent : nsIAccessibleEvent153
 {
   const unsigned short POLITE = 0;
   const unsigned short ASSERTIVE = 1;

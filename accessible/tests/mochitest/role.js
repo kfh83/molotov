@@ -171,7 +171,7 @@ function getRole(aAccOrElmOrID) {
 
   var role = -1;
   try {
-    role = acc.role;
+    role = acc.role153;
   } catch (e) {
     ok(false, "Role for " + aAccOrElmOrID + " could not be retrieved!");
   }

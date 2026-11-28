@@ -45,7 +45,7 @@
               "abc",
               `outputToString("text/plain", OutputRaw) for <${test.tag}> whose value is "abc" should return the value as-is`
             );
-            if (editor.flags & Ci.nsIEditor.eEditorSingleLineMask) {
+            if (editor.flags & Ci.nsIEditor153.eEditorSingleLineMask) {
               continue;
             }
             textControl.value = "abc\ndef";

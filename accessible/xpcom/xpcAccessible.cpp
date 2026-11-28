@@ -10,7 +10,9 @@
 #include "nsAccessibleRelation.h"
 #include "Relation.h"
 #include "RootAccessible.h"
+#include "xpcAccessible52.h"
 #include "xpcAccessibleDocument.h"
+#include "nsIDOMNode.h"
 
 #include "nsIMutableArray.h"
 #include "nsPersistentProperties.h"
@@ -166,6 +168,17 @@ xpcAccessible::GetDOMNode(nsINode** aDOMNode) {
 }
 
 NS_IMETHODIMP
+xpcAccessible::GetDOMNode(nsIDOMNode** aDOMNode) {
+  NS_ENSURE_ARG_POINTER(aDOMNode);
+  *aDOMNode = nullptr;
+
+  nsCOMPtr<nsINode> node;
+  nsresult rv = GetDOMNode(getter_AddRefs(node));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return node ? CallQueryInterface(node.get(), aDOMNode) : NS_OK;
+}
+
+NS_IMETHODIMP
 xpcAccessible::GetId(nsAString& aID) {
   if (!IntlGeneric()) {
     return NS_ERROR_FAILURE;
@@ -203,11 +216,27 @@ xpcAccessible::GetRootDocument(nsIAccessibleDocument** aRootDocument) {
 NS_IMETHODIMP
 xpcAccessible::GetRole(uint32_t* aRole) {
   NS_ENSURE_ARG_POINTER(aRole);
-  *aRole = nsIAccessibleRole::ROLE_NOTHING;
+  nsresult rv = GetRole153(aRole);
+  *aRole = ToRole52(*aRole);
+  return rv;
+}
+
+NS_IMETHODIMP
+xpcAccessible::GetRole153(uint32_t* aRole) {
+  NS_ENSURE_ARG_POINTER(aRole);
+  *aRole = nsIAccessibleRole153::ROLE_NOTHING;
 
   if (!IntlGeneric()) return NS_ERROR_FAILURE;
 
   *aRole = IntlGeneric()->Role();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+xpcAccessible::GetHelp(nsAString& aHelp) {
+  if (!IntlGeneric()) return NS_ERROR_FAILURE;
+
+  aHelp.Truncate();
   return NS_OK;
 }
 

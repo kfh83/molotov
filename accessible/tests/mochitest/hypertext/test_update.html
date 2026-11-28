@@ -45,7 +45,7 @@
       const p2Node = getNode("p2");
       const p2Acc = getAccessible(p2Node, nsIAccessibleHyperText);
       const textAcc = p2Acc.firstChild;
-      const textNode = textAcc.DOMNode;
+      const textNode = textAcc.DOMNode153;
       const textLen = textNode.data.length;
       is(p2Acc.getLinkIndexAtOffset(textLen), 0, "Wrong intial text offsets!");
       let inserted = waitForEvent(EVENT_TEXT_INSERTED, p2Node);

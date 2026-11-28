@@ -8,10 +8,20 @@
 #include "nsIAccessibilityService.h"
 #include "nsITimer.h"
 
-class xpcAccessibilityService : public nsIAccessibilityService {
+class xpcAccessibilityService : public nsIAccessibleRetrieval,
+                                public nsIAccessibilityService153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIACCESSIBILITYSERVICE
+  NS_DECL_NSIACCESSIBILITYSERVICE153
+
+  // nsIAccessibilityService
+  NS_IMETHOD GetAccessibleFor(nsIDOMNode* aNode,
+                              nsIAccessible** aAccessible) override;
+  NS_IMETHOD GetStringRole(uint32_t aRole, nsAString& aString) override;
+  NS_IMETHOD GetStringEventType(uint32_t aEventType,
+                                nsAString& aString) override;
+  NS_IMETHOD GetAccessibleFromCache(nsIDOMNode* aNode,
+                                    nsIAccessible** aAccessible) override;
 
   /**
    * Return true if xpc accessibility service is in use.

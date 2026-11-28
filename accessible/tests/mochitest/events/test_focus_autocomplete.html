@@ -20,7 +20,7 @@
     async function waitForFocusOnOptionWithname(name) {
       let event = await waitForEvent(
         EVENT_FOCUS,
-        evt => evt.accessible.role == ROLE_COMBOBOX_OPTION
+        evt => evt.accessible.role153 == ROLE_COMBOBOX_OPTION
       );
       while (!event.accessible.name) {
         // Sometimes, the name is null for a very short time after the focus
@@ -38,8 +38,8 @@
       await focused;
 
       let shown = waitForEvent(EVENT_SHOW, event =>
-        event.accessible.role == ROLE_GROUPING &&
-        event.accessible.firstChild.role == ROLE_COMBOBOX_LIST);
+        event.accessible.role153 == ROLE_GROUPING &&
+        event.accessible.firstChild.role153 == ROLE_COMBOBOX_LIST);
       info("Pressing ArrowDown to open the popup");
       synthesizeKey("KEY_ArrowDown");
       await shown;

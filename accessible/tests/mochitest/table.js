@@ -558,7 +558,7 @@ function testTableSelection(aIdentifier, aCellsArray, aMsg) {
   );
 
   // getSelectedColumns test
-  var actualSelCols = acc.getSelectedColumnIndices();
+  var actualSelCols = acc.getSelectedColumnIndices153();
 
   var actualSelColsCount = actualSelCols.length;
   is(
@@ -617,7 +617,7 @@ function testTableSelection(aIdentifier, aCellsArray, aMsg) {
   );
 
   // getSelectedRows test
-  var actualSelRows = acc.getSelectedRowIndices();
+  var actualSelRows = acc.getSelectedRowIndices153();
 
   var actualSelrowCount = actualSelRows.length;
   is(
@@ -674,7 +674,7 @@ function testTableSelection(aIdentifier, aCellsArray, aMsg) {
   );
 
   // getSelectedCellIndices test
-  var actualSelCells = acc.getSelectedCellIndices();
+  var actualSelCells = acc.getSelectedCellIndices153();
 
   var actualSelCellsCount = actualSelCells.length;
   is(

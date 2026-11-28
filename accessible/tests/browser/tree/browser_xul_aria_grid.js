@@ -14,7 +14,7 @@ addAccessibleTask(
   "tree/doc_xul_grid.xhtml",
   async function testXULGridProperties(browser, accDoc) {
     const gridAcc = findAccessibleChildByID(accDoc, "grid");
-    is(gridAcc.role, ROLE_GRID, "XUL hbox with role=grid has grid role");
+    is(gridAcc.role153, ROLE_GRID, "XUL hbox with role=grid has grid role");
 
     const table = gridAcc.QueryInterface(Ci.nsIAccessibleTable);
     is(table.rowCount, 2, "Grid has two rows");
@@ -26,7 +26,7 @@ addAccessibleTask(
       "cell12",
       "Correct cell at row 1, column 2"
     );
-    is(cellAcc.role, ROLE_GRID_CELL, "Cell has grid cell role");
+    is(cellAcc.role153, ROLE_GRID_CELL, "Cell has grid cell role");
 
     const cell = cellAcc.QueryInterface(Ci.nsIAccessibleTableCell);
     is(cell.rowIndex, 1, "Cell has correct row index");

@@ -44,6 +44,7 @@ NS_IMPL_CYCLE_COLLECTION_TRAVERSE_END
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(TransactionManager)
   NS_INTERFACE_MAP_ENTRY(nsITransactionManager)
+  NS_INTERFACE_MAP_ENTRY(nsITransactionManager153)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsITransactionManager)
 NS_INTERFACE_MAP_END
@@ -513,6 +514,28 @@ nsresult TransactionManager::EndTransaction(bool aAllowEmpty) {
   // Push the transaction on the undo stack:
   mUndoStack.Push(transactionItem.forget());
   return NS_OK;
+}
+
+// 52's transaction lists and listeners (nsITransactionList,
+// nsITransactionListener) have no members left to serve.
+NS_IMETHODIMP TransactionManager::GetUndoList(nsITransactionList** aUndoList) {
+  *aUndoList = nullptr;
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP TransactionManager::GetRedoList(nsITransactionList** aRedoList) {
+  *aRedoList = nullptr;
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP TransactionManager::AddListener(
+    nsITransactionListener* aListener) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP TransactionManager::RemoveListener(
+    nsITransactionListener* aListener) {
+  return NS_ERROR_NOT_IMPLEMENTED;
 }
 
 }  // namespace mozilla

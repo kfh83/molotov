@@ -30,11 +30,24 @@ class mozPersonalDictionaryLoader;
 class mozPersonalDictionarySave;
 
 class mozPersonalDictionary final : public mozIPersonalDictionary,
+                                    public mozIPersonalDictionary153,
                                     public nsIObserver,
                                     public nsSupportsWeakReference {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_MOZIPERSONALDICTIONARY
+  NS_DECL_MOZIPERSONALDICTIONARY153
+  NS_IMETHOD Check(const char16_t* aWord, const char16_t* aLang,
+                   bool* aResult) override;
+  NS_IMETHOD AddWord(const char16_t* aWord, const char16_t* aLang) override;
+  NS_IMETHOD RemoveWord(const char16_t* aWord, const char16_t* aLang) override;
+  NS_IMETHOD IgnoreWord(const char16_t* aWord) override;
+  NS_IMETHOD AddCorrection(const char16_t* aWord, const char16_t* aCorrection,
+                           const char16_t* aLang) override;
+  NS_IMETHOD RemoveCorrection(const char16_t* aWord,
+                              const char16_t* aCorrection,
+                              const char16_t* aLang) override;
+  NS_IMETHOD GetCorrection(const char16_t* aWord, char16_t*** aWords,
+                           uint32_t* aCount) override;
   NS_DECL_NSIOBSERVER
 
   mozPersonalDictionary();

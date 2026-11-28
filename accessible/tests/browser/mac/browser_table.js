@@ -172,7 +172,7 @@ addAccessibleTask(
 
     reorder = waitForEvent(
       EVENT_REORDER,
-      e => e.accessible.role == ROLE_DOCUMENT
+      e => e.accessible.role153 == ROLE_DOCUMENT
     );
     await SpecialPowers.spawn(browser, [], () => {
       content.document.getElementById("customers").remove();

@@ -6,6 +6,7 @@
 #define mozilla_a11y_xpcAccessibleDocument_h_
 
 #include "nsIAccessibleDocument.h"
+#include "nsIAccessiblePivot.h"
 
 #include "DocAccessible.h"
 #include "nsAccessibilityService.h"
@@ -19,7 +20,8 @@ namespace a11y {
  * XPCOM wrapper around DocAccessible class.
  */
 class xpcAccessibleDocument : public xpcAccessibleHyperText,
-                              public nsIAccessibleDocument {
+                              public nsIAccessibleDocument,
+                              public nsIAccessibleDocument153 {
  public:
   explicit xpcAccessibleDocument(Accessible* aIntl)
       : xpcAccessibleHyperText(aIntl),
@@ -42,11 +44,13 @@ class xpcAccessibleDocument : public xpcAccessibleHyperText,
   NS_IMETHOD GetMimeType(nsAString& aType) final;
   NS_IMETHOD GetDocType(nsAString& aType) final;
   NS_IMETHOD GetDOMDocument(dom::Document** aDOMDocument) final;
+  NS_IMETHOD GetDOMDocument(nsIDOMDocument** aDOMDocument) final;
   NS_IMETHOD GetWindow(mozIDOMWindowProxy** aDOMWindow) final;
   NS_IMETHOD GetParentDocument(nsIAccessibleDocument** aDocument) final;
   NS_IMETHOD GetChildDocumentCount(uint32_t* aCount) final;
   NS_IMETHOD GetChildDocumentAt(uint32_t aIndex,
                                 nsIAccessibleDocument** aDocument) final;
+  NS_IMETHOD GetVirtualCursor(nsIAccessiblePivot** aVirtualCursor) final;
   NS_IMETHOD GetBrowsingContext(dom::BrowsingContext** aBrowsingContext) final;
 
   /**
@@ -92,6 +96,11 @@ class xpcAccessibleDocument : public xpcAccessibleHyperText,
 
   nsTHashMap<nsPtrHashKey<const void>, xpcAccessibleGeneric*> mCache;
   bool mRemote;
+
+  /**
+   * The Firefox 52 virtual cursor, created on first use.
+   */
+  nsCOMPtr<nsIAccessiblePivot> mVirtualCursor;
 };
 
 inline xpcAccessibleGeneric* ToXPC(Accessible* aAccessible) {

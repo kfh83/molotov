@@ -32,9 +32,9 @@ async function waitForIFrameA11yReady(iFrameBrowsingContext) {
         SpecialPowers.executeSoon(() => {
           const acc = SpecialPowers.Cc[
             "@mozilla.org/accessibilityService;1"
-          ].getService(SpecialPowers.Ci.nsIAccessibilityService);
+          ].getService(SpecialPowers.Ci.nsIAccessibilityService153);
 
-          const accDoc = acc.getAccessibleFor(content.document);
+          const accDoc = acc.getAccessibleFor153(content.document);
           let state = {};
           accDoc.getState(state, {});
           if (state.value & SpecialPowers.Ci.nsIAccessibleStates.STATE_BUSY) {
@@ -64,10 +64,10 @@ async function spawnTestStates(browsingContext, elementId, expectedStates) {
   function testStates(id, expected, unexpected) {
     const acc = SpecialPowers.Cc[
       "@mozilla.org/accessibilityService;1"
-    ].getService(SpecialPowers.Ci.nsIAccessibilityService);
+    ].getService(SpecialPowers.Ci.nsIAccessibilityService153);
     const target = content.document.getElementById(id);
     let state = {};
-    acc.getAccessibleFor(target).getState(state, {});
+    acc.getAccessibleFor153(target).getState(state, {});
     if (expected === 0) {
       Assert.equal(state.value, expected);
     } else {

@@ -28,6 +28,8 @@
  * when we know that we are checking as a result of navigation.
  */
 
+#include <algorithm>
+
 #include "mozInlineSpellChecker.h"
 
 #include "mozilla/Assertions.h"
@@ -54,6 +56,9 @@
 #include "nsCOMPtr.h"
 #include "nsCRT.h"
 #include "nsGenericHTMLElement.h"
+#include "nsIDOMNode.h"
+#include "nsIDOMRange.h"
+#include "nsISelection.h"
 #include "nsRange.h"
 #include "nsIPrefBranch.h"
 #include "nsIPrefService.h"
@@ -544,6 +549,7 @@ NS_IMPL_ISUPPORTS(InitEditorSpellCheckCallback, nsIEditorSpellCheckCallback)
 
 NS_INTERFACE_MAP_BEGIN(mozInlineSpellChecker)
   NS_INTERFACE_MAP_ENTRY(nsIInlineSpellChecker)
+  NS_INTERFACE_MAP_ENTRY(nsIInlineSpellChecker153)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener153)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDOMEventListener153)
@@ -770,7 +776,7 @@ mozInlineSpellChecker::SetEnableRealTimeSpell(bool aEnabled) {
     // range to DoSpellCheck, which in our case is the entire range. But this
     // optimization doesn't matter because there is nothing in the spellcheck
     // selection when starting, which triggers a better optimization.
-    return SpellCheckRange(nullptr);
+    return SpellCheckRange(static_cast<nsRange*>(nullptr));
   }
 
   if (mPendingSpellCheck) {
@@ -779,7 +785,7 @@ mozInlineSpellChecker::SetEnableRealTimeSpell(bool aEnabled) {
   }
 
   mPendingSpellCheck = new EditorSpellCheck();
-  mPendingSpellCheck->SetFilterType(nsIEditorSpellCheck::FILTERTYPE_MAIL);
+  mPendingSpellCheck->SetFilterType(nsIEditorSpellCheck153::FILTERTYPE_MAIL);
 
   mPendingInitEditorSpellCheckCallback = new InitEditorSpellCheckCallback(this);
   nsresult rv = mPendingSpellCheck->InitSpellChecker(
@@ -811,7 +817,7 @@ nsresult mozInlineSpellChecker::EditorSpellCheckInited() {
   // range to DoSpellCheck, which in our case is the entire range. But this
   // optimization doesn't matter because there is nothing in the spellcheck
   // selection when starting, which triggers a better optimization.
-  return SpellCheckRange(nullptr);
+  return SpellCheckRange(static_cast<nsRange*>(nullptr));
 }
 
 // Changes the number of pending spell checks by the given delta.  If the number
@@ -2103,4 +2109,91 @@ NS_IMETHODIMP
 mozInlineSpellChecker::GetSpellCheckPending(bool* aPending) {
   *aPending = mNumPendingSpellChecks > 0;
   return NS_OK;
+}
+
+static nsRange* RangeFrom52(nsIDOMRange* aRange) {
+  if (!aRange) {
+    return nullptr;
+  }
+  // nsRange answers nsIDOMRange with its AbstractRange's nsISupports pointer.
+  AbstractRange* abstractRange =
+      static_cast<AbstractRange*>(static_cast<nsISupports*>(aRange));
+  return abstractRange->AsDynamicRange();
+}
+
+NS_IMETHODIMP
+mozInlineSpellChecker::SpellCheckAfterEditorChange(
+    int32_t aAction, nsISelection* aSelection,
+    nsIDOMNode* aPreviousSelectedNode, int32_t aPreviousSelectedOffset,
+    nsIDOMNode* aStartNode, int32_t aStartOffset, nsIDOMNode* aEndNode,
+    int32_t aEndOffset) {
+  NS_ENSURE_ARG_POINTER(aSelection);
+  // 52's EditAction numbers for the actions the spell checker distinguishes.
+  EditSubAction editSubAction;
+  switch (aAction) {
+    case 2000:
+      editSubAction = EditSubAction::eInsertText;
+      break;
+    case 2001:
+      editSubAction = EditSubAction::eInsertTextComingFromIME;
+      break;
+    case 2002:
+      editSubAction = EditSubAction::eDeleteSelectedContent;
+      break;
+    default:
+      editSubAction = EditSubAction::eNone;
+      break;
+  }
+  // Selection answers nsISelection with its nsISupports pointer.
+  RefPtr<Selection> selection =
+      static_cast<Selection*>(static_cast<nsISupports*>(aSelection));
+  nsCOMPtr<nsINode> previousSelectedNode =
+      do_QueryInterface(aPreviousSelectedNode);
+  nsCOMPtr<nsINode> startNode = do_QueryInterface(aStartNode);
+  nsCOMPtr<nsINode> endNode = do_QueryInterface(aEndNode);
+  return SpellCheckAfterEditorChange(
+      editSubAction, *selection, previousSelectedNode,
+      AssertedCast<uint32_t>(std::max(aPreviousSelectedOffset, 0)), startNode,
+      AssertedCast<uint32_t>(std::max(aStartOffset, 0)), endNode,
+      AssertedCast<uint32_t>(std::max(aEndOffset, 0)));
+}
+
+NS_IMETHODIMP
+mozInlineSpellChecker::SpellCheckRange(nsIDOMRange* aSelection) {
+  return SpellCheckRange(RangeFrom52(aSelection));
+}
+
+NS_IMETHODIMP
+mozInlineSpellChecker::GetMisspelledWord(nsIDOMNode* aNode, int32_t aOffset,
+                                         nsIDOMRange** aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+  *aResult = nullptr;
+  nsCOMPtr<nsINode> node = do_QueryInterface(aNode);
+  RefPtr<nsRange> range;
+  nsresult rv = GetMisspelledWord(
+      node, AssertedCast<uint32_t>(std::max(aOffset, 0)),
+      getter_AddRefs(range));
+  NS_ENSURE_SUCCESS(rv, rv);
+  if (range) {
+    CallQueryInterface(range.get(), aResult);
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+mozInlineSpellChecker::ReplaceWord(nsIDOMNode* aNode, int32_t aOffset,
+                                   const nsAString& aNewword) {
+  nsCOMPtr<nsINode> node = do_QueryInterface(aNode);
+  return ReplaceWord(node, AssertedCast<uint32_t>(std::max(aOffset, 0)),
+                     aNewword);
+}
+
+NS_IMETHODIMP
+mozInlineSpellChecker::IgnoreWords(const char16_t** aWordsToIgnore,
+                                   uint32_t aCount) {
+  nsTArray<nsString> words(aCount);
+  for (uint32_t i = 0; i < aCount; ++i) {
+    words.AppendElement(nsDependentString(aWordsToIgnore[i]));
+  }
+  return IgnoreWords(words);
 }

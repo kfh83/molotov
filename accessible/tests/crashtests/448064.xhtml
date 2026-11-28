@@ -48,8 +48,8 @@ function dumpAccessibleTree(aNode, level) {
 
 function A(o) {
   var acc = SpecialPowers.Cc["@mozilla.org/accessibilityService;1"]
-                         .getService(SpecialPowers.Ci.nsIAccessibilityService);
-  return acc.getAccessibleFor(o);
+                         .getService(SpecialPowers.Ci.nsIAccessibilityService153);
+  return acc.getAccessibleFor153(o);
 }
 
 function beginAccessible() {

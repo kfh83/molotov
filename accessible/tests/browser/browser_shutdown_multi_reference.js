@@ -10,17 +10,13 @@ add_task(async function () {
   const [a11yInitObserver, a11yInit] = initAccService();
   await a11yInitObserver;
 
-  let accService1 = Cc["@mozilla.org/accessibilityService;1"].getService(
-    Ci.nsIAccessibilityService
-  );
+  let accService1 = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
   await a11yInit;
   ok(accService1, "Service initialized");
 
   // Add another reference to a11y service. This will not trigger
   // 'a11y-init-or-shutdown' event
-  let accService2 = Cc["@mozilla.org/accessibilityService;1"].getService(
-    Ci.nsIAccessibilityService
-  );
+  let accService2 = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
   ok(accService2, "Service initialized");
 
   info("Removing all service references");

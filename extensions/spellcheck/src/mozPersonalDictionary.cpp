@@ -47,6 +47,7 @@ NS_IMPL_RELEASE(mozPersonalDictionary)
 
 NS_INTERFACE_MAP_BEGIN(mozPersonalDictionary)
   NS_INTERFACE_MAP_ENTRY(mozIPersonalDictionary)
+  NS_INTERFACE_MAP_ENTRY(mozIPersonalDictionary153)
   NS_INTERFACE_MAP_ENTRY(nsIObserver)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, mozIPersonalDictionary)
@@ -417,6 +418,54 @@ NS_IMETHODIMP mozPersonalDictionary::EndSession() {
   WaitForSave();
   mIgnoreTable.Clear();
   return NS_OK;
+}
+
+NS_IMETHODIMP
+mozPersonalDictionary::Check(const char16_t* aWord, const char16_t* aLang,
+                             bool* aResult) {
+  NS_ENSURE_ARG_POINTER(aWord);
+  return Check(nsDependentString(aWord), aResult);
+}
+
+NS_IMETHODIMP
+mozPersonalDictionary::AddWord(const char16_t* aWord, const char16_t* aLang) {
+  NS_ENSURE_ARG_POINTER(aWord);
+  return AddWord(nsDependentString(aWord));
+}
+
+NS_IMETHODIMP
+mozPersonalDictionary::RemoveWord(const char16_t* aWord,
+                                  const char16_t* aLang) {
+  NS_ENSURE_ARG_POINTER(aWord);
+  return RemoveWord(nsDependentString(aWord));
+}
+
+NS_IMETHODIMP
+mozPersonalDictionary::IgnoreWord(const char16_t* aWord) {
+  if (!aWord) {
+    return NS_OK;
+  }
+  return IgnoreWord(nsDependentString(aWord));
+}
+
+NS_IMETHODIMP
+mozPersonalDictionary::AddCorrection(const char16_t* aWord,
+                                     const char16_t* aCorrection,
+                                     const char16_t* aLang) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+mozPersonalDictionary::RemoveCorrection(const char16_t* aWord,
+                                        const char16_t* aCorrection,
+                                        const char16_t* aLang) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+mozPersonalDictionary::GetCorrection(const char16_t* aWord, char16_t*** aWords,
+                                     uint32_t* aCount) {
+  return NS_ERROR_NOT_IMPLEMENTED;
 }
 
 NS_IMETHODIMP mozPersonalDictionary::Observe(nsISupports* aSubject,

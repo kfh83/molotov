@@ -49,7 +49,7 @@ addAccessibleTask(
     //   option the select contains
     if (isRemote) {
       is(
-        remoteAccDropdown.role,
+        remoteAccDropdown.role153,
         ROLE_COMBOBOX_LIST,
         "Select's first child is the combobox list"
       );
@@ -100,7 +100,7 @@ addAccessibleTask(
     //   option the select contains
     if (isRemote) {
       is(
-        remoteAccDropdown.role,
+        remoteAccDropdown.role153,
         ROLE_COMBOBOX_LIST,
         "Select's first child is the combobox list"
       );
@@ -141,7 +141,7 @@ addAccessibleTask(
     //   option the select contains
     if (isRemote) {
       is(
-        remoteAccDropdown.role,
+        remoteAccDropdown.role153,
         ROLE_COMBOBOX_LIST,
         "Select's first child is the combobox list"
       );

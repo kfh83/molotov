@@ -238,7 +238,7 @@ TextLeafPoint UiaTextRange::FindBoundary(const TextLeafPoint& aOrigin,
   AccessibleTextBoundary boundary;
   switch (aUnit) {
     case TextUnit_Character:
-      boundary = nsIAccessibleText::BOUNDARY_CLUSTER;
+      boundary = nsIAccessibleText153::BOUNDARY_CLUSTER;
       break;
     case TextUnit_Word:
       boundary = nsIAccessibleText::BOUNDARY_WORD_START;
@@ -247,7 +247,7 @@ TextLeafPoint UiaTextRange::FindBoundary(const TextLeafPoint& aOrigin,
       boundary = nsIAccessibleText::BOUNDARY_LINE_START;
       break;
     case TextUnit_Paragraph:
-      boundary = nsIAccessibleText::BOUNDARY_PARAGRAPH;
+      boundary = nsIAccessibleText153::BOUNDARY_PARAGRAPH;
       break;
     default:
       return TextLeafPoint();

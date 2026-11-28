@@ -112,8 +112,8 @@ addAccessibleTask(``, async function testXulBoxNoTextInterface() {
   focused = waitForEvent(
     EVENT_FOCUS,
     evt =>
-      evt.accessible.DOMNode.tagName == "hbox" &&
-      evt.accessible.DOMNode.role == "button"
+      evt.accessible.DOMNode153.tagName == "hbox" &&
+      evt.accessible.DOMNode153.role == "button"
   );
   EventUtils.synthesizeKey("KEY_Tab");
   await focused;

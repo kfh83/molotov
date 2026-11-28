@@ -19,9 +19,7 @@ add_task(async function testForceDisable() {
   let [a11yInitObserver, a11yInit] = initAccService();
   await a11yInitObserver;
 
-  let accService = Cc["@mozilla.org/accessibilityService;1"].getService(
-    Ci.nsIAccessibilityService
-  );
+  let accService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
   await a11yInit;
   ok(Services.appinfo.accessibilityEnabled, "Accessibility is enabled");
 
@@ -34,9 +32,7 @@ add_task(async function testForceDisable() {
   ok(!Services.appinfo.accessibilityEnabled, "Accessibility is disabled");
 
   info("Attempt to get an instance of a11y service and call its method.");
-  accService = Cc["@mozilla.org/accessibilityService;1"].getService(
-    Ci.nsIAccessibilityService
-  );
+  accService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
   try {
     accService.getAccesssibleFor(document);
     ok(false, "getAccesssibleFor should've triggered an exception.");
@@ -55,9 +51,7 @@ add_task(async function testForceDisable() {
   [a11yInitObserver, a11yInit] = initAccService();
   await a11yInitObserver;
 
-  accService = Cc["@mozilla.org/accessibilityService;1"].getService(
-    Ci.nsIAccessibilityService
-  );
+  accService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
   await a11yInit;
   ok(Services.appinfo.accessibilityEnabled, "Accessibility is enabled");
 

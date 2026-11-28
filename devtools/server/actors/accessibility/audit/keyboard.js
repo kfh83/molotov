@@ -56,53 +56,53 @@ const FOCUS_PSEUDO_CLASS = ":focus";
 const MOZ_FOCUSRING_PSEUDO_CLASS = ":-moz-focusring";
 
 const KEYBOARD_FOCUSABLE_ROLES = new Set([
-  Ci.nsIAccessibleRole.ROLE_BUTTONMENU,
-  Ci.nsIAccessibleRole.ROLE_CHECKBUTTON,
-  Ci.nsIAccessibleRole.ROLE_COMBOBOX,
-  Ci.nsIAccessibleRole.ROLE_EDITCOMBOBOX,
-  Ci.nsIAccessibleRole.ROLE_ENTRY,
-  Ci.nsIAccessibleRole.ROLE_LINK,
-  Ci.nsIAccessibleRole.ROLE_LISTBOX,
-  Ci.nsIAccessibleRole.ROLE_PASSWORD_TEXT,
-  Ci.nsIAccessibleRole.ROLE_PUSHBUTTON,
-  Ci.nsIAccessibleRole.ROLE_RADIOBUTTON,
-  Ci.nsIAccessibleRole.ROLE_SLIDER,
-  Ci.nsIAccessibleRole.ROLE_SEARCHBOX,
-  Ci.nsIAccessibleRole.ROLE_SPINBUTTON,
-  Ci.nsIAccessibleRole.ROLE_SUMMARY,
-  Ci.nsIAccessibleRole.ROLE_SWITCH,
-  Ci.nsIAccessibleRole.ROLE_TOGGLE_BUTTON,
+  Ci.nsIAccessibleRole153.ROLE_BUTTONMENU,
+  Ci.nsIAccessibleRole153.ROLE_CHECKBUTTON,
+  Ci.nsIAccessibleRole153.ROLE_COMBOBOX,
+  Ci.nsIAccessibleRole153.ROLE_EDITCOMBOBOX,
+  Ci.nsIAccessibleRole153.ROLE_ENTRY,
+  Ci.nsIAccessibleRole153.ROLE_LINK,
+  Ci.nsIAccessibleRole153.ROLE_LISTBOX,
+  Ci.nsIAccessibleRole153.ROLE_PASSWORD_TEXT,
+  Ci.nsIAccessibleRole153.ROLE_PUSHBUTTON,
+  Ci.nsIAccessibleRole153.ROLE_RADIOBUTTON,
+  Ci.nsIAccessibleRole153.ROLE_SLIDER,
+  Ci.nsIAccessibleRole153.ROLE_SEARCHBOX,
+  Ci.nsIAccessibleRole153.ROLE_SPINBUTTON,
+  Ci.nsIAccessibleRole153.ROLE_SUMMARY,
+  Ci.nsIAccessibleRole153.ROLE_SWITCH,
+  Ci.nsIAccessibleRole153.ROLE_TOGGLE_BUTTON,
 ]);
 
 const INTERACTIVE_ROLES = new Set([
   ...KEYBOARD_FOCUSABLE_ROLES,
-  Ci.nsIAccessibleRole.ROLE_CHECK_MENU_ITEM,
-  Ci.nsIAccessibleRole.ROLE_CHECK_RICH_OPTION,
-  Ci.nsIAccessibleRole.ROLE_COMBOBOX_OPTION,
-  Ci.nsIAccessibleRole.ROLE_MENUITEM,
-  Ci.nsIAccessibleRole.ROLE_OPTION,
-  Ci.nsIAccessibleRole.ROLE_OUTLINE,
-  Ci.nsIAccessibleRole.ROLE_OUTLINEITEM,
-  Ci.nsIAccessibleRole.ROLE_PAGETAB,
-  Ci.nsIAccessibleRole.ROLE_PARENT_MENUITEM,
-  Ci.nsIAccessibleRole.ROLE_RADIO_MENU_ITEM,
-  Ci.nsIAccessibleRole.ROLE_RICH_OPTION,
+  Ci.nsIAccessibleRole153.ROLE_CHECK_MENU_ITEM,
+  Ci.nsIAccessibleRole153.ROLE_CHECK_RICH_OPTION,
+  Ci.nsIAccessibleRole153.ROLE_COMBOBOX_OPTION,
+  Ci.nsIAccessibleRole153.ROLE_MENUITEM,
+  Ci.nsIAccessibleRole153.ROLE_OPTION,
+  Ci.nsIAccessibleRole153.ROLE_OUTLINE,
+  Ci.nsIAccessibleRole153.ROLE_OUTLINEITEM,
+  Ci.nsIAccessibleRole153.ROLE_PAGETAB,
+  Ci.nsIAccessibleRole153.ROLE_PARENT_MENUITEM,
+  Ci.nsIAccessibleRole153.ROLE_RADIO_MENU_ITEM,
+  Ci.nsIAccessibleRole153.ROLE_RICH_OPTION,
 ]);
 
 const INTERACTIVE_IF_FOCUSABLE_ROLES = new Set([
   // If article is focusable, we can assume it is inside a feed.
-  Ci.nsIAccessibleRole.ROLE_ARTICLE,
+  Ci.nsIAccessibleRole153.ROLE_ARTICLE,
   // Column header can be focusable.
-  Ci.nsIAccessibleRole.ROLE_COLUMNHEADER,
-  Ci.nsIAccessibleRole.ROLE_GRID_CELL,
-  Ci.nsIAccessibleRole.ROLE_MENUBAR,
-  Ci.nsIAccessibleRole.ROLE_MENUPOPUP,
-  Ci.nsIAccessibleRole.ROLE_PAGETABLIST,
+  Ci.nsIAccessibleRole153.ROLE_COLUMNHEADER,
+  Ci.nsIAccessibleRole153.ROLE_GRID_CELL,
+  Ci.nsIAccessibleRole153.ROLE_MENUBAR,
+  Ci.nsIAccessibleRole153.ROLE_MENUPOPUP,
+  Ci.nsIAccessibleRole153.ROLE_PAGETABLIST,
   // Row header can be focusable.
-  Ci.nsIAccessibleRole.ROLE_ROWHEADER,
-  Ci.nsIAccessibleRole.ROLE_SCROLLBAR,
-  Ci.nsIAccessibleRole.ROLE_SEPARATOR,
-  Ci.nsIAccessibleRole.ROLE_TOOLBAR,
+  Ci.nsIAccessibleRole153.ROLE_ROWHEADER,
+  Ci.nsIAccessibleRole153.ROLE_SCROLLBAR,
+  Ci.nsIAccessibleRole153.ROLE_SEPARATOR,
+  Ci.nsIAccessibleRole153.ROLE_TOOLBAR,
 ]);
 
 /**
@@ -137,11 +137,11 @@ function isKeyboardFocusable(accessible) {
   accessible.getState(state, {});
   // State will be focusable even if the tabindex is negative.
   return (
-    state.value & Ci.nsIAccessibleStates.STATE_FOCUSABLE &&
+    state.value & Ci.nsIAccessibleStates153.STATE_FOCUSABLE &&
     // Platform accessibility will still report STATE_FOCUSABLE even with the
     // tabindex="-1" so we need to check that it is >= 0 to be considered
     // keyboard focusable.
-    accessible.DOMNode.tabIndex > -1
+    accessible.DOMNode153.tabIndex > -1
   );
 }
 
@@ -312,7 +312,7 @@ function focusStyleRule(accessible) {
  *         accessible action associated with it, audit report object otherwise.
  */
 function interactiveRule(accessible) {
-  if (!INTERACTIVE_ROLES.has(accessible.role)) {
+  if (!INTERACTIVE_ROLES.has(accessible.role153)) {
     return null;
   }
 
@@ -336,7 +336,7 @@ function interactiveRule(accessible) {
  *         when enabled, audit report object otherwise.
  */
 function focusableRule(accessible) {
-  if (!KEYBOARD_FOCUSABLE_ROLES.has(accessible.role)) {
+  if (!KEYBOARD_FOCUSABLE_ROLES.has(accessible.role153)) {
     return null;
   }
 
@@ -344,7 +344,7 @@ function focusableRule(accessible) {
   accessible.getState(state, {});
   // We only expect in interactive accessible object to be focusable if it is
   // not disabled.
-  if (state.value & Ci.nsIAccessibleStates.STATE_UNAVAILABLE) {
+  if (state.value & Ci.nsIAccessibleStates153.STATE_UNAVAILABLE) {
     return null;
   }
 
@@ -378,20 +378,20 @@ function focusableRule(accessible) {
  */
 function semanticsRule(accessible) {
   if (
-    INTERACTIVE_ROLES.has(accessible.role) ||
+    INTERACTIVE_ROLES.has(accessible.role153) ||
     // Visible listboxes will have focusable state when inside comboboxes.
-    accessible.role === Ci.nsIAccessibleRole.ROLE_COMBOBOX_LIST
+    accessible.role153 === Ci.nsIAccessibleRole153.ROLE_COMBOBOX_LIST
   ) {
     return null;
   }
 
   if (isKeyboardFocusable(accessible)) {
-    if (INTERACTIVE_IF_FOCUSABLE_ROLES.has(accessible.role)) {
+    if (INTERACTIVE_IF_FOCUSABLE_ROLES.has(accessible.role153)) {
       return null;
     }
 
     // ROLE_TABLE is used for grids too which are considered interactive.
-    if (accessible.role === Ci.nsIAccessibleRole.ROLE_TABLE) {
+    if (accessible.role153 === Ci.nsIAccessibleRole153.ROLE_TABLE) {
       const ariaRoles = getAriaRoles(accessible);
       if (ariaRoles && ariaRoles.includes("grid")) {
         return null;
@@ -405,17 +405,17 @@ function semanticsRule(accessible) {
   accessible.getState(state, {});
   if (
     // Ignore text leafs.
-    accessible.role === Ci.nsIAccessibleRole.ROLE_TEXT_LEAF ||
+    accessible.role153 === Ci.nsIAccessibleRole153.ROLE_TEXT_LEAF ||
     // Ignore accessibles with no accessible actions.
     accessible.actionCount === 0 ||
     // Ignore labels that have a label for relation with their target because
     // they are clickable.
-    (accessible.role === Ci.nsIAccessibleRole.ROLE_LABEL &&
-      accessible.getRelationByType(Ci.nsIAccessibleRelation.RELATION_LABEL_FOR)
+    (accessible.role153 === Ci.nsIAccessibleRole153.ROLE_LABEL &&
+      accessible.getRelationByType(Ci.nsIAccessibleRelation153.RELATION_LABEL_FOR)
         .targetsCount > 0) ||
     // Ignore images that are inside an anchor (have linked state).
-    (accessible.role === Ci.nsIAccessibleRole.ROLE_GRAPHIC &&
-      state.value & Ci.nsIAccessibleStates.STATE_LINKED)
+    (accessible.role153 === Ci.nsIAccessibleRole153.ROLE_GRAPHIC &&
+      state.value & Ci.nsIAccessibleStates153.STATE_LINKED)
   ) {
     return null;
   }
@@ -465,8 +465,8 @@ function auditKeyboard(accessible) {
   }
   // Do not test anything on accessible objects for documents or frames.
   if (
-    accessible.role === Ci.nsIAccessibleRole.ROLE_DOCUMENT ||
-    accessible.role === Ci.nsIAccessibleRole.ROLE_INTERNAL_FRAME
+    accessible.role153 === Ci.nsIAccessibleRole153.ROLE_DOCUMENT ||
+    accessible.role153 === Ci.nsIAccessibleRole153.ROLE_INTERNAL_FRAME
   ) {
     return null;
   }

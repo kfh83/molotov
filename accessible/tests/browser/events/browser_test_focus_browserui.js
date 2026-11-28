@@ -39,7 +39,7 @@ async function runTests(browser) {
 
   onFocus = waitForEvent(
     EVENT_FOCUS,
-    event => event.accessible.DOMNode == gURLBar.inputField
+    event => event.accessible.DOMNode153 == gURLBar.inputField
   );
   EventUtils.synthesizeKey("t", { accelKey: true }, browser.documentGlobal);
   evt = await onFocus;

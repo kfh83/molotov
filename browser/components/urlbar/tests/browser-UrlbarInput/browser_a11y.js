@@ -29,21 +29,19 @@ add_task(async function test_searchmode_switcher_exposed_once() {
     "The search mode switcher is available"
   );
 
-  let accService = Cc["@mozilla.org/accessibilityService;1"].getService(
-    Ci.nsIAccessibilityService
-  );
+  let accService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
   let container = gURLBar.querySelector(".urlbar-input-container");
   let button = switcher.shadowRoot.querySelector("button");
   let containerAcc, buttonAcc;
   await TestUtils.waitForCondition(() => {
-    containerAcc = accService.getAccessibleFor(container);
-    buttonAcc = accService.getAccessibleFor(button);
+    containerAcc = accService.getAccessibleFor153(container);
+    buttonAcc = accService.getAccessibleFor153(button);
     return containerAcc && buttonAcc;
   }, "Waiting for the accessibility service to expose the search mode switcher");
 
   is(
-    buttonAcc.role,
-    Ci.nsIAccessibleRole.ROLE_PUSHBUTTON,
+    buttonAcc.role153,
+    Ci.nsIAccessibleRole153.ROLE_PUSHBUTTON,
     "The search mode switcher is a button"
   );
   is(
@@ -65,11 +63,11 @@ add_task(async function test_searchmode_switcher_exposed_once() {
     extraState = {};
   buttonAcc.getState(state, extraState);
   Assert.ok(
-    state.value & Ci.nsIAccessibleStates.STATE_HASPOPUP,
+    state.value & Ci.nsIAccessibleStates153.STATE_HASPOPUP,
     "The button announces that it opens a menu"
   );
   Assert.ok(
-    state.value & Ci.nsIAccessibleStates.STATE_COLLAPSED,
+    state.value & Ci.nsIAccessibleStates153.STATE_COLLAPSED,
     "The button announces that the menu is closed"
   );
 });

@@ -1458,7 +1458,8 @@ nsresult HTMLEditor::DeleteTableCellWithTransaction(
       // The setCaret object will call AutoSelectionSetterAfterTableEdit in its
       // destructor
       AutoSelectionSetterAfterTableEdit setCaret(
-          *this, table, startRowIndex, startColIndex, ePreviousColumn, false);
+          *this, table, startRowIndex, startColIndex,
+          nsITableEditor::ePreviousColumn, false);
       AutoTransactionsConserveSelection dontChangeSelection(*this);
 
       // XXX Removing cell element causes not adjusting colspan.
@@ -1491,7 +1492,8 @@ nsresult HTMLEditor::DeleteTableCellWithTransaction(
   // The setCaret object will call AutoSelectionSetterAfterTableEdit in its
   // destructor
   AutoSelectionSetterAfterTableEdit setCaret(
-      *this, table, startRowIndex, startColIndex, ePreviousColumn, false);
+      *this, table, startRowIndex, startColIndex,
+      nsITableEditor::ePreviousColumn, false);
   AutoTransactionsConserveSelection dontChangeSelection(*this);
 
   bool checkToDeleteRow = true;
@@ -1705,7 +1707,8 @@ nsresult HTMLEditor::DeleteTableCellContentsWithTransaction() {
   }
 
   AutoSelectionSetterAfterTableEdit setCaret(
-      *this, table, startRowIndex, startColIndex, ePreviousColumn, false);
+      *this, table, startRowIndex, startColIndex,
+      nsITableEditor::ePreviousColumn, false);
 
   for (RefPtr<Element> selectedCellElement = std::move(cell);
        selectedCellElement; selectedCellElement = scanner.GetNextElement()) {
@@ -1823,7 +1826,8 @@ nsresult HTMLEditor::DeleteSelectedTableColumnsWithTransaction(
 
   // We control selection resetting after the insert...
   AutoSelectionSetterAfterTableEdit setCaret(
-      *this, table, startRowIndex, startColIndex, ePreviousRow, false);
+      *this, table, startRowIndex, startColIndex, nsITableEditor::ePreviousRow,
+      false);
 
   // If 2 or more cells are not selected, removing columns starting from
   // a column which contains first selection range.
@@ -2085,7 +2089,8 @@ nsresult HTMLEditor::DeleteSelectedTableRowsWithTransaction(
 
   // We control selection resetting after the insert...
   AutoSelectionSetterAfterTableEdit setCaret(
-      *this, table, startRowIndex, startColIndex, ePreviousRow, false);
+      *this, table, startRowIndex, startColIndex, nsITableEditor::ePreviousRow,
+      false);
   // Don't change selection during deletions
   AutoTransactionsConserveSelection dontChangeSelection(*this);
 
@@ -2741,7 +2746,8 @@ NS_IMETHODIMP HTMLEditor::SplitTableCell() {
 
   // We reset selection
   AutoSelectionSetterAfterTableEdit setCaret(
-      *this, table, startRowIndex, startColIndex, ePreviousColumn, false);
+      *this, table, startRowIndex, startColIndex,
+      nsITableEditor::ePreviousColumn, false);
   //...so suppress Rules System selection munging
   AutoTransactionsConserveSelection dontChangeSelection(*this);
 
@@ -4308,7 +4314,7 @@ void HTMLEditor::SetSelectionAfterTableEdit(Element* aTable, int32_t aRow,
     //   direction requested, but move in other direction if already at
     //   beginning of row or column
     switch (aDirection) {
-      case ePreviousColumn:
+      case nsITableEditor::ePreviousColumn:
         if (!aCol) {
           if (aRow > 0) {
             aRow--;
@@ -4319,7 +4325,7 @@ void HTMLEditor::SetSelectionAfterTableEdit(Element* aTable, int32_t aRow,
           aCol--;
         }
         break;
-      case ePreviousRow:
+      case nsITableEditor::ePreviousRow:
         if (!aRow) {
           if (aCol > 0) {
             aCol--;

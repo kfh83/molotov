@@ -10,9 +10,7 @@
       var service = Cc["@mozilla.org/accessibilityService;1"];
       if (service) {
         // fails if build lacks accessibility module
-        gAccService = Cc["@mozilla.org/accessibilityService;1"].getService(
-          Ci.nsIAccessibilityService
-        );
+        gAccService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
       }
     }
     return !!gAccService;
@@ -20,7 +18,7 @@
 
   function getAccessible(aNode) {
     try {
-      return gAccService.getAccessibleFor(aNode);
+      return gAccService.getAccessibleFor153(aNode);
     } catch (e) {}
 
     return null;

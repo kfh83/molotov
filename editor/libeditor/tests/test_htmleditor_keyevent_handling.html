@@ -708,7 +708,7 @@ async function runTests() {
 
   await doTest(htmlEditor, "contenteditable=\"true\"", false, true, false);
 
-  const nsIEditor = SpecialPowers.Ci.nsIEditor;
+  const nsIEditor = SpecialPowers.Ci.nsIEditor153;
   var editor = SpecialPowers.wrap(window).docShell.editor;
   var flags = editor.flags;
   // readonly

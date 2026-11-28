@@ -120,7 +120,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=1733878
     var editor = editingSession.getEditorForWindow(window);
     editor.QueryInterface(Ci.nsIHTMLEditor);
     editor.QueryInterface(Ci.nsIEditorMailSupport);
-    editor.flags |= SpecialPowers.Ci.nsIEditor.eEditorPlaintextMask;
+    editor.flags |= SpecialPowers.Ci.nsIEditor153.eEditorPlaintextMask;
     return editor;
   }
   </script>

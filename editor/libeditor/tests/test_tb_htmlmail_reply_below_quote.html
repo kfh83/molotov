@@ -14,10 +14,10 @@ SimpleTest.waitForFocus(async () => {
   const htmlEditor = getHTMLEditor();
   htmlEditor.enableUndo(false);
   // https://searchfox.org/comm-central/rev/1016048a635bd062b826bfe767c86acaeadd004a/mailnews/compose/src/nsMsgCompose.cpp#529
-  const precedingDiv = SpecialPowers.unwrap(htmlEditor.createElementWithDefaults("div"));
+  const precedingDiv = SpecialPowers.unwrap(htmlEditor.createElementWithDefaults153("div"));
   precedingDiv.innerHTML = "Somebody wrote:";
-  precedingDiv.appendChild(SpecialPowers.unwrap(htmlEditor.createElementWithDefaults("br")));
-  htmlEditor.insertElementAtSelection(precedingDiv, true);
+  precedingDiv.appendChild(SpecialPowers.unwrap(htmlEditor.createElementWithDefaults153("br")));
+  htmlEditor.insertElementAtSelection153(precedingDiv, true);
   getSelection().collapse(document.body, 1); // Collapse selection after the <div>
   const originalHTMLMailHead = `
     <meta charset="utf-8">
@@ -37,7 +37,7 @@ SimpleTest.waitForFocus(async () => {
 </html>
 `;
   // https://searchfox.org/comm-central/rev/1016048a635bd062b826bfe767c86acaeadd004a/mailnews/compose/src/nsMsgCompose.cpp#537-538
-  const blockquote = SpecialPowers.unwrap(htmlEditor.insertAsCitedQuotation(originalHTMLMail, "", true));
+  const blockquote = SpecialPowers.unwrap(htmlEditor.insertAsCitedQuotation153(originalHTMLMail, "", true));
   const expectedBlockquoteContent = `\n\n  ${originalHTMLMailHead}\n  ${originalHTMLMailBody}\n\n`;
   is(
     blockquote.innerHTML,
@@ -46,9 +46,9 @@ SimpleTest.waitForFocus(async () => {
   );
   // https://searchfox.org/comm-central/rev/59abd448822dcbee815be6d599b19108d0d42c0b/mail/components/compose/content/MsgComposeCommands.js#740
   getSelection().collapse(document.body, 2); // Collapse selection after the <blockquote>
-  const p = SpecialPowers.unwrap(htmlEditor.createElementWithDefaults("p"));
-  p.appendChild(SpecialPowers.unwrap(htmlEditor.createElementWithDefaults("br")));
-  htmlEditor.insertElementAtSelection(p, false);
+  const p = SpecialPowers.unwrap(htmlEditor.createElementWithDefaults153("p"));
+  p.appendChild(SpecialPowers.unwrap(htmlEditor.createElementWithDefaults153("br")));
+  htmlEditor.insertElementAtSelection153(p, false);
   getSelection().collapse(p, 0);
   is(
     document.body.innerHTML,
@@ -63,8 +63,8 @@ function getHTMLEditor() {
   var Ci = SpecialPowers.Ci;
   var editingSession = SpecialPowers.wrap(window).docShell.editingSession;
   return editingSession.getEditorForWindow(window)
-    .QueryInterface(Ci.nsIHTMLEditor)
-    .QueryInterface(Ci.nsIEditorMailSupport);
+    .QueryInterface(Ci.nsIHTMLEditor153)
+    .QueryInterface(Ci.nsIEditorMailSupport153);
 }
 </script>
 </head>

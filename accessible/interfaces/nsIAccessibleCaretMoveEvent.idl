@@ -1,3 +1,4 @@
+/* -*- Mode: C++; tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*-
 /* This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -9,6 +10,20 @@
  */
 [scriptable, builtinclass, uuid(ed1982e4-57d7-41a8-8cd8-9023f809383e)]
 interface nsIAccessibleCaretMoveEvent: nsIAccessibleEvent
+{
+  /**
+   * Return caret offset.
+   */
+  readonly attribute long caretOffset;
+};
+
+/**
+ * Fired when the caret changes position in text.
+ *
+ * The later (Firefox 153) declaration of nsIAccessibleCaretMoveEvent.
+ */
+[scriptable, builtinclass, uuid(b804b8e6-de4d-4954-ad41-c030a867a0b9)]
+interface nsIAccessibleCaretMoveEvent153: nsIAccessibleEvent153
 {
   /**
    * Return caret offset.

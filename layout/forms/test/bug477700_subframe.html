@@ -19,11 +19,11 @@
           var t = $("target");
           doIs(t.value, "Test", "Typing should work");
           (function() {
-            SpecialPowers.wrap(t).editor.undo();
+            SpecialPowers.wrap(t).editor.undo153();
           })()
           doIs(t.value, "", "Undo should work");
           (function() {
-            SpecialPowers.wrap(t).editor.redo();
+            SpecialPowers.wrap(t).editor.redo153();
           })()
           doIs(t.value, "Test", "Redo should work");
           window.parent.postMessage("f", "*");

@@ -18,7 +18,7 @@ static const uint32_t XPC_TABLE_DEFAULT_SIZE = 40;
 // nsISupports
 
 NS_IMPL_ISUPPORTS_INHERITED(xpcAccessibleTable, xpcAccessibleHyperText,
-                            nsIAccessibleTable)
+                            nsIAccessibleTable, nsIAccessibleTable153)
 
 ////////////////////////////////////////////////////////////////////////////////
 // nsIAccessibleTable
@@ -285,6 +285,67 @@ xpcAccessibleTable::GetSelectedRowIndices(nsTArray<uint32_t>& aRowsArray) {
   Intl()->SelectedRowIndices(&aRowsArray);
 
   return NS_OK;
+}
+
+static nsresult CopyIndicesTo52(nsresult aRv,
+                                const nsTArray<uint32_t>& aIndices,
+                                uint32_t* aCount, int32_t** aArray) {
+  NS_ENSURE_ARG_POINTER(aCount);
+  NS_ENSURE_ARG_POINTER(aArray);
+  *aCount = 0;
+  *aArray = nullptr;
+  NS_ENSURE_SUCCESS(aRv, aRv);
+
+  *aCount = aIndices.Length();
+  *aArray = static_cast<int32_t*>(moz_xmalloc(*aCount * sizeof(int32_t)));
+  for (uint32_t idx = 0; idx < *aCount; idx++) {
+    (*aArray)[idx] = static_cast<int32_t>(aIndices[idx]);
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+xpcAccessibleTable::GetSelectedCellIndices(uint32_t* aCellsArraySize,
+                                           int32_t** aCellsArray) {
+  AutoTArray<uint32_t, XPC_TABLE_DEFAULT_SIZE> cells;
+  nsresult rv = GetSelectedCellIndices(cells);
+  return CopyIndicesTo52(rv, cells, aCellsArraySize, aCellsArray);
+}
+
+NS_IMETHODIMP
+xpcAccessibleTable::GetSelectedColumnIndices(uint32_t* aColsArraySize,
+                                             int32_t** aColsArray) {
+  AutoTArray<uint32_t, XPC_TABLE_DEFAULT_SIZE> cols;
+  nsresult rv = GetSelectedColumnIndices(cols);
+  return CopyIndicesTo52(rv, cols, aColsArraySize, aColsArray);
+}
+
+NS_IMETHODIMP
+xpcAccessibleTable::GetSelectedRowIndices(uint32_t* aRowsArraySize,
+                                          int32_t** aRowsArray) {
+  AutoTArray<uint32_t, XPC_TABLE_DEFAULT_SIZE> rows;
+  nsresult rv = GetSelectedRowIndices(rows);
+  return CopyIndicesTo52(rv, rows, aRowsArraySize, aRowsArray);
+}
+
+NS_IMETHODIMP
+xpcAccessibleTable::SelectRow(int32_t aRowIdx) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+xpcAccessibleTable::SelectColumn(int32_t aColIdx) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+xpcAccessibleTable::UnselectRow(int32_t aRowIdx) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+xpcAccessibleTable::UnselectColumn(int32_t aColIdx) {
+  return NS_ERROR_NOT_IMPLEMENTED;
 }
 
 NS_IMETHODIMP

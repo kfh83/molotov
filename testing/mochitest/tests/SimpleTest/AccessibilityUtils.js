@@ -18,78 +18,78 @@ this.AccessibilityUtils = (function () {
 
   // Accessible states.
   const { STATE_FOCUSABLE, STATE_INVISIBLE, STATE_LINKED, STATE_UNAVAILABLE } =
-    Ci.nsIAccessibleStates;
+    Ci.nsIAccessibleStates153;
 
   // Accessible action for showing long description.
   const CLICK_ACTION = "click";
 
   // Roles that are considered focusable with the keyboard.
   const KEYBOARD_FOCUSABLE_ROLES = new Set([
-    Ci.nsIAccessibleRole.ROLE_BUTTONMENU,
-    Ci.nsIAccessibleRole.ROLE_CHECKBUTTON,
-    Ci.nsIAccessibleRole.ROLE_COMBOBOX,
-    Ci.nsIAccessibleRole.ROLE_EDITCOMBOBOX,
-    Ci.nsIAccessibleRole.ROLE_ENTRY,
-    Ci.nsIAccessibleRole.ROLE_LINK,
-    Ci.nsIAccessibleRole.ROLE_LISTBOX,
-    Ci.nsIAccessibleRole.ROLE_PASSWORD_TEXT,
-    Ci.nsIAccessibleRole.ROLE_PUSHBUTTON,
-    Ci.nsIAccessibleRole.ROLE_RADIOBUTTON,
-    Ci.nsIAccessibleRole.ROLE_SEARCHBOX,
-    Ci.nsIAccessibleRole.ROLE_SLIDER,
-    Ci.nsIAccessibleRole.ROLE_SPINBUTTON,
-    Ci.nsIAccessibleRole.ROLE_SUMMARY,
-    Ci.nsIAccessibleRole.ROLE_SWITCH,
-    Ci.nsIAccessibleRole.ROLE_TOGGLE_BUTTON,
+    Ci.nsIAccessibleRole153.ROLE_BUTTONMENU,
+    Ci.nsIAccessibleRole153.ROLE_CHECKBUTTON,
+    Ci.nsIAccessibleRole153.ROLE_COMBOBOX,
+    Ci.nsIAccessibleRole153.ROLE_EDITCOMBOBOX,
+    Ci.nsIAccessibleRole153.ROLE_ENTRY,
+    Ci.nsIAccessibleRole153.ROLE_LINK,
+    Ci.nsIAccessibleRole153.ROLE_LISTBOX,
+    Ci.nsIAccessibleRole153.ROLE_PASSWORD_TEXT,
+    Ci.nsIAccessibleRole153.ROLE_PUSHBUTTON,
+    Ci.nsIAccessibleRole153.ROLE_RADIOBUTTON,
+    Ci.nsIAccessibleRole153.ROLE_SEARCHBOX,
+    Ci.nsIAccessibleRole153.ROLE_SLIDER,
+    Ci.nsIAccessibleRole153.ROLE_SPINBUTTON,
+    Ci.nsIAccessibleRole153.ROLE_SUMMARY,
+    Ci.nsIAccessibleRole153.ROLE_SWITCH,
+    Ci.nsIAccessibleRole153.ROLE_TOGGLE_BUTTON,
   ]);
 
   // Roles that are user interactive.
   const INTERACTIVE_ROLES = new Set([
     ...KEYBOARD_FOCUSABLE_ROLES,
-    Ci.nsIAccessibleRole.ROLE_CHECK_MENU_ITEM,
-    Ci.nsIAccessibleRole.ROLE_CHECK_RICH_OPTION,
-    Ci.nsIAccessibleRole.ROLE_COMBOBOX_OPTION,
-    Ci.nsIAccessibleRole.ROLE_MENUITEM,
-    Ci.nsIAccessibleRole.ROLE_OPTION,
-    Ci.nsIAccessibleRole.ROLE_OUTLINE,
-    Ci.nsIAccessibleRole.ROLE_OUTLINEITEM,
-    Ci.nsIAccessibleRole.ROLE_PAGETAB,
-    Ci.nsIAccessibleRole.ROLE_PARENT_MENUITEM,
-    Ci.nsIAccessibleRole.ROLE_RADIO_MENU_ITEM,
-    Ci.nsIAccessibleRole.ROLE_RICH_OPTION,
+    Ci.nsIAccessibleRole153.ROLE_CHECK_MENU_ITEM,
+    Ci.nsIAccessibleRole153.ROLE_CHECK_RICH_OPTION,
+    Ci.nsIAccessibleRole153.ROLE_COMBOBOX_OPTION,
+    Ci.nsIAccessibleRole153.ROLE_MENUITEM,
+    Ci.nsIAccessibleRole153.ROLE_OPTION,
+    Ci.nsIAccessibleRole153.ROLE_OUTLINE,
+    Ci.nsIAccessibleRole153.ROLE_OUTLINEITEM,
+    Ci.nsIAccessibleRole153.ROLE_PAGETAB,
+    Ci.nsIAccessibleRole153.ROLE_PARENT_MENUITEM,
+    Ci.nsIAccessibleRole153.ROLE_RADIO_MENU_ITEM,
+    Ci.nsIAccessibleRole153.ROLE_RICH_OPTION,
   ]);
 
   // Roles that are considered interactive when they are focusable.
   const INTERACTIVE_IF_FOCUSABLE_ROLES = new Set([
     // If article is focusable, we can assume it is inside a feed.
-    Ci.nsIAccessibleRole.ROLE_ARTICLE,
+    Ci.nsIAccessibleRole153.ROLE_ARTICLE,
     // Column header can be focusable.
-    Ci.nsIAccessibleRole.ROLE_COLUMNHEADER,
-    Ci.nsIAccessibleRole.ROLE_GRID_CELL,
-    Ci.nsIAccessibleRole.ROLE_MENUBAR,
-    Ci.nsIAccessibleRole.ROLE_MENUPOPUP,
-    Ci.nsIAccessibleRole.ROLE_PAGETABLIST,
+    Ci.nsIAccessibleRole153.ROLE_COLUMNHEADER,
+    Ci.nsIAccessibleRole153.ROLE_GRID_CELL,
+    Ci.nsIAccessibleRole153.ROLE_MENUBAR,
+    Ci.nsIAccessibleRole153.ROLE_MENUPOPUP,
+    Ci.nsIAccessibleRole153.ROLE_PAGETABLIST,
     // Row header can be focusable.
-    Ci.nsIAccessibleRole.ROLE_ROWHEADER,
-    Ci.nsIAccessibleRole.ROLE_SCROLLBAR,
-    Ci.nsIAccessibleRole.ROLE_SEPARATOR,
-    Ci.nsIAccessibleRole.ROLE_TOOLBAR,
+    Ci.nsIAccessibleRole153.ROLE_ROWHEADER,
+    Ci.nsIAccessibleRole153.ROLE_SCROLLBAR,
+    Ci.nsIAccessibleRole153.ROLE_SEPARATOR,
+    Ci.nsIAccessibleRole153.ROLE_TOOLBAR,
   ]);
 
   // Roles that are considered form controls.
   const FORM_ROLES = new Set([
-    Ci.nsIAccessibleRole.ROLE_CHECKBUTTON,
-    Ci.nsIAccessibleRole.ROLE_CHECK_RICH_OPTION,
-    Ci.nsIAccessibleRole.ROLE_COMBOBOX,
-    Ci.nsIAccessibleRole.ROLE_EDITCOMBOBOX,
-    Ci.nsIAccessibleRole.ROLE_ENTRY,
-    Ci.nsIAccessibleRole.ROLE_LISTBOX,
-    Ci.nsIAccessibleRole.ROLE_PASSWORD_TEXT,
-    Ci.nsIAccessibleRole.ROLE_PROGRESSBAR,
-    Ci.nsIAccessibleRole.ROLE_RADIOBUTTON,
-    Ci.nsIAccessibleRole.ROLE_SLIDER,
-    Ci.nsIAccessibleRole.ROLE_SPINBUTTON,
-    Ci.nsIAccessibleRole.ROLE_SWITCH,
+    Ci.nsIAccessibleRole153.ROLE_CHECKBUTTON,
+    Ci.nsIAccessibleRole153.ROLE_CHECK_RICH_OPTION,
+    Ci.nsIAccessibleRole153.ROLE_COMBOBOX,
+    Ci.nsIAccessibleRole153.ROLE_EDITCOMBOBOX,
+    Ci.nsIAccessibleRole153.ROLE_ENTRY,
+    Ci.nsIAccessibleRole153.ROLE_LISTBOX,
+    Ci.nsIAccessibleRole153.ROLE_PASSWORD_TEXT,
+    Ci.nsIAccessibleRole153.ROLE_PROGRESSBAR,
+    Ci.nsIAccessibleRole153.ROLE_RADIOBUTTON,
+    Ci.nsIAccessibleRole153.ROLE_SLIDER,
+    Ci.nsIAccessibleRole153.ROLE_SPINBUTTON,
+    Ci.nsIAccessibleRole153.ROLE_SWITCH,
   ]);
 
   const DEFAULT_ENV = Object.freeze({
@@ -160,7 +160,7 @@ this.AccessibilityUtils = (function () {
    */
   function getLabels(accessible) {
     const relation = accessible.getRelationByType(
-      Ci.nsIAccessibleRelation.RELATION_LABELLED_BY
+      Ci.nsIAccessibleRelation153.RELATION_LABELLED_BY
     );
     return [
       ...relation
@@ -246,7 +246,7 @@ this.AccessibilityUtils = (function () {
    * button markup to include `keyNav="false"` attribute to flag it.
    */
   function isNoKeyNavButton(accessible) {
-    const node = accessible.DOMNode;
+    const node = accessible.DOMNode153;
     if (
       !node ||
       !node.documentGlobal ||
@@ -258,7 +258,7 @@ this.AccessibilityUtils = (function () {
     const ariaRoles = getAriaRoles(accessible);
     return (
       ariaRoles.includes("button") ||
-      accessible.role == Ci.nsIAccessibleRole.ROLE_PUSHBUTTON
+      accessible.role153 == Ci.nsIAccessibleRole153.ROLE_PUSHBUTTON
     );
   }
 
@@ -270,7 +270,7 @@ this.AccessibilityUtils = (function () {
    * these buttons.
    */
   function isKeyboardFocusableBrowserToolbarButton(accessible) {
-    const node = accessible.DOMNode;
+    const node = accessible.DOMNode153;
     if (!node || !node.documentGlobal) {
       return false;
     }
@@ -292,15 +292,15 @@ this.AccessibilityUtils = (function () {
    * time. Thus, we need to special case the focusable check for these controls.
    */
   function isKeyboardFocusableFxviewControlInApplication(accessible) {
-    const node = accessible.DOMNode;
+    const node = accessible.DOMNode153;
     if (!node || !node.documentGlobal) {
       return false;
     }
     // Firefox View application rows currently include only buttons and links:
     if (
       !node.className.includes("fxview-tab-row-") ||
-      (accessible.role != Ci.nsIAccessibleRole.ROLE_PUSHBUTTON &&
-        accessible.role != Ci.nsIAccessibleRole.ROLE_LINK)
+      (accessible.role153 != Ci.nsIAccessibleRole153.ROLE_PUSHBUTTON &&
+        accessible.role153 != Ci.nsIAccessibleRole153.ROLE_LINK)
     ) {
       return false; // Not a button or a link in a Firefox View app.
     }
@@ -309,8 +309,8 @@ this.AccessibilityUtils = (function () {
     const listitemAcc = accessible.parent;
     const listAcc = listitemAcc.parent;
     if (
-      (!listAcc || listAcc.role != Ci.nsIAccessibleRole.ROLE_LIST) &&
-      (!listitemAcc || listitemAcc.role != Ci.nsIAccessibleRole.ROLE_LISTITEM)
+      (!listAcc || listAcc.role153 != Ci.nsIAccessibleRole153.ROLE_LIST) &&
+      (!listitemAcc || listitemAcc.role153 != Ci.nsIAccessibleRole153.ROLE_LISTITEM)
     ) {
       return false; // This button/link isn't inside a listitem within a list.
     }
@@ -332,7 +332,7 @@ this.AccessibilityUtils = (function () {
           const listitemControl = listitem.getChildAt(i);
           // Use tabIndex rather than a11y focusable state because all controls
           // within the listitem might have tabindex="-1".
-          if (listitemControl.DOMNode.tabIndex == 0) {
+          if (listitemControl.DOMNode153.tabIndex == 0) {
             if (foundFocusable) {
               // Only one control within a list should be focusable.
               // ToDo: Fine-tune the a11y-check error message generated in this case.
@@ -365,7 +365,7 @@ this.AccessibilityUtils = (function () {
    * check for these option items.
    */
   function isKeyboardFocusableOption(accessible) {
-    const node = accessible.DOMNode;
+    const node = accessible.DOMNode153;
     if (!node || !node.documentGlobal) {
       return false;
     }
@@ -383,7 +383,7 @@ this.AccessibilityUtils = (function () {
    * special case the focusable check for these controls.
    */
   function isKeyboardFocusablePanelMultiViewControl(accessible) {
-    const node = accessible.DOMNode;
+    const node = accessible.DOMNode153;
     if (!node || !node.documentGlobal) {
       return false;
     }
@@ -410,13 +410,13 @@ this.AccessibilityUtils = (function () {
    * a spinner.
    */
   function isKeyboardFocusableSpinbuttonSibling(accessible) {
-    const node = accessible.DOMNode;
+    const node = accessible.DOMNode153;
     if (!node || !node.documentGlobal) {
       return false;
     }
 
     // The control itself is a button:
-    if (accessible.role != Ci.nsIAccessibleRole.ROLE_PUSHBUTTON) {
+    if (accessible.role153 != Ci.nsIAccessibleRole153.ROLE_PUSHBUTTON) {
       return false;
     }
 
@@ -425,7 +425,7 @@ this.AccessibilityUtils = (function () {
       node.previousElementSibling,
       node.nextElementSibling,
     ]) {
-      if (sibling && sibling.tabIndex >= 0 && sibling.role == "spinbutton") {
+      if (sibling && sibling.tabIndex >= 0 && sibling.role153 == "spinbutton") {
         return true;
       }
     }
@@ -440,15 +440,15 @@ this.AccessibilityUtils = (function () {
    * for these tab controls.
    */
   function isKeyboardFocusableTabInTablist(accessible) {
-    const node = accessible.DOMNode;
+    const node = accessible.DOMNode153;
     if (!node || !node.documentGlobal) {
       return false;
     }
-    if (accessible.role != Ci.nsIAccessibleRole.ROLE_PAGETAB) {
+    if (accessible.role153 != Ci.nsIAccessibleRole153.ROLE_PAGETAB) {
       return false; // Not a tab.
     }
     const tablist = findNonGenericParentAccessible(accessible);
-    if (!tablist || tablist.role != Ci.nsIAccessibleRole.ROLE_PAGETABLIST) {
+    if (!tablist || tablist.role153 != Ci.nsIAccessibleRole153.ROLE_PAGETABLIST) {
       return false; // The tab isn't inside a tablist.
     }
     // ToDo: We may eventually need to support tablists which use
@@ -458,15 +458,15 @@ this.AccessibilityUtils = (function () {
     for (const tab of findNonGenericChildrenAccessible(tablist)) {
       // Allow whitespaces to be included in the tablist for styling purposes
       const isWhitespace =
-        tab.role == Ci.nsIAccessibleRole.ROLE_TEXT_LEAF &&
-        tab.DOMNode.textContent.trim().length === 0;
-      if (tab.role != Ci.nsIAccessibleRole.ROLE_PAGETAB && !isWhitespace) {
+        tab.role153 == Ci.nsIAccessibleRole153.ROLE_TEXT_LEAF &&
+        tab.DOMNode153.textContent.trim().length === 0;
+      if (tab.role153 != Ci.nsIAccessibleRole153.ROLE_PAGETAB && !isWhitespace) {
         // The tablist includes children other than tabs or whitespaces
         a11yFail("Only tabs should be included in a tablist", accessible);
       }
       // Use tabIndex rather than a11y focusable state because all tabs might
       // have tabindex="-1".
-      if (tab.DOMNode.tabIndex == 0) {
+      if (tab.DOMNode153.tabIndex == 0) {
         if (foundFocusable) {
           // Only one tab within a tablist should be focusable.
           // ToDo: Fine-tune the a11y-check error message generated in this case.
@@ -493,7 +493,7 @@ this.AccessibilityUtils = (function () {
    * This also applies to the search bar buttons that reuse the same pattern.
    */
   function isKeyboardFocusableUrlbarButton(accessible) {
-    const node = accessible.DOMNode;
+    const node = accessible.DOMNode153;
     if (!node || !node.documentGlobal) {
       return false;
     }
@@ -519,7 +519,7 @@ this.AccessibilityUtils = (function () {
    * the keyboard to focus other tabs.
    */
   function isKeyboardFocusableXULTab(accessible) {
-    const node = accessible.DOMNode;
+    const node = accessible.DOMNode153;
     return node && XULElement.isInstance(node) && node.tagName == "tab";
   }
 
@@ -539,29 +539,29 @@ this.AccessibilityUtils = (function () {
     }
     const accessible = getAccessible(node);
 
-    if (!accessible || accessible.role != Ci.nsIAccessibleRole.ROLE_GRID_CELL) {
+    if (!accessible || accessible.role153 != Ci.nsIAccessibleRole153.ROLE_GRID_CELL) {
       return false; // Not a grid cell.
     }
     // ToDo: We may eventually need to support intervening generics between
     // a grid cell and its grid container here.
     const gridRow = accessible.parent;
-    if (!gridRow || gridRow.role != Ci.nsIAccessibleRole.ROLE_ROW) {
+    if (!gridRow || gridRow.role153 != Ci.nsIAccessibleRole153.ROLE_ROW) {
       return false; // The grid cell isn't inside a row.
     }
     let grid = gridRow.parent;
     if (!grid) {
       return false; // The grid cell isn't inside a grid.
     }
-    if (grid.role == Ci.nsIAccessibleRole.ROLE_GROUPING) {
+    if (grid.role153 == Ci.nsIAccessibleRole153.ROLE_GROUPING) {
       // Grid built on the HTML table may include <tbody> wrapper:
       grid = grid.parent;
-      if (!grid || grid.role != Ci.nsIAccessibleRole.ROLE_GRID) {
+      if (!grid || grid.role153 != Ci.nsIAccessibleRole153.ROLE_GRID) {
         return false; // The grid cell isn't inside a grid.
       }
     }
     // Check that there is only one keyboard reachable grid cell.
     let foundFocusable = false;
-    for (const gridCell of grid.DOMNode.querySelectorAll(
+    for (const gridCell of grid.DOMNode153.querySelectorAll(
       "td, [role=gridcell]"
     )) {
       // Grid cells are not expected to have a "tabindex" attribute and to be
@@ -646,7 +646,7 @@ this.AccessibilityUtils = (function () {
       node.classList.contains("urlbarView-row-inner");
     const isMenuItem =
       node.tagName == "menuitem" &&
-      role == Ci.nsIAccessibleRole.ROLE_MENUITEM &&
+      role == Ci.nsIAccessibleRole153.ROLE_MENUITEM &&
       node.classList.contains("urlbarView-result-menuitem");
     // Not all options have "data-l10n-id" attributes in the URL Bar, because
     // some of options are autocomplete options based on the user input and
@@ -769,8 +769,8 @@ this.AccessibilityUtils = (function () {
       return true;
     }
     // State will be focusable even if the tabindex is negative.
-    const node = accessible.DOMNode;
-    const role = accessible.role;
+    const node = accessible.DOMNode153;
+    const role = accessible.role153;
     return (
       matchState(accessible, STATE_FOCUSABLE) &&
       // Platform accessibility will still report STATE_FOCUSABLE even with the
@@ -782,13 +782,13 @@ this.AccessibilityUtils = (function () {
         // If an ARIA toolbar uses a roving tabindex, some controls on the
         // toolbar might not currently be focusable even though they can be
         // reached with arrow keys and become focusable at that point.
-        ((role == Ci.nsIAccessibleRole.ROLE_PUSHBUTTON ||
-          role == Ci.nsIAccessibleRole.ROLE_TOGGLE_BUTTON) &&
+        ((role == Ci.nsIAccessibleRole153.ROLE_PUSHBUTTON ||
+          role == Ci.nsIAccessibleRole153.ROLE_TOGGLE_BUTTON) &&
           node.closest('[role="toolbar"]')) ||
         // <moz-radio-group> and <moz-visual-picker> also use a roving tabindex.
-        (role === Ci.nsIAccessibleRole.ROLE_RADIOBUTTON &&
+        (role === Ci.nsIAccessibleRole153.ROLE_RADIOBUTTON &&
           node.getRootNode().host?.localName === "moz-radio") ||
-        (role === Ci.nsIAccessibleRole.ROLE_RADIOBUTTON &&
+        (role === Ci.nsIAccessibleRole153.ROLE_RADIOBUTTON &&
           node.getRootNode().host?.localName === "moz-visual-picker-item") ||
         shouldIgnoreTabIndex(node))
     );
@@ -869,10 +869,10 @@ this.AccessibilityUtils = (function () {
       return;
     }
 
-    if (!INTERACTIVE_IF_FOCUSABLE_ROLES.has(accessible.role)) {
+    if (!INTERACTIVE_IF_FOCUSABLE_ROLES.has(accessible.role153)) {
       // ROLE_TABLE is used for grids too which are considered interactive.
       if (
-        accessible.role === Ci.nsIAccessibleRole.ROLE_TABLE &&
+        accessible.role153 === Ci.nsIAccessibleRole153.ROLE_TABLE &&
         !getAriaRoles(accessible).includes("grid")
       ) {
         a11yWarn(
@@ -884,7 +884,7 @@ this.AccessibilityUtils = (function () {
       }
     }
 
-    if (accessible.DOMNode.tabIndex > 0) {
+    if (accessible.DOMNode153.tabIndex > 0) {
       a11yWarn("Avoid using tabindex attribute greater than zero", accessible);
     }
   }
@@ -909,16 +909,16 @@ this.AccessibilityUtils = (function () {
     if (
       gEnv.mustBeEnabled &&
       gEnv.interactiveRule &&
-      !INTERACTIVE_ROLES.has(accessible.role)
+      !INTERACTIVE_ROLES.has(accessible.role153)
     ) {
       if (
         // Labels that have a label for relation with their target are clickable.
-        (accessible.role !== Ci.nsIAccessibleRole.ROLE_LABEL ||
+        (accessible.role153 !== Ci.nsIAccessibleRole153.ROLE_LABEL ||
           accessible.getRelationByType(
-            Ci.nsIAccessibleRelation.RELATION_LABEL_FOR
+            Ci.nsIAccessibleRelation153.RELATION_LABEL_FOR
           ).targetsCount === 0) &&
         // Images that are inside an anchor (have linked state).
-        (accessible.role !== Ci.nsIAccessibleRole.ROLE_GRAPHIC ||
+        (accessible.role153 !== Ci.nsIAccessibleRole153.ROLE_GRAPHIC ||
           !matchState(accessible, STATE_LINKED))
       ) {
         // Look for click action in the list of actions.
@@ -1035,7 +1035,7 @@ this.AccessibilityUtils = (function () {
       return;
     }
 
-    if (FORM_ROLES.has(accessible.role)) {
+    if (FORM_ROLES.has(accessible.role153)) {
       const labels = getLabels(accessible);
       const hasNameFromVisibleLabel = labels.some(
         label => !matchState(label, STATE_INVISIBLE)
@@ -1045,7 +1045,7 @@ this.AccessibilityUtils = (function () {
         a11yWarn("Form elements should have a visible text label", accessible);
       }
     } else if (
-      accessible.role === Ci.nsIAccessibleRole.ROLE_LINK &&
+      accessible.role153 === Ci.nsIAccessibleRole153.ROLE_LINK &&
       DOMNode.nodeName === "AREA" &&
       DOMNode.hasAttribute("href")
     ) {
@@ -1116,20 +1116,20 @@ this.AccessibilityUtils = (function () {
   function getAccessible(node) {
     const accessibilityService = Cc[
       "@mozilla.org/accessibilityService;1"
-    ].getService(Ci.nsIAccessibilityService);
+    ].getService(Ci.nsIAccessibilityService153);
     if (!accessibilityService) {
       // This is likely a build with --disable-accessibility
       return null;
     }
 
-    let acc = accessibilityService.getAccessibleFor(node);
+    let acc = accessibilityService.getAccessibleFor153(node);
     if (acc) {
       return acc;
     }
 
     // Force refresh tick throughout document hierarchy
     forceRefreshDriverTick(node);
-    return accessibilityService.getAccessibleFor(node);
+    return accessibilityService.getAccessibleFor153(node);
   }
 
   /**
@@ -1148,10 +1148,10 @@ this.AccessibilityUtils = (function () {
     // Walk a11y ancestors until we find one which is interactive.
     for (; acc; acc = acc.parent) {
       const relation = acc.getRelationByType(
-        Ci.nsIAccessibleRelation.RELATION_LABEL_FOR
+        Ci.nsIAccessibleRelation153.RELATION_LABEL_FOR
       );
       if (
-        acc.role === Ci.nsIAccessibleRole.ROLE_LABEL &&
+        acc.role153 === Ci.nsIAccessibleRole153.ROLE_LABEL &&
         relation.targetsCount > 0
       ) {
         // If a <label> was clicked to activate a radiobutton or a checkbox,
@@ -1163,7 +1163,7 @@ this.AccessibilityUtils = (function () {
         const targetAcc = relation.getTarget(0);
         return targetAcc;
       }
-      if (INTERACTIVE_ROLES.has(acc.role)) {
+      if (INTERACTIVE_ROLES.has(acc.role153)) {
         return acc;
       }
     }

@@ -67,7 +67,7 @@
         // preference.
         focused = waitForEvent(
           EVENT_FOCUS,
-          evt => evt.accessible.role == ROLE_PARENT_MENUITEM
+          evt => evt.accessible.role153 == ROLE_PARENT_MENUITEM
         );
         synthesizeKey("KEY_Alt", {});
         await focused;
@@ -88,7 +88,7 @@
 
         let menuPopup = waitForEvent(
           EVENT_MENUPOPUP_START,
-          evt => evt.accessible.role == ROLE_MENUPOPUP
+          evt => evt.accessible.role153 == ROLE_MENUPOPUP
         );
         synthesizeMouse(editableDocBody, 1, 1, {
           button: 0,
@@ -98,7 +98,7 @@
 
         focused = waitForEvent(
           EVENT_FOCUS,
-          evt => evt.accessible.role == ROLE_MENUITEM
+          evt => evt.accessible.role153 == ROLE_MENUITEM
         );
         synthesizeKey("KEY_ArrowDown", {});
         await focused;

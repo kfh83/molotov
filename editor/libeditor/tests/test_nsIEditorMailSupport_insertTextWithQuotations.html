@@ -23,8 +23,8 @@ SimpleTest.waitForFocus(async () => {
   });
 
   function testInDiv() {
-    const inPlaintextMode = getEditor(window).flags & SpecialPowers.Ci.nsIEditor.eEditorPlaintextMask;
-    const inReadonlyMode = getEditor(window).flags & SpecialPowers.Ci.nsIEditor.eEditorReadonlyMask;
+    const inPlaintextMode = getEditor(window).flags & SpecialPowers.Ci.nsIEditor153.eEditorPlaintextMask;
+    const inReadonlyMode = getEditor(window).flags & SpecialPowers.Ci.nsIEditor153.eEditorReadonlyMask;
     const editorDescription = `(readonly=${!!inReadonlyMode}, plaintext=${!!inPlaintextMode})`;
     const editor = document.querySelector("div[contenteditable]");
     editor.innerHTML = "";
@@ -45,8 +45,8 @@ SimpleTest.waitForFocus(async () => {
   }
 
   function testInBody() {
-    const inPlaintextMode = getEditor(iframe.contentWindow).flags & SpecialPowers.Ci.nsIEditor.eEditorPlaintextMask;
-    const inReadonlyMode = getEditor(iframe.contentWindow).flags & SpecialPowers.Ci.nsIEditor.eEditorReadonlyMask;
+    const inPlaintextMode = getEditor(iframe.contentWindow).flags & SpecialPowers.Ci.nsIEditor153.eEditorPlaintextMask;
+    const inReadonlyMode = getEditor(iframe.contentWindow).flags & SpecialPowers.Ci.nsIEditor153.eEditorReadonlyMask;
     const editorDescription = `(readonly=${!!inReadonlyMode}, plaintext=${!!inPlaintextMode})`;
     const editor = iframe.contentDocument.body;
     editor.innerHTML = "";
@@ -69,20 +69,20 @@ SimpleTest.waitForFocus(async () => {
   for (const testReadOnly of [false, true]) {
     // Even if the HTMLEditor is readonly, XPCOM API should keep working.
     if (testReadOnly) {
-      getEditor(window).flags |= SpecialPowers.Ci.nsIEditor.eEditorReadonlyMask;
-      getEditor(iframe.contentWindow).flags |= SpecialPowers.Ci.nsIEditor.eEditorReadonlyMask;
+      getEditor(window).flags |= SpecialPowers.Ci.nsIEditor153.eEditorReadonlyMask;
+      getEditor(iframe.contentWindow).flags |= SpecialPowers.Ci.nsIEditor153.eEditorReadonlyMask;
     } else {
-      getEditor(window).flags &= ~SpecialPowers.Ci.nsIEditor.eEditorReadonlyMask;
-      getEditor(iframe.contentWindow).flags &= ~SpecialPowers.Ci.nsIEditor.eEditorReadonlyMask;
+      getEditor(window).flags &= ~SpecialPowers.Ci.nsIEditor153.eEditorReadonlyMask;
+      getEditor(iframe.contentWindow).flags &= ~SpecialPowers.Ci.nsIEditor153.eEditorReadonlyMask;
     }
 
-    getEditor(window).flags &= ~SpecialPowers.Ci.nsIEditor.eEditorPlaintextMask;
-    getEditor(iframe.contentWindow).flags &= ~SpecialPowers.Ci.nsIEditor.eEditorPlaintextMask;
+    getEditor(window).flags &= ~SpecialPowers.Ci.nsIEditor153.eEditorPlaintextMask;
+    getEditor(iframe.contentWindow).flags &= ~SpecialPowers.Ci.nsIEditor153.eEditorPlaintextMask;
     testInDiv();
     testInBody();
 
-    getEditor(window).flags |= SpecialPowers.Ci.nsIEditor.eEditorPlaintextMask;
-    getEditor(iframe.contentWindow).flags |= SpecialPowers.Ci.nsIEditor.eEditorPlaintextMask;
+    getEditor(window).flags |= SpecialPowers.Ci.nsIEditor153.eEditorPlaintextMask;
+    getEditor(iframe.contentWindow).flags |= SpecialPowers.Ci.nsIEditor153.eEditorPlaintextMask;
     testInDiv();
     testInBody();
   }

@@ -19,21 +19,21 @@ SimpleTest.waitForFocus(function() {
   let editor = document.getElementById("content");
 
   try {
-    SpecialPowers.unwrap(getTableEditor().getFirstRow(undefined));
+    SpecialPowers.unwrap(getTableEditor().getFirstRow153(undefined));
     ok(false, "nsITableEditor.getFirstRow(undefined) should cause throwing an exception");
   } catch (e) {
     ok(true, "nsITableEditor.getFirstRow(undefined) should cause throwing an exception");
   }
 
   try {
-    SpecialPowers.unwrap(getTableEditor().getFirstRow(null));
+    SpecialPowers.unwrap(getTableEditor().getFirstRow153(null));
     ok(false, "nsITableEditor.getFirstRow(null) should cause throwing an exception");
   } catch (e) {
     ok(true, "nsITableEditor.getFirstRow(null) should cause throwing an exception");
   }
 
   try {
-    SpecialPowers.unwrap(getTableEditor().getFirstRow(editor));
+    SpecialPowers.unwrap(getTableEditor().getFirstRow153(editor));
     ok(false, "nsITableEditor.getFirstRow() should cause throwing an exception if given node is not in <table>");
   } catch (e) {
     ok(true, "nsITableEditor.getFirstRow() should cause throwing an exception if given node is not in <table>");
@@ -78,7 +78,7 @@ SimpleTest.waitForFocus(function() {
 
   for (const kTest of kTests) {
     editor.innerHTML = kTest;
-    let firstRow = SpecialPowers.unwrap(getTableEditor().getFirstRow(document.getElementById("test")));
+    let firstRow = SpecialPowers.unwrap(getTableEditor().getFirstRow153(document.getElementById("test")));
     if (document.getElementById("expected")) {
       is(firstRow.tagName, "TR", `Result should be a <tr>: ${kTest}`);
       is(firstRow.getAttribute("id"), "expected", `Result should be the first <tr> element in the <table>: ${kTest}`);
@@ -96,7 +96,7 @@ SimpleTest.waitForFocus(function() {
 function getTableEditor() {
   var Ci = SpecialPowers.Ci;
   var editingSession = SpecialPowers.wrap(window).docShell.editingSession;
-  return editingSession.getEditorForWindow(window).QueryInterface(Ci.nsITableEditor);
+  return editingSession.getEditorForWindow(window).QueryInterface(Ci.nsITableEditor153);
 }
 
 </script>

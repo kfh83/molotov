@@ -9,21 +9,19 @@ add_task(async function () {
   const [a11yInitObserver, a11yInit] = initAccService();
   await a11yInitObserver;
 
-  let accService = Cc["@mozilla.org/accessibilityService;1"].getService(
-    Ci.nsIAccessibilityService
-  );
+  let accService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
 
   await a11yInit;
   ok(accService, "Service initialized");
 
-  let docAcc = accService.getAccessibleFor(document);
+  let docAcc = accService.getAccessibleFor153(document);
   ok(docAcc, "Accessible document is created");
 
   // Accessible object reference will live longer than the scope of this
   // function.
   let acc = await new Promise(resolve => {
     let intervalId = setInterval(() => {
-      let tabAcc = accService.getAccessibleFor(gBrowser.selectedTab);
+      let tabAcc = accService.getAccessibleFor153(gBrowser.selectedTab);
       if (tabAcc) {
         clearInterval(intervalId);
         resolve(tabAcc);

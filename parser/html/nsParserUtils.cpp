@@ -15,6 +15,8 @@
 #include "nsHtml5Module.h"
 #include "nsIContent.h"
 #include "nsIContentSink.h"
+#include "nsIDOMDocumentFragment.h"
+#include "nsIDOMElement.h"
 #include "mozilla/dom/Document.h"
 #include "nsIDocumentEncoder.h"
 #include "nsIFragmentContentSink.h"
@@ -29,7 +31,7 @@
 
 using namespace mozilla::dom;
 
-NS_IMPL_ISUPPORTS(nsParserUtils, nsIParserUtils)
+NS_IMPL_ISUPPORTS(nsParserUtils, nsIParserUtils, nsIParserUtils153)
 
 NS_IMETHODIMP
 nsParserUtils::ConvertToPlainText(const nsAString& aFromStr, uint32_t aFlags,
@@ -123,5 +125,21 @@ nsParserUtils::ParseFragment(const nsAString& aFragment, uint32_t aFlags,
   }
 
   fragment.forget(aReturn);
+  return rv;
+}
+
+NS_IMETHODIMP
+nsParserUtils::ParseFragment(const nsAString& aFragment, uint32_t aFlags,
+                             bool aIsXML, nsIURI* aBaseURI,
+                             nsIDOMElement* aElement,
+                             nsIDOMDocumentFragment** aReturn) {
+  *aReturn = nullptr;
+  nsCOMPtr<Element> element = do_QueryInterface(aElement);
+  RefPtr<DocumentFragment> fragment;
+  nsresult rv = ParseFragment(aFragment, aFlags, aIsXML, aBaseURI, element,
+                              getter_AddRefs(fragment));
+  if (fragment) {
+    CallQueryInterface(fragment.get(), aReturn);
+  }
   return rv;
 }

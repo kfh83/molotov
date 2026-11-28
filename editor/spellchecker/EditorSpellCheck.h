@@ -28,17 +28,39 @@ enum dictCompare {
   DICT_COMPARE_DASHMATCH
 };
 
-class EditorSpellCheck final : public nsIEditorSpellCheck {
+class EditorSpellCheck final : public nsIEditorSpellCheck,
+                               public nsIEditorSpellCheck153 {
   friend class DictionaryFetcher;
 
  public:
   EditorSpellCheck();
 
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
-  NS_DECL_CYCLE_COLLECTION_CLASS(EditorSpellCheck)
+  NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(EditorSpellCheck,
+                                           nsIEditorSpellCheck)
 
-  /* Declare all methods in the nsIEditorSpellCheck interface */
-  NS_DECL_NSIEDITORSPELLCHECK
+  NS_DECL_NSIEDITORSPELLCHECK153
+
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  GetNextMisspelledWord(char16_t** aNextMisspelledWord) override;
+  NS_IMETHOD GetSuggestedWord(char16_t** aSuggestedWord) override;
+  NS_IMETHOD CheckCurrentWord(const char16_t* aSuggestedWord,
+                              bool* aIsMisspelled) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  ReplaceWord(const char16_t* aMisspelledWord, const char16_t* aReplaceWord,
+              bool aAllOccurrences) override;
+  NS_IMETHOD IgnoreWordAllOccurrences(const char16_t* aWord) override;
+  NS_IMETHOD GetPersonalDictionary() override;
+  NS_IMETHOD GetPersonalDictionaryWord(char16_t** aDictionaryWord) override;
+  NS_IMETHOD AddWordToDictionary(const char16_t* aWord) override;
+  NS_IMETHOD RemoveWordFromDictionary(const char16_t* aWord) override;
+  NS_IMETHOD GetDictionaryList(char16_t*** aDictionaryList,
+                               uint32_t* aCount) override;
+  NS_IMETHOD GetCurrentDictionary(nsAString& aDictionary) override;
+  NS_IMETHOD SetCurrentDictionary(const nsAString& aDictionary) override;
+  NS_IMETHOD SetFilter(nsITextServicesFilter* aFilter) override;
+  NS_IMETHOD CheckCurrentWordNoSuggest(const char16_t* aSuggestedWord,
+                                       bool* aIsMisspelled) override;
 
   mozSpellChecker* GetSpellChecker();
 
@@ -63,6 +85,9 @@ class EditorSpellCheck final : public nsIEditorSpellCheck {
 
   nsTArray<nsString> mSuggestedWordList;
 
+  nsTArray<nsString> mDictionaryList;
+  int32_t mDictionaryIndex = 0;
+
   nsTArray<nsCString> mPreferredLangs;
 
   uint32_t mTxtSrvFilterType;
@@ -72,6 +97,10 @@ class EditorSpellCheck final : public nsIEditorSpellCheck {
   bool mUpdateDictionaryRunning;
 
   nsresult DeleteSuggestedWordList();
+
+  // Records aDictionaries as the user's choice (content prefs, the
+  // spellchecker.dictionary pref or the mail document language).
+  void StoreUserDictionaries(const nsTArray<nsCString>& aDictionaries);
 
   bool BuildDictionaryList(const nsACString& aDictName,
                            const nsTArray<nsCString>& aDictList,

@@ -1229,7 +1229,7 @@ TextLeafPoint TextLeafPoint::FindBoundary(AccessibleTextBoundary aBoundaryType,
     // to derived points because otherwise, a call to FindBoundary on the
     // returned point would also return the same point.
     if (aBoundaryType == nsIAccessibleText::BOUNDARY_CHAR ||
-        aBoundaryType == nsIAccessibleText::BOUNDARY_CLUSTER) {
+        aBoundaryType == nsIAccessibleText153::BOUNDARY_CLUSTER) {
       if (aDirection == eDirNext || (aDirection == eDirPrevious &&
                                      aFlags & BoundaryFlags::eIncludeOrigin)) {
         // The caller wants the current or next character/cluster. Return no
@@ -1262,7 +1262,7 @@ TextLeafPoint TextLeafPoint::FindBoundary(AccessibleTextBoundary aBoundaryType,
                            : (aFlags & ~BoundaryFlags::eStopInEditable));
   }
   if ((aBoundaryType == nsIAccessibleText::BOUNDARY_LINE_START ||
-       aBoundaryType == nsIAccessibleText::BOUNDARY_PARAGRAPH) &&
+       aBoundaryType == nsIAccessibleText153::BOUNDARY_PARAGRAPH) &&
       (aFlags & BoundaryFlags::eIncludeOrigin) && aDirection == eDirPrevious &&
       IsEmptyLastLine()) {
     // If we're at an empty line at the end of an Accessible,  we don't want to
@@ -1309,11 +1309,11 @@ TextLeafPoint TextLeafPoint::FindBoundary(AccessibleTextBoundary aBoundaryType,
         boundary = searchFrom.FindLineStartSameAcc(aDirection, includeOrigin,
                                                    ignoreListItemMarker);
         break;
-      case nsIAccessibleText::BOUNDARY_PARAGRAPH:
+      case nsIAccessibleText153::BOUNDARY_PARAGRAPH:
         boundary = searchFrom.FindParagraphSameAcc(aDirection, includeOrigin,
                                                    ignoreListItemMarker);
         break;
-      case nsIAccessibleText::BOUNDARY_CLUSTER:
+      case nsIAccessibleText153::BOUNDARY_CLUSTER:
         boundary = searchFrom.FindClusterSameAcc(aDirection, includeOrigin);
         break;
       default:

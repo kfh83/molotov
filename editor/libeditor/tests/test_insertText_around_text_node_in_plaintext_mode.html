@@ -27,7 +27,7 @@ SimpleTest.waitForFocus(async () => {
   document.body.focus();
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   const editor = getHTMLEditor();
-  editor.flags |= SpecialPowers.Ci.nsIEditor.eEditorPlaintextMask;
+  editor.flags |= SpecialPowers.Ci.nsIEditor153.eEditorPlaintextMask;
 
   (function test_collapsed_before_first_text_child() {
     document.body.innerHTML = "bc<br>";

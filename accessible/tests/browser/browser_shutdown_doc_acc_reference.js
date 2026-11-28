@@ -9,16 +9,14 @@ add_task(async function () {
   const [a11yInitObserver, a11yInit] = initAccService();
   await a11yInitObserver;
 
-  let accService = Cc["@mozilla.org/accessibilityService;1"].getService(
-    Ci.nsIAccessibilityService
-  );
+  let accService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
 
   await a11yInit;
   ok(accService, "Service initialized");
 
   // Accessible document reference will live longer than the scope of this
   // function.
-  let docAcc = accService.getAccessibleFor(document);
+  let docAcc = accService.getAccessibleFor153(document);
   ok(docAcc, "Accessible document is created");
 
   let canShutdown = false;

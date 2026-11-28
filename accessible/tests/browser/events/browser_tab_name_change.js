@@ -10,7 +10,7 @@ loadScripts({ name: "role.js", dir: MOCHITESTS_DIR });
 addAccessibleTask(``, async function (browser, _accDoc) {
   let tabChanged = waitForEvent(
     EVENT_FOCUS,
-    e => e.accessible.name == "One" && e.accessible.role == ROLE_DOCUMENT
+    e => e.accessible.name == "One" && e.accessible.role153 == ROLE_DOCUMENT
   );
 
   // Put new tab in foreground
@@ -23,7 +23,7 @@ addAccessibleTask(``, async function (browser, _accDoc) {
 
   let nameChanged = waitForEvent(
     EVENT_NAME_CHANGE,
-    e => e.accessible.name == "Two" && e.accessible.role == ROLE_PAGETAB
+    e => e.accessible.name == "Two" && e.accessible.role153 == ROLE_PAGETAB
   );
 
   // Change name of background tab

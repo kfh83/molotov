@@ -166,9 +166,9 @@ class mozSpellChecker final {
 
   RefPtr<mozEnglishWordUtils> mConverter;
   RefPtr<mozilla::TextServicesDocument> mTextServicesDocument;
-  nsCOMPtr<mozIPersonalDictionary> mPersonalDictionary;
+  nsCOMPtr<mozIPersonalDictionary153> mPersonalDictionary;
 
-  nsCOMPtr<mozISpellCheckingEngine> mSpellCheckingEngine;
+  nsCOMPtr<mozISpellCheckingEngine153> mSpellCheckingEngine;
   bool mFromStart = false;
 
   nsTArray<nsCString> mCurrentDictionaries;
@@ -180,7 +180,8 @@ class mozSpellChecker final {
       mozilla::TextServicesDocument* aTextServicesDocument,
       int32_t* aOutBlockIndex);
 
-  nsresult GetEngineList(nsCOMArray<mozISpellCheckingEngine>* aDictionaryList);
+  nsresult GetEngineList(
+      nsCOMArray<mozISpellCheckingEngine153>* aDictionaryList);
 
   mozilla::RemoteSpellcheckEngineChild* mEngine;
 

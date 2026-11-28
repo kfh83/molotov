@@ -23,6 +23,7 @@
 #include "nsIEditorMailSupport.h"
 #include "nsIHTMLAbsPosEditor.h"
 #include "nsIHTMLEditor.h"
+#include "nsIHTMLEditor153.h"
 #include "nsIHTMLInlineTableEditor.h"
 #include "nsIHTMLObjectResizer.h"
 #include "nsIPrincipal.h"
@@ -77,12 +78,18 @@ enum class ParagraphSeparator { div, p, br };
  */
 class HTMLEditor final : public EditorBase,
                          public nsIHTMLEditor,
+                         public nsIHTMLEditor153,
                          public nsIHTMLObjectResizer,
+                         public nsIHTMLObjectResizer153,
                          public nsIHTMLAbsPosEditor,
+                         public nsIHTMLAbsPosEditor153,
                          public nsITableEditor,
+                         public nsITableEditor153,
                          public nsIHTMLInlineTableEditor,
+                         public nsIHTMLInlineTableEditor153,
                          public nsStubMutationObserver,
-                         public nsIEditorMailSupport {
+                         public nsIEditorMailSupport,
+                         public nsIEditorMailSupport153 {
  public:
   /****************************************************************************
    * NOTE: DO NOT MAKE YOUR NEW METHODS PUBLIC IF they are called by other
@@ -105,22 +112,185 @@ class HTMLEditor final : public EditorBase,
   NS_DECL_NSIMUTATIONOBSERVER_ATTRIBUTECHANGED
 
   // nsIHTMLEditor methods
-  NS_DECL_NSIHTMLEDITOR
+  NS_DECL_NSIHTMLEDITOR153
+  NS_IMETHOD AddDefaultProperty(nsIAtom* aProperty,
+                                const nsAString& aAttribute,
+                                const nsAString& aValue) override;
+  NS_IMETHOD RemoveDefaultProperty(nsIAtom* aProperty,
+                                   const nsAString& aAttribute,
+                                   const nsAString& aValue) override;
+  NS_IMETHOD RemoveAllDefaultProperties() override;
+  NS_IMETHOD SetInlineProperty(nsIAtom* aProperty, const nsAString& aAttribute,
+                               const nsAString& aValue) override;
+  NS_IMETHOD GetInlineProperty(nsIAtom* aProperty, const nsAString& aAttribute,
+                               const nsAString& aValue, bool* aFirst,
+                               bool* aAny, bool* aAll) override;
+  NS_IMETHOD GetInlinePropertyWithAttrValue(nsIAtom* aProperty,
+                                            const nsAString& aAttribute,
+                                            const nsAString& aValue,
+                                            bool* aFirst, bool* aAny,
+                                            bool* aAll,
+                                            nsAString& aResult) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD RemoveAllInlineProperties() override;
+  NS_IMETHOD RemoveInlineProperty(nsIAtom* aProperty,
+                                  const nsAString& aAttribute) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD IncreaseFontSize() override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD DecreaseFontSize() override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD NodeIsBlock(nsIDOMNode* aNode,
+                                                     bool* aIsBlock) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  PasteNoFormatting(int32_t aSelectionType) override;
+  NS_IMETHOD RebuildDocumentFromSource(const nsAString& aSourceString) override;
+  NS_IMETHOD InsertHTMLWithContext(
+      const nsAString& aInputString, const nsAString& aContextStr,
+      const nsAString& aInfoStr, const nsAString& aFlavor,
+      nsIDOMDocument* aSourceDoc, nsIDOMNode* aDestinationNode,
+      int32_t aDestinationOffset, bool aDeleteSelection) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD InsertElementAtSelection(
+      nsIDOMElement* aElement, bool aDeleteSelection) override;
+  NS_IMETHOD SetDocumentTitle(const nsAString& aTitle) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  SelectElement(nsIDOMElement* aElement) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  SetCaretAfterElement(nsIDOMElement* aElement) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  SetParagraphFormat(const nsAString& aParagraphFormat) override;
+  NS_IMETHOD GetIndentState(bool* aCanIndent, bool* aCanOutdent) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  Indent(const nsAString& aIndent) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  Align(const nsAString& aAlign) override;
+  NS_IMETHOD GetElementOrParentByTagName(const nsAString& aTagName,
+                                         nsIDOMNode* aNode,
+                                         nsIDOMElement** aReturn) override;
+  NS_IMETHOD GetSelectedElement(const nsAString& aTagName,
+                                nsIDOMElement** aReturn) override;
+  NS_IMETHOD GetHeadContentsAsHTML(nsAString& aOutput) override;
+  NS_IMETHOD ReplaceHeadContentsWithHTML(
+      const nsAString& aSourceToInsert) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD CreateElementWithDefaults(
+      const nsAString& aTagName, nsIDOMElement** aReturn) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  InsertLinkAroundSelection(nsIDOMElement* aAnchorElement) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  SetBodyAttribute(const nsAString& aAttr, const nsAString& aValue) override;
+  NS_IMETHOD GetLinkedObjects(nsIArray** aNodeList) override;
+  NS_IMETHOD AddInsertionListener(nsIContentFilter* aFilter) override;
+  NS_IMETHOD RemoveInsertionListener(nsIContentFilter* aFilter) override;
+  NS_IMETHOD CreateAnonymousElement(const nsAString& aTag,
+                                    nsIDOMNode* aParentNode,
+                                    const nsAString& aAnonClass,
+                                    bool aIsCreatedHidden,
+                                    nsIDOMElement** aReturn) override;
+  NS_IMETHOD GetSelectionContainer(nsIDOMElement** aReturn) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  CheckSelectionStateForAnonymousButtons(nsISelection* aSelection) override;
+  NS_IMETHOD IsAnonymousElement(nsIDOMElement* aElement,
+                                bool* aReturn) override;
+  NS_IMETHOD_(Element*) GetActiveEditingHost() override;
 
   // nsIHTMLObjectResizer methods (implemented in HTMLObjectResizer.cpp)
-  NS_DECL_NSIHTMLOBJECTRESIZER
+  NS_DECL_NSIHTMLOBJECTRESIZER153
+  NS_IMETHOD GetResizedObject(nsIDOMElement** aResizedObject) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  ShowResizers(nsIDOMElement* aResizedElement) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD MouseDown(
+      int32_t aX, int32_t aY, nsIDOMElement* aTarget,
+      nsIDOMEvent* aMouseEvent) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD MouseUp(int32_t aX, int32_t aY,
+                                                 nsIDOMElement* aTarget) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  MouseMove(nsIDOMEvent* aMouseEvent) override;
+  NS_IMETHOD AddObjectResizeEventListener(
+      nsIHTMLObjectResizeListener* aListener) override;
+  NS_IMETHOD RemoveObjectResizeEventListener(
+      nsIHTMLObjectResizeListener* aListener) override;
 
   // nsIHTMLAbsPosEditor methods (implemented in HTMLAbsPositionEditor.cpp)
-  NS_DECL_NSIHTMLABSPOSEDITOR
+  NS_DECL_NSIHTMLABSPOSEDITOR153
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  GetSelectionContainerAbsolutelyPositioned(bool* aResult) override;
+  NS_IMETHOD GetPositionedElement(nsIDOMElement** aPositionedElement) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  GetAbsolutelyPositionedSelectionContainer(nsIDOMElement** aResult) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  AbsolutePositionSelection(bool aEnabled) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  RelativeChangeZIndex(int32_t aChange) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  AbsolutelyPositionElement(nsIDOMElement* aElement, bool aEnabled) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD SetElementPosition(
+      nsIDOMElement* aElement, int32_t aX, int32_t aY) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  GetElementZIndex(nsIDOMElement* aElement, int32_t* aZIndex) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  SetElementZIndex(nsIDOMElement* aElement, int32_t aZorder) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD RelativeChangeElementZIndex(
+      nsIDOMElement* aElement, int32_t aChange, int32_t* aResult) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  ShowGrabberOnElement(nsIDOMElement* aElement) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD HideGrabber() override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD RefreshGrabber() override;
 
   // nsIHTMLInlineTableEditor methods (implemented in HTMLInlineTableEditor.cpp)
-  NS_DECL_NSIHTMLINLINETABLEEDITOR
+  NS_DECL_NSIHTMLINLINETABLEEDITOR153
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  ShowInlineTableEditingUI(nsIDOMElement* aCell) override;
+  NS_IMETHOD HideInlineTableEditingUI() override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  DoInlineTableEditingAction(nsIDOMElement* aUIAnonymousElement) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD RefreshInlineTableEditingUI() override;
 
   // nsIEditorMailSupport methods
-  NS_DECL_NSIEDITORMAILSUPPORT
+  NS_DECL_NSIEDITORMAILSUPPORT153
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  PasteAsQuotation(int32_t aSelectionType) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  InsertAsQuotation(const nsAString& aQuotedText, nsIDOMNode** aNode) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD PasteAsCitedQuotation(
+      const nsAString& aCitation, int32_t aSelectionType) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD InsertAsCitedQuotation(
+      const nsAString& aQuotedText, const nsAString& aCitation,
+      bool aInsertHTML, nsIDOMNode** aNode) override;
+  NS_IMETHOD StripCites() override;
+  NS_IMETHOD GetEmbeddedObjects(nsIArray** aNodeList) override;
 
   // nsITableEditor methods
-  NS_DECL_NSITABLEEDITOR
+  NS_DECL_NSITABLEEDITOR153
+  NS_IMETHOD SelectBlockOfCells(nsIDOMElement* aStartCell,
+                                nsIDOMElement* aEndCell) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD SwitchTableCellHeaderType(
+      nsIDOMElement* aSourceCell, nsIDOMElement** aNewCell) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  NormalizeTable(nsIDOMElement* aTable) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD GetCellIndexes(
+      nsIDOMElement* aCell, int32_t* aRowIndex, int32_t* aColIndex) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD GetTableSize(
+      nsIDOMElement* aTable, int32_t* aRowCount, int32_t* aColCount) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD GetCellAt(
+      nsIDOMElement* aTable, int32_t aRowIndex, int32_t aColIndex,
+      nsIDOMElement** aCell) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD GetCellDataAt(
+      nsIDOMElement* aTable, int32_t aRowIndex, int32_t aColIndex,
+      nsIDOMElement** aCell, int32_t* aStartRowIndex, int32_t* aStartColIndex,
+      int32_t* aRowSpan, int32_t* aColSpan, int32_t* aActualRowSpan,
+      int32_t* aActualColSpan, bool* aIsSelected) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  GetFirstRow(nsIDOMElement* aTableElement, nsIDOMNode** aRow) override;
+  NS_IMETHOD GetNextRow(nsIDOMNode* aTableElement, nsIDOMNode** aRow) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD SetSelectionAfterTableEdit(
+      nsIDOMElement* aTable, int32_t aRow, int32_t aCol, int32_t aDirection,
+      bool aSelected) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD GetSelectedOrParentTableElement(
+      nsAString& aTagName, int32_t* aCount, nsIDOMElement** aElement) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD GetSelectedCellsType(
+      nsIDOMElement* aElement, uint32_t* aSelectionType) override;
+  NS_IMETHOD GetFirstSelectedCell(nsIDOMRange** aRange,
+                                  nsIDOMElement** aCell) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD GetFirstSelectedCellInTable(
+      int32_t* aRowIndex, int32_t* aColIndex, nsIDOMElement** aCell) override;
+  NS_IMETHOD GetNextSelectedCell(nsIDOMRange** aRange,
+                                 nsIDOMElement** aCell) override;
 
   // nsISelectionListener overrides
   NS_DECL_NSISELECTIONLISTENER153
@@ -143,7 +313,7 @@ class HTMLEditor final : public EditorBase,
    * PostCreate() should be called after Init, and is the time that the editor
    * tells its documentStateObservers that the document has been created.
    */
-  MOZ_CAN_RUN_SCRIPT nsresult PostCreate();
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD PostCreate() override;
 
   /**
    * PreDestroy() is called before the editor goes away, and gives the editor a
@@ -256,8 +426,8 @@ class HTMLEditor final : public EditorBase,
    * @param aMixed      true if there is more than one font color
    * @param aOutColor   Color string. "" is returned for none.
    */
-  MOZ_CAN_RUN_SCRIPT nsresult GetBackgroundColorState(bool* aMixed,
-                                                      nsAString& aOutColor);
+  MOZ_CAN_RUN_SCRIPT NS_IMETHOD GetBackgroundColorState(
+      bool* aMixed, nsAString& aOutColor) override;
 
   /**
    * PasteNoFormattingAsAction() pastes content in clipboard without any style
@@ -644,8 +814,8 @@ class HTMLEditor final : public EditorBase,
    *                            Selection instance has gone, first range
    *                            Selection is broken.
    */
-  [[nodiscard]] MOZ_CAN_RUN_SCRIPT nsresult
-  GetFontColorState(bool* aIsMixed, nsAString& aColor);
+  [[nodiscard]] MOZ_CAN_RUN_SCRIPT NS_IMETHOD
+  GetFontColorState(bool* aIsMixed, nsAString& aColor) override;
 
   /**
    * Detach aComposerCommandsUpdater from this.
@@ -773,7 +943,7 @@ class HTMLEditor final : public EditorBase,
    * Refresh positions of resizers.  If you change size of target of resizers,
    * you need to refresh position of resizers with calling this.
    */
-  MOZ_CAN_RUN_SCRIPT nsresult RefreshResizers();
+  MOZ_CAN_RUN_SCRIPT NS_IMETHOD RefreshResizers() override;
 
   bool IsWrapHackEnabled() const {
     return (mFlags & nsIEditor::eEditorEnableWrapHackMask) != 0;
@@ -4736,6 +4906,9 @@ class HTMLEditor final : public EditorBase,
   bool mIsInDesignMode = false;
 
   ParagraphSeparator mDefaultParagraphSeparator;
+
+  // Range index of the 52 nsITableEditor.getNextSelectedCell() iteration.
+  uint32_t mSelectedCellIndex52 = 0;
 
   friend class AlignStateAtSelection;  // CollectEditableTargetNodes,
                                        // CollectNonEditableNodes

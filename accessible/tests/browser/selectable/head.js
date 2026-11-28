@@ -39,7 +39,7 @@ function multipleSelectionChanged(widget, changedChildren, selected) {
 async function testMultiSelectable(widget, selectableChildren, msg = "") {
   let isRemote = false;
   try {
-    widget.DOMNode;
+    widget.DOMNode153;
   } catch (e) {
     isRemote = true;
   }

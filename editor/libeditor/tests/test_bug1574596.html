@@ -14,7 +14,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=1574596
 function resizingActive(win) {
   let Ci = SpecialPowers.Ci;
   let editor = SpecialPowers.wrap(win).docShell.editor;
-  return editor && editor.QueryInterface(Ci.nsIHTMLObjectResizer).isObjectResizingActive;
+  return editor && editor.QueryInterface(Ci.nsIHTMLObjectResizer153).isObjectResizingActive;
 }
 
 add_task(async function() {

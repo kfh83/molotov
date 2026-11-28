@@ -80,7 +80,7 @@ class TextEditor final : public EditorBase,
    * Note that TextEditor::PostCreate() shouldn't cause running script
    * synchronously. So, `MOZ_CAN_RUN_SCRIPT_BOUNDARY` is safe here.
    */
-  MOZ_CAN_RUN_SCRIPT_BOUNDARY nsresult PostCreate();
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD PostCreate() override;
 
   /**
    * This method re-initializes the selection and caret state that are for

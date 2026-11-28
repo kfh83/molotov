@@ -108,7 +108,7 @@ class IMEStateInContentEditableOnReadonlyChangeTester {
    */
   async runToMakeHTMLEditorReadonly() {
     const htmlEditor = SpecialPowers.wrap(this.#mWindow).docShell.editor;
-    htmlEditor.flags |= SpecialPowers.Ci.nsIEditor.eEditorReadonlyMask;
+    htmlEditor.flags |= SpecialPowers.Ci.nsIEditor153.eEditorReadonlyMask;
 
     await this.#flushPendingIMENotifications();
 
@@ -134,7 +134,7 @@ class IMEStateInContentEditableOnReadonlyChangeTester {
    */
   async runToMakeHTMLEditorEditable() {
     const htmlEditor = SpecialPowers.wrap(this.#mWindow).docShell.editor;
-    htmlEditor.flags &= ~SpecialPowers.Ci.nsIEditor.eEditorReadonlyMask;
+    htmlEditor.flags &= ~SpecialPowers.Ci.nsIEditor153.eEditorReadonlyMask;
 
     await this.#flushPendingIMENotifications();
 
@@ -338,7 +338,7 @@ class IMEStateOfTextControlInContentEditableOnReadonlyChangeTester {
 
   async runToMakeHTMLEditorReadonly() {
     const editor = SpecialPowers.wrap(this.#mWindow).docShell.editor;
-    editor.flags |= SpecialPowers.Ci.nsIEditor.eEditorReadonlyMask;
+    editor.flags |= SpecialPowers.Ci.nsIEditor153.eEditorReadonlyMask;
     await this.#flushPendingIMENotifications();
     const expectedIMEState = this.#getExpectedIMEState();
     return {
@@ -356,7 +356,7 @@ class IMEStateOfTextControlInContentEditableOnReadonlyChangeTester {
 
   async runToMakeHTMLEditorEditable() {
     const editor = SpecialPowers.wrap(this.#mWindow).docShell.editor;
-    editor.flags &= ~SpecialPowers.Ci.nsIEditor.eEditorReadonlyMask;
+    editor.flags &= ~SpecialPowers.Ci.nsIEditor153.eEditorReadonlyMask;
     await this.#flushPendingIMENotifications();
     const expectedIMEState = this.#getExpectedIMEState();
     return {
@@ -563,7 +563,7 @@ class IMEStateOutsideContentEditableOnReadonlyChangeTester {
 
   async runToMakeHTMLEditorReadonly() {
     const editor = SpecialPowers.wrap(this.#mWindow).docShell.editor;
-    editor.flags |= SpecialPowers.Ci.nsIEditor.eEditorReadonlyMask;
+    editor.flags |= SpecialPowers.Ci.nsIEditor153.eEditorReadonlyMask;
     await this.#flushPendingIMENotifications();
     const expectedIMEState = this.#getExpectedIMEState();
     return {
@@ -581,7 +581,7 @@ class IMEStateOutsideContentEditableOnReadonlyChangeTester {
 
   async runToMakeHTMLEditorEditable() {
     const editor = SpecialPowers.wrap(this.#mWindow).docShell.editor;
-    editor.flags &= ~SpecialPowers.Ci.nsIEditor.eEditorReadonlyMask;
+    editor.flags &= ~SpecialPowers.Ci.nsIEditor153.eEditorReadonlyMask;
     await this.#flushPendingIMENotifications();
     const expectedIMEState = this.#getExpectedIMEState();
     return {

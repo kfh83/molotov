@@ -20,7 +20,8 @@ class Relation;
 /**
  * Class represents an accessible relation.
  */
-class nsAccessibleRelation final : public nsIAccessibleRelation {
+class nsAccessibleRelation final : public nsIAccessibleRelation,
+                                   public nsIAccessibleRelation153 {
  public:
   nsAccessibleRelation(uint32_t aType, Relation* aRel);
 

@@ -115,7 +115,7 @@ add_task(async function testTextFragmentSamePage() {
   let scrolled = waitForEvent(
     EVENT_SCROLLING_START,
     event =>
-      event.accessible.role == ROLE_TEXT_LEAF &&
+      event.accessible.role153 == ROLE_TEXT_LEAF &&
       getAccessibleDOMNodeID(event.accessible.parent) == "first"
   );
   await BrowserTestUtils.withNewTab(initialUrl, async function (browser) {

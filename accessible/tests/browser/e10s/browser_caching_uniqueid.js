@@ -12,11 +12,9 @@ addAccessibleTask(
   async function (browser, accDoc) {
     const div = findAccessibleChildByID(accDoc, "div");
     const accUniqueID = await invokeContentTask(browser, [], () => {
-      const accService = Cc["@mozilla.org/accessibilityService;1"].getService(
-        Ci.nsIAccessibilityService
-      );
+      const accService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
 
-      return accService.getAccessibleFor(content.document.getElementById("div"))
+      return accService.getAccessibleFor153(content.document.getElementById("div"))
         .uniqueID;
     });
 

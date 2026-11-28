@@ -22,7 +22,7 @@ SimpleTest.waitForFocus(function() {
   selection.collapse(editor, 0);
   let rowWrapper = {};
   let colWrapper = {};
-  let cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable(rowWrapper, colWrapper));
+  let cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable153(rowWrapper, colWrapper));
   is(cell, null,
      "nsITableEditor.getFirstSelectedCellInTable() should return null if Selection does not select cells");
   is(rowWrapper.value, 0,
@@ -43,7 +43,7 @@ SimpleTest.waitForFocus(function() {
 
   let tr = document.getElementById("r1");
   selection.setBaseAndExtent(tr, 0, tr, 1);
-  cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable(rowWrapper, colWrapper));
+  cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable153(rowWrapper, colWrapper));
   is(cell, document.getElementById("c1-1"),
      "#1-1 nsITableEditor.getFirstSelectedCellInTable() should return the first cell element in the first row");
   is(rowWrapper.value, 0,
@@ -53,7 +53,7 @@ SimpleTest.waitForFocus(function() {
 
   tr = document.getElementById("r1");
   selection.setBaseAndExtent(tr, 3, tr, 4);
-  cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable(rowWrapper, colWrapper));
+  cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable153(rowWrapper, colWrapper));
   is(cell, document.getElementById("c1-4"),
      "#1-4 nsITableEditor.getFirstSelectedCellInTable() should return the last cell element whose colspan and rowspan are 2 in the first row");
   is(rowWrapper.value, 0,
@@ -63,7 +63,7 @@ SimpleTest.waitForFocus(function() {
 
   tr = document.getElementById("r2");
   selection.setBaseAndExtent(tr, 0, tr, 1);
-  cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable(rowWrapper, colWrapper));
+  cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable153(rowWrapper, colWrapper));
   is(cell, document.getElementById("c2-1"),
      "#2-1 nsITableEditor.getFirstSelectedCellInTable() should return the first cell element in the second row");
   is(rowWrapper.value, 1,
@@ -73,7 +73,7 @@ SimpleTest.waitForFocus(function() {
 
   tr = document.getElementById("r7");
   selection.setBaseAndExtent(tr, 0, tr, 1);
-  cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable(rowWrapper, colWrapper));
+  cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable153(rowWrapper, colWrapper));
   is(cell, document.getElementById("c7-2"),
      "#7-2 nsITableEditor.getFirstSelectedCellInTable() should return the second cell element in the last row");
   is(rowWrapper.value, 6,
@@ -88,7 +88,7 @@ SimpleTest.waitForFocus(function() {
   range = document.createRange();
   range.selectNode(document.getElementById("c2-3"));
   selection.addRange(range);
-  cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable(rowWrapper, colWrapper));
+  cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable153(rowWrapper, colWrapper));
   is(cell, document.getElementById("c2-2"),
      "#2-2 nsITableEditor.getFirstSelectedCellInTable() should return the second cell element in the second row");
   is(rowWrapper.value, 1,
@@ -103,7 +103,7 @@ SimpleTest.waitForFocus(function() {
   range = document.createRange();
   range.selectNode(document.getElementById("c5-2"));
   selection.addRange(range);
-  cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable(rowWrapper, colWrapper));
+  cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable153(rowWrapper, colWrapper));
   is(cell, document.getElementById("c3-4"),
      "#3-4 nsITableEditor.getFirstSelectedCellInTable() should return the last cell element in the third row");
   is(rowWrapper.value, 2,
@@ -113,7 +113,7 @@ SimpleTest.waitForFocus(function() {
 
   cell = document.getElementById("c6-4");
   selection.selectAllChildren(cell);
-  cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable(rowWrapper, colWrapper));
+  cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable153(rowWrapper, colWrapper));
   is(cell, null,
      "nsITableEditor.getFirstSelectedCellInTable() should return null if neither <td> nor <th> element node is selected");
   is(rowWrapper.value, 0,
@@ -123,7 +123,7 @@ SimpleTest.waitForFocus(function() {
 
   cell = document.getElementById("c6-5");
   selection.setBaseAndExtent(cell.firstChild, 0, cell.firstChild, 0);
-  cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable(rowWrapper, colWrapper));
+  cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable153(rowWrapper, colWrapper));
   is(cell, null,
      "nsITableEditor.getFirstSelectedCellInTable() should return null if a text node is selected");
   is(rowWrapper.value, 0,
@@ -136,7 +136,7 @@ SimpleTest.waitForFocus(function() {
   //     selection ranges, throwing an exception.  This inconsistency is odd.
   selection.removeAllRanges();
   try {
-    cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable(rowWrapper, colWrapper));
+    cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable153(rowWrapper, colWrapper));
     ok(false, "nsITableEditor.getFirstSelectedCellInTable() should throw an exception if there is no selection ranges");
   } catch (e) {
     ok(true, "nsITableEditor.getFirstSelectedCellInTable() should throw an exception if there is no selection ranges");
@@ -145,7 +145,7 @@ SimpleTest.waitForFocus(function() {
   tr = document.getElementById("r6");
   selection.setBaseAndExtent(tr, 0, tr, 1);
   try {
-    cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable());
+    cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable153());
     ok(false, "nsITableEditor.getFirstSelectedCellInTable() should throw an exception if it does not have argument");
   } catch (e) {
     ok(true, "nsITableEditor.getFirstSelectedCellInTable() should throw an exception if it does not have argument");
@@ -154,7 +154,7 @@ SimpleTest.waitForFocus(function() {
   tr = document.getElementById("r6");
   selection.setBaseAndExtent(tr, 0, tr, 1);
   try {
-    cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable(null));
+    cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable153(null));
     ok(false, "nsITableEditor.getFirstSelectedCellInTable() should throw an exception if its argument is only one null");
   } catch (e) {
     ok(true, "nsITableEditor.getFirstSelectedCellInTable() should throw an exception if its argument is only one null");
@@ -163,7 +163,7 @@ SimpleTest.waitForFocus(function() {
   tr = document.getElementById("r6");
   selection.setBaseAndExtent(tr, 0, tr, 1);
   try {
-    cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable(null, null));
+    cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable153(null, null));
     ok(false, "nsITableEditor.getFirstSelectedCellInTable() should throw an exception if its arguments are all null");
   } catch (e) {
     ok(true, "nsITableEditor.getFirstSelectedCellInTable() should throw an exception if its arguments are all null");
@@ -172,7 +172,7 @@ SimpleTest.waitForFocus(function() {
   tr = document.getElementById("r6");
   selection.setBaseAndExtent(tr, 0, tr, 1);
   try {
-    cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable(rowWrapper, null));
+    cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable153(rowWrapper, null));
     ok(false, "nsITableEditor.getFirstSelectedCellInTable() should throw an exception if its column argument is null");
   } catch (e) {
     ok(true, "nsITableEditor.getFirstSelectedCellInTable() should throw an exception if its column argument is null");
@@ -181,7 +181,7 @@ SimpleTest.waitForFocus(function() {
   tr = document.getElementById("r6");
   selection.setBaseAndExtent(tr, 0, tr, 1);
   try {
-    cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable(null, colWrapper));
+    cell = SpecialPowers.unwrap(getTableEditor().getFirstSelectedCellInTable153(null, colWrapper));
     ok(false, "nsITableEditor.getFirstSelectedCellInTable() should throw an exception if its row argument is null");
   } catch (e) {
     ok(true, "nsITableEditor.getFirstSelectedCellInTable() should throw an exception if its row argument is null");
@@ -192,7 +192,7 @@ SimpleTest.waitForFocus(function() {
 
 function getTableEditor() {
   let editingSession = SpecialPowers.wrap(window).docShell.editingSession;
-  return editingSession.getEditorForWindow(window).QueryInterface(SpecialPowers.Ci.nsITableEditor);
+  return editingSession.getEditorForWindow(window).QueryInterface(SpecialPowers.Ci.nsITableEditor153);
 }
 
 </script>

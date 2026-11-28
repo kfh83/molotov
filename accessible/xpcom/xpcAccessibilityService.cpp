@@ -11,6 +11,9 @@
 #include "xpcAccessibleApplication.h"
 #include "xpcAccessibleDocument.h"
 #include "xpcAccessibleTextLeafRange.h"
+#include "xpcAccessible52.h"
+#include "nsIClassInfoImpl.h"
+#include "nsIDOMNode.h"
 
 #ifdef A11Y_LOG
 #  include "Logging.h"
@@ -96,7 +99,52 @@ xpcAccessibilityService::Release(void) {
   return count;
 }
 
-NS_IMPL_QUERY_INTERFACE(xpcAccessibilityService, nsIAccessibilityService)
+// Class info so that script sees both nsIAccessibilityService twins.
+NS_IMPL_CLASSINFO(xpcAccessibilityService, nullptr, 0,
+                  NS_ACCESSIBILITY_SERVICE_CID)
+NS_IMPL_CI_INTERFACE_GETTER(xpcAccessibilityService, nsIAccessibilityService,
+                            nsIAccessibilityService153)
+
+NS_INTERFACE_MAP_BEGIN(xpcAccessibilityService)
+  NS_INTERFACE_MAP_ENTRY(nsIAccessibilityService)
+  NS_INTERFACE_MAP_ENTRY(nsIAccessibleRetrieval)
+  NS_INTERFACE_MAP_ENTRY(nsIAccessibilityService153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIAccessibilityService)
+  NS_IMPL_QUERY_CLASSINFO(xpcAccessibilityService)
+NS_INTERFACE_MAP_END
+
+NS_IMETHODIMP
+xpcAccessibilityService::GetAccessibleFor(nsIDOMNode* aNode,
+                                          nsIAccessible** aAccessible) {
+  nsCOMPtr<nsINode> node(do_QueryInterface(aNode));
+  if (aNode && !node) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return GetAccessibleFor(node.get(), aAccessible);
+}
+
+NS_IMETHODIMP
+xpcAccessibilityService::GetAccessibleFromCache(nsIDOMNode* aNode,
+                                                nsIAccessible** aAccessible) {
+  nsCOMPtr<nsINode> node(do_QueryInterface(aNode));
+  if (aNode && !node) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return GetAccessibleFromCache(node.get(), aAccessible);
+}
+
+NS_IMETHODIMP
+xpcAccessibilityService::GetStringRole(uint32_t aRole, nsAString& aString) {
+  GetStringRole52(aRole, aString);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+xpcAccessibilityService::GetStringEventType(uint32_t aEventType,
+                                            nsAString& aString) {
+  GetStringEventType52(aEventType, aString);
+  return NS_OK;
+}
 
 NS_IMETHODIMP
 xpcAccessibilityService::GetApplicationAccessible(
@@ -154,7 +202,7 @@ xpcAccessibilityService::GetAccessibleDescendantFor(
 }
 
 NS_IMETHODIMP
-xpcAccessibilityService::GetStringRole(uint32_t aRole, nsAString& aString) {
+xpcAccessibilityService::GetStringRole153(uint32_t aRole, nsAString& aString) {
   nsAccessibilityService* accService = GetAccService();
   if (!accService) {
     return NS_ERROR_SERVICE_NOT_AVAILABLE;
@@ -177,7 +225,7 @@ xpcAccessibilityService::GetStringStates(uint32_t aState, uint32_t aExtraState,
 }
 
 NS_IMETHODIMP
-xpcAccessibilityService::GetStringEventType(uint32_t aEventType,
+xpcAccessibilityService::GetStringEventType153(uint32_t aEventType,
                                             nsAString& aString) {
   nsAccessibilityService* accService = GetAccService();
   if (!accService) {

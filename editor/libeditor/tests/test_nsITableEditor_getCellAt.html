@@ -20,14 +20,14 @@ SimpleTest.waitForFocus(function() {
   let selection = document.getSelection();
 
   try {
-    SpecialPowers.unwrap(getTableEditor().getCellAt(undefined, 0, 0));
+    SpecialPowers.unwrap(getTableEditor().getCellAt153(undefined, 0, 0));
     ok(false, "nsITableEditor.getCellAt(undefined) should cause throwing an exception when editor does not have Selection");
   } catch (e) {
     ok(true, "nsITableEditor.getCellAt(undefined) should cause throwing an exception when editor does not have Selection");
   }
 
   try {
-    SpecialPowers.unwrap(getTableEditor().getTableSize(null, 0, 0));
+    SpecialPowers.unwrap(getTableEditor().getTableSize153(null, 0, 0));
     ok(false, "nsITableEditor.getCellAt(null) should cause throwing an exception when editor does not have Selection");
   } catch (e) {
     ok(true, "nsITableEditor.getCellAt(null) should cause throwing an exception when editor does not have Selection");
@@ -35,7 +35,7 @@ SimpleTest.waitForFocus(function() {
 
   // XXX This is inconsistent behavior with other APIs.
   try {
-    let cell = SpecialPowers.unwrap(getTableEditor().getCellAt(editor, 0, 0));
+    let cell = SpecialPowers.unwrap(getTableEditor().getCellAt153(editor, 0, 0));
     ok(true, "nsITableEditor.getCellAt() should not cause throwing exception even if given node is not a <table>");
     is(cell, null, "nsITableEditor.getCellAt() should return null if given node is not a <table>");
   } catch (e) {
@@ -80,7 +80,7 @@ SimpleTest.waitForFocus(function() {
 
   let table = document.getElementById("table");
   for (const kTest of kTestsInParent) {
-    let cell = SpecialPowers.unwrap(getTableEditor().getCellAt(table, kTest.row, kTest.column));
+    let cell = SpecialPowers.unwrap(getTableEditor().getCellAt153(table, kTest.row, kTest.column));
     if (kTest.expected === null) {
       is(cell, null,
          `Specified the parent <table> element directly (${kTest.row} - ${kTest.column})`);
@@ -90,7 +90,7 @@ SimpleTest.waitForFocus(function() {
     }
     if (cell && cell.firstChild && cell.firstChild.nodeType == Node.TEXT_NODE) {
       selection.collapse(cell.firstChild, 0);
-      cell = getTableEditor().getCellAt(null, kTest.row, kTest.column);
+      cell = getTableEditor().getCellAt153(null, kTest.row, kTest.column);
       is(cell.getAttribute("id"), kTest.expected,
          `Selection is collapsed in a cell element in the parent <table> (${kTest.row} - ${kTest.column})`);
     }
@@ -107,7 +107,7 @@ SimpleTest.waitForFocus(function() {
 
   let innerTable = document.getElementById("inner-table");
   for (const kTest of kTestsInChild) {
-    let cell = SpecialPowers.unwrap(getTableEditor().getCellAt(innerTable, kTest.row, kTest.column));
+    let cell = SpecialPowers.unwrap(getTableEditor().getCellAt153(innerTable, kTest.row, kTest.column));
     if (kTest.expected === null) {
       is(cell, null,
          `Specified the inner <table> element directly (${kTest.row} - ${kTest.column})`);
@@ -117,7 +117,7 @@ SimpleTest.waitForFocus(function() {
     }
     if (cell && cell.firstChild && cell.firstChild.nodeType == Node.TEXT_NODE) {
       selection.collapse(cell.firstChild, 0);
-      cell = getTableEditor().getCellAt(null, kTest.row, kTest.column);
+      cell = getTableEditor().getCellAt153(null, kTest.row, kTest.column);
       is(cell.getAttribute("id"), kTest.expected,
          `Selection is collapsed in a cell element in the inner <table> (${kTest.row} - ${kTest.column})`);
     }
@@ -129,7 +129,7 @@ SimpleTest.waitForFocus(function() {
 function getTableEditor() {
   var Ci = SpecialPowers.Ci;
   var editingSession = SpecialPowers.wrap(window).docShell.editingSession;
-  return editingSession.getEditorForWindow(window).QueryInterface(Ci.nsITableEditor);
+  return editingSession.getEditorForWindow(window).QueryInterface(Ci.nsITableEditor153);
 }
 
 </script>

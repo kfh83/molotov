@@ -6,6 +6,7 @@ UNIFIED_SOURCES += [
     "nsAccessibleRelation.cpp",
     "xpcAccessibilityService.cpp",
     "xpcAccessible.cpp",
+    "xpcAccessible52.cpp",
     "xpcAccessibleApplication.cpp",
     "xpcAccessibleDocument.cpp",
     "xpcAccessibleGeneric.cpp",

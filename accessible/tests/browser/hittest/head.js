@@ -86,7 +86,7 @@ async function hitTest(browser, container, child, grandChild) {
     // It is possible this accessible has died, but it is also
     // possible we are dealing with an accessible constructed
     // from a pseudoelement, like ::details-content
-    if (child.parent.role == ROLE_DETAILS) {
+    if (child.parent.role153 == ROLE_DETAILS) {
       // In the ::details-content case, attempt to use the
       // inner content to construct our hittesting point.
       domEl = getAccessibleDOMNodeID(child.firstChild);

@@ -202,9 +202,9 @@ function do_run_test(checker, name, charset, todo_good, todo_bad) {
 
       dump("Expect word " + val + " is spelled correctly\n");
       if (todo) {
-        todo_check_true(checker.check(val));
+        todo_check_true(checker.check153(val));
       } else {
-        Assert.ok(checker.check(val));
+        Assert.ok(checker.check153(val));
       }
     }
   }
@@ -221,9 +221,9 @@ function do_run_test(checker, name, charset, todo_good, todo_bad) {
 
       dump("Expect word " + val + " is spelled wrong\n");
       if (todo) {
-        todo_check_false(checker.check(val));
+        todo_check_false(checker.check153(val));
       } else {
-        Assert.ok(!checker.check(val));
+        Assert.ok(!checker.check153(val));
       }
     }
   }
@@ -233,11 +233,11 @@ function do_run_test(checker, name, charset, todo_good, todo_bad) {
 
 function run_test() {
   let spellChecker = Cc["@mozilla.org/spellchecker/engine;1"].getService(
-    Ci.mozISpellCheckingEngine
+    Ci.mozISpellCheckingEngine153
   );
 
   Assert.ok(!!spellChecker, "Should have a spell checker");
-  spellChecker.QueryInterface(Ci.mozISpellCheckingEngine);
+  spellChecker.QueryInterface(Ci.mozISpellCheckingEngine153);
   let testdir = do_get_file("data/", false);
   spellChecker.loadDictionariesFromDir(testdir);
 

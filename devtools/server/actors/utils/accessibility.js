@@ -45,7 +45,7 @@ function isDefunct(accessible) {
     accessible.getState({}, extraState);
     // extraState.value is a bitmask. We are applying bitwise AND to mask out
     // irrelevant states.
-    defunct = !!(extraState.value & Ci.nsIAccessibleStates.EXT_STATE_DEFUNCT);
+    defunct = !!(extraState.value & Ci.nsIAccessibleStates153.EXT_STATE_DEFUNCT);
   } catch (e) {
     defunct = true;
   }

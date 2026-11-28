@@ -60,7 +60,7 @@ SimpleTest.waitForFocus(() => {
       `inserting text should be handled by editor for ${selector} even if undo/redo is disabled`
     );
     is(
-      editor.canUndo,
+      editor.canUndo153,
       false,
       `undo transaction shouldn't be created by editor for ${selector} when undo/redo is disabled`
     );
@@ -77,7 +77,7 @@ SimpleTest.waitForFocus(() => {
       `inserting text should be handled by editor for ${selector} after enabling undo/redo`
     );
     is(
-      editor.canUndo,
+      editor.canUndo153,
       true,
       `undo transaction should be created by editor for ${selector} when undo/redo is enabled again`
     );

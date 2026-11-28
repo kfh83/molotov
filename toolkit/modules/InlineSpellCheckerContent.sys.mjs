@@ -57,7 +57,7 @@ export var InlineSpellCheckerContent = {
     }
 
     let realSpellChecker = spellChecker.mInlineSpellChecker.spellChecker;
-    let dictionaryList = realSpellChecker.GetDictionaryList();
+    let dictionaryList = realSpellChecker.GetDictionaryList153();
     let spellSuggestions = await this._generateSpellSuggestions();
 
     return {

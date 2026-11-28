@@ -1835,8 +1835,8 @@ FinderHighlighter.prototype = {
       let x = this._editors.length;
       this._editors[x] = editor;
       this._stateListeners[x] = this._createStateListener();
-      this._editors[x].addEditActionListener(this);
-      this._editors[x].addDocumentStateListener(this._stateListeners[x]);
+      this._editors[x].addEditActionListener153(this);
+      this._editors[x].addDocumentStateListener153(this._stateListeners[x]);
     }
   },
 
@@ -1848,8 +1848,10 @@ FinderHighlighter.prototype = {
    *        we wish to remove
    */
   _unhookListenersAtIndex(idx) {
-    this._editors[idx].removeEditActionListener(this);
-    this._editors[idx].removeDocumentStateListener(this._stateListeners[idx]);
+    this._editors[idx].removeEditActionListener153(this);
+    this._editors[idx].removeDocumentStateListener153(
+      this._stateListeners[idx]
+    );
     this._editors.splice(idx, 1);
     this._stateListeners.splice(idx, 1);
     if (!this._editors.length) {
@@ -2127,7 +2129,7 @@ FinderHighlighter.prototype = {
     return {
       findbar: this,
 
-      QueryInterface: ChromeUtils.generateQI(["nsIDocumentStateListener"]),
+      QueryInterface: ChromeUtils.generateQI(["nsIDocumentStateListener153"]),
 
       NotifyDocumentWillBeDestroyed() {
         this.findbar._onEditorDestruction(this);

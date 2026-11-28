@@ -18,7 +18,7 @@ let accService;
 async function getResultText(element, expectedValue, description = "") {
   await BrowserTestUtils.waitForCondition(
     () => {
-      let accessible = accService.getAccessibleFor(element);
+      let accessible = accService.getAccessibleFor153(element);
       return accessible !== null && accessible.name === expectedValue;
     },
     description,
@@ -38,9 +38,7 @@ async function getResultText(element, expectedValue, description = "") {
 async function initAccessibilityService() {
   const [a11yInitObserver, a11yInit] = initAccService();
   await a11yInitObserver;
-  accService = Cc["@mozilla.org/accessibilityService;1"].getService(
-    Ci.nsIAccessibilityService
-  );
+  accService = Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
   await a11yInit;
 
   registerCleanupFunction(async () => {

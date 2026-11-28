@@ -15,9 +15,7 @@ ChromeUtils.defineLazyGetter(lazy, "logger", () => lazy.Log.get());
 
 ChromeUtils.defineLazyGetter(lazy, "service", () => {
   try {
-    return Cc["@mozilla.org/accessibilityService;1"].getService(
-      Ci.nsIAccessibilityService
-    );
+    return Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
   } catch (e) {
     lazy.logger.warn("Accessibility module is not present");
     return undefined;
@@ -41,16 +39,16 @@ export const accessibility = {
  */
 accessibility.State = {
   get Unavailable() {
-    return Ci.nsIAccessibleStates.STATE_UNAVAILABLE;
+    return Ci.nsIAccessibleStates153.STATE_UNAVAILABLE;
   },
   get Focusable() {
-    return Ci.nsIAccessibleStates.STATE_FOCUSABLE;
+    return Ci.nsIAccessibleStates153.STATE_FOCUSABLE;
   },
   get Selectable() {
-    return Ci.nsIAccessibleStates.STATE_SELECTABLE;
+    return Ci.nsIAccessibleStates153.STATE_SELECTABLE;
   },
   get Selected() {
-    return Ci.nsIAccessibleStates.STATE_SELECTED;
+    return Ci.nsIAccessibleStates153.STATE_SELECTED;
   },
 };
 
@@ -99,10 +97,10 @@ accessibility.get = function (strict = false) {
  *     longer busy.
  */
 function waitForDocumentAccessibility(doc) {
-  const documentAccessible = accessibility.service.getAccessibleFor(doc);
+  const documentAccessible = accessibility.service.getAccessibleFor153(doc);
   const state = {};
   documentAccessible.getState(state, {});
-  if ((state.value & Ci.nsIAccessibleStates.STATE_BUSY) == 0) {
+  if ((state.value & Ci.nsIAccessibleStates153.STATE_BUSY) == 0) {
     return Promise.resolve();
   }
 
@@ -112,9 +110,9 @@ function waitForDocumentAccessibility(doc) {
       // If event type does not match expected type, skip the event.
       // If event's accessible does not match expected accessible,
       // skip the event.
-      const event = subject.QueryInterface(Ci.nsIAccessibleEvent);
+      const event = subject.QueryInterface(Ci.nsIAccessibleEvent153);
       return (
-        event.eventType === Ci.nsIAccessibleEvent.EVENT_STATE_CHANGE &&
+        event.eventType153 === Ci.nsIAccessibleEvent153.EVENT_STATE_CHANGE &&
         event.accessible === documentAccessible
       );
     },
@@ -139,7 +137,7 @@ accessibility.getAccessible = async function (element) {
   // First, wait for accessibility to be ready for the element's document.
   await waitForDocumentAccessibility(element.ownerDocument);
 
-  const acc = accessibility.service.getAccessibleFor(element);
+  const acc = accessibility.service.getAccessibleFor153(element);
   if (acc) {
     return acc;
   }
@@ -154,7 +152,7 @@ accessibility.getAccessible = async function (element) {
   windowUtils.advanceTimeAndRefresh(0);
   // Go back to normal refresh driver ticks.
   windowUtils.restoreNormalRefresh();
-  return accessibility.service.getAccessibleFor(element);
+  return accessibility.service.getAccessibleFor153(element);
 };
 
 /**
@@ -229,7 +227,7 @@ function getAccessibleId(accessible) {
  * Convert an Accessible state to "true", "false" or "mixed".
  */
 function toMixedString(accState, testState) {
-  if (accState & Ci.nsIAccessibleStates.STATE_MIXED) {
+  if (accState & Ci.nsIAccessibleStates153.STATE_MIXED) {
     return "mixed";
   }
   return String(!!(accState & testState));
@@ -264,22 +262,22 @@ function serializeAccessible(accessible) {
   let state = {};
   accessible.getState(state, {});
   state = state.value;
-  if (state & Ci.nsIAccessibleStates.STATE_CHECKABLE) {
-    result.checked = toMixedString(state, Ci.nsIAccessibleStates.STATE_CHECKED);
+  if (state & Ci.nsIAccessibleStates153.STATE_CHECKABLE) {
+    result.checked = toMixedString(state, Ci.nsIAccessibleStates153.STATE_CHECKED);
   }
   if (role == "button") {
-    if (accessible.role == Ci.nsIAccessibleRole.ROLE_TOGGLE_BUTTON) {
+    if (accessible.role153 == Ci.nsIAccessibleRole153.ROLE_TOGGLE_BUTTON) {
       result.pressed = toMixedString(
         state,
-        Ci.nsIAccessibleStates.STATE_PRESSED
+        Ci.nsIAccessibleStates153.STATE_PRESSED
       );
     } else {
       result.pressed = "undefined";
     }
   }
-  result.required = String(!!(state & Ci.nsIAccessibleStates.STATE_REQUIRED));
-  if (state & Ci.nsIAccessibleStates.STATE_SELECTABLE) {
-    result.selected = String(!!(state & Ci.nsIAccessibleStates.STATE_SELECTED));
+  result.required = String(!!(state & Ci.nsIAccessibleStates153.STATE_REQUIRED));
+  if (state & Ci.nsIAccessibleStates153.STATE_SELECTABLE) {
+    result.selected = String(!!(state & Ci.nsIAccessibleStates153.STATE_SELECTED));
   }
 
   return result;
@@ -381,7 +379,7 @@ accessibility.Checks = class {
    */
   isActionableRole(accessible) {
     return accessibility.ActionableRoles.has(
-      accessibility.service.getStringRole(accessible.role)
+      accessibility.service.getStringRole153(accessible.role153)
     );
   }
 

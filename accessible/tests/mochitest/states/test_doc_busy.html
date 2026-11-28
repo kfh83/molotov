@@ -27,7 +27,7 @@
       return function(event) {
         const scEvent = event.QueryInterface(nsIAccessibleStateChangeEvent);
         return (
-          event.DOMNode == document &&
+          event.DOMNode153 == document &&
           scEvent.state === STATE_BUSY &&
           scEvent.isEnabled === isBusy
         );

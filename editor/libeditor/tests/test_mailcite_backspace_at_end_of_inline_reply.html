@@ -22,14 +22,14 @@ SimpleTest.waitForFocus(async () => {
 
   const win = iframe.contentWindow;
   getEditor(win).flags |=
-    SpecialPowers.Ci.nsIEditor.eEditorMailMask | SpecialPowers.Ci.nsIEditor.eEditorPlaintextMask;
+    SpecialPowers.Ci.nsIEditor153.eEditorMailMask | SpecialPowers.Ci.nsIEditor153.eEditorPlaintextMask;
   const doc = iframe.contentDocument;
   const mailEditor = getEditorMailSupport(win);
   win.focus();
   doc.body.focus();
   const mailciteStyle = "white-space: pre-wrap; display: block; width: 98vw;";
   const mailcite = SpecialPowers.unwrap(
-    mailEditor.insertAsCitedQuotation("Hi there, How are you doing.", "", false)
+    mailEditor.insertAsCitedQuotation153("Hi there, How are you doing.", "", false)
   );
   is(
     doc.body.innerHTML,
@@ -78,7 +78,7 @@ function getEditor(aWindow) {
 }
 
 function getEditorMailSupport(aWindow) {
-  return getEditor(aWindow).QueryInterface(SpecialPowers.Ci.nsIEditorMailSupport);
+  return getEditor(aWindow).QueryInterface(SpecialPowers.Ci.nsIEditorMailSupport153);
 }
 </script>
 </head>

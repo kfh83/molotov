@@ -445,13 +445,13 @@ AccessibleTextBoundary ia2AccessibleText::GetGeckoTextBoundary(
     enum IA2TextBoundaryType aBoundaryType) {
   switch (aBoundaryType) {
     case IA2_TEXT_BOUNDARY_CHAR:
-      return nsIAccessibleText::BOUNDARY_CLUSTER;
+      return nsIAccessibleText153::BOUNDARY_CLUSTER;
     case IA2_TEXT_BOUNDARY_WORD:
       return nsIAccessibleText::BOUNDARY_WORD_START;
     case IA2_TEXT_BOUNDARY_LINE:
       return nsIAccessibleText::BOUNDARY_LINE_START;
     case IA2_TEXT_BOUNDARY_PARAGRAPH:
-      return nsIAccessibleText::BOUNDARY_PARAGRAPH;
+      return nsIAccessibleText153::BOUNDARY_PARAGRAPH;
     // case IA2_TEXT_BOUNDARY_SENTENCE:
     // XXX: not implemented
     default:

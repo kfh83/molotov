@@ -45,7 +45,7 @@ const {
 function isVisible(accessible) {
   const state = {};
   accessible.getState(state, {});
-  return !(state.value & Ci.nsIAccessibleStates.STATE_INVISIBLE);
+  return !(state.value & Ci.nsIAccessibleStates153.STATE_INVISIBLE);
 }
 
 /**
@@ -60,7 +60,7 @@ function isVisible(accessible) {
  */
 function getLabels(accessible) {
   const relation = accessible.getRelationByType(
-    Ci.nsIAccessibleRelation.RELATION_LABELLED_BY
+    Ci.nsIAccessibleRelation153.RELATION_LABELLED_BY
   );
   return [
     ...relation
@@ -201,7 +201,7 @@ const formGroupingRule = function (accessible) {
       const labels = getLabels(accessible);
       const hasNameFromLegend = labels.some(
         label =>
-          label.DOMNode.nodeName === "LEGEND" &&
+          label.DOMNode153.nodeName === "LEGEND" &&
           label.name &&
           label.name.trim() === name &&
           isVisible(label)
@@ -298,7 +298,7 @@ const internalFrameRule = function (accessible) {
  *          title, null otherwise.
  */
 const documentRule = function (accessible) {
-  const title = accessible.DOMNode.title && accessible.DOMNode.title.trim();
+  const title = accessible.DOMNode153.title && accessible.DOMNode153.title.trim();
   return title ? null : { score: FAIL, issue: DOCUMENT_NO_TITLE };
 };
 
@@ -317,7 +317,7 @@ const headingRule = function (accessible) {
   }
 
   const content =
-    accessible.DOMNode.textContent && accessible.DOMNode.textContent.trim();
+    accessible.DOMNode153.textContent && accessible.DOMNode153.textContent.trim();
   return content ? null : { score: WARNING, issue: HEADING_NO_CONTENT };
 };
 
@@ -331,7 +331,7 @@ const headingRule = function (accessible) {
  */
 const toolbarRule = function (accessible) {
   const toolbars =
-    accessible.DOMNode.ownerDocument.querySelectorAll(`[role="toolbar"]`);
+    accessible.DOMNode153.ownerDocument.querySelectorAll(`[role="toolbar"]`);
 
   return toolbars.length > 1
     ? mustHaveNonEmptyNameRule(TOOLBAR_NO_NAME, accessible)
@@ -383,47 +383,47 @@ const mathmlGlyphRule = function (accessible) {
 };
 
 const RULES = {
-  [Ci.nsIAccessibleRole.ROLE_BUTTONMENU]: interactiveRule,
-  [Ci.nsIAccessibleRole.ROLE_CANVAS]: imageRule,
-  [Ci.nsIAccessibleRole.ROLE_CHECKBUTTON]: formRule,
-  [Ci.nsIAccessibleRole.ROLE_CHECK_MENU_ITEM]: interactiveRule,
-  [Ci.nsIAccessibleRole.ROLE_CHECK_RICH_OPTION]: formRule,
-  [Ci.nsIAccessibleRole.ROLE_COLUMNHEADER]: interactiveRule,
-  [Ci.nsIAccessibleRole.ROLE_COMBOBOX]: formRule,
-  [Ci.nsIAccessibleRole.ROLE_COMBOBOX_OPTION]: interactiveRule,
-  [Ci.nsIAccessibleRole.ROLE_DIAGRAM]: imageRule,
-  [Ci.nsIAccessibleRole.ROLE_DIALOG]: dialogRule,
-  [Ci.nsIAccessibleRole.ROLE_DOCUMENT]: documentRule,
-  [Ci.nsIAccessibleRole.ROLE_EDITCOMBOBOX]: formRule,
-  [Ci.nsIAccessibleRole.ROLE_ENTRY]: formRule,
-  [Ci.nsIAccessibleRole.ROLE_FIGURE]: shouldHaveNonEmptyNameRule.bind(
+  [Ci.nsIAccessibleRole153.ROLE_BUTTONMENU]: interactiveRule,
+  [Ci.nsIAccessibleRole153.ROLE_CANVAS]: imageRule,
+  [Ci.nsIAccessibleRole153.ROLE_CHECKBUTTON]: formRule,
+  [Ci.nsIAccessibleRole153.ROLE_CHECK_MENU_ITEM]: interactiveRule,
+  [Ci.nsIAccessibleRole153.ROLE_CHECK_RICH_OPTION]: formRule,
+  [Ci.nsIAccessibleRole153.ROLE_COLUMNHEADER]: interactiveRule,
+  [Ci.nsIAccessibleRole153.ROLE_COMBOBOX]: formRule,
+  [Ci.nsIAccessibleRole153.ROLE_COMBOBOX_OPTION]: interactiveRule,
+  [Ci.nsIAccessibleRole153.ROLE_DIAGRAM]: imageRule,
+  [Ci.nsIAccessibleRole153.ROLE_DIALOG]: dialogRule,
+  [Ci.nsIAccessibleRole153.ROLE_DOCUMENT]: documentRule,
+  [Ci.nsIAccessibleRole153.ROLE_EDITCOMBOBOX]: formRule,
+  [Ci.nsIAccessibleRole153.ROLE_ENTRY]: formRule,
+  [Ci.nsIAccessibleRole153.ROLE_FIGURE]: shouldHaveNonEmptyNameRule.bind(
     null,
     FIGURE_NO_NAME
   ),
-  [Ci.nsIAccessibleRole.ROLE_GRAPHIC]: imageRule,
-  [Ci.nsIAccessibleRole.ROLE_GROUPING]: formGroupingRule,
-  [Ci.nsIAccessibleRole.ROLE_HEADING]: headingRule,
-  [Ci.nsIAccessibleRole.ROLE_IMAGE_MAP]: imageRule,
-  [Ci.nsIAccessibleRole.ROLE_INTERNAL_FRAME]: internalFrameRule,
-  [Ci.nsIAccessibleRole.ROLE_LINK]: linkRule,
-  [Ci.nsIAccessibleRole.ROLE_LISTBOX]: formRule,
-  [Ci.nsIAccessibleRole.ROLE_MATHML_GLYPH]: mathmlGlyphRule,
-  [Ci.nsIAccessibleRole.ROLE_MENUITEM]: interactiveRule,
-  [Ci.nsIAccessibleRole.ROLE_OPTION]: interactiveRule,
-  [Ci.nsIAccessibleRole.ROLE_OUTLINEITEM]: interactiveRule,
-  [Ci.nsIAccessibleRole.ROLE_PAGETAB]: interactiveRule,
-  [Ci.nsIAccessibleRole.ROLE_PASSWORD_TEXT]: formRule,
-  [Ci.nsIAccessibleRole.ROLE_PROGRESSBAR]: formRule,
-  [Ci.nsIAccessibleRole.ROLE_PUSHBUTTON]: interactiveRule,
-  [Ci.nsIAccessibleRole.ROLE_RADIOBUTTON]: formRule,
-  [Ci.nsIAccessibleRole.ROLE_RADIO_MENU_ITEM]: interactiveRule,
-  [Ci.nsIAccessibleRole.ROLE_ROWHEADER]: interactiveRule,
-  [Ci.nsIAccessibleRole.ROLE_SLIDER]: formRule,
-  [Ci.nsIAccessibleRole.ROLE_SPINBUTTON]: formRule,
-  [Ci.nsIAccessibleRole.ROLE_SWITCH]: formRule,
-  [Ci.nsIAccessibleRole.ROLE_TEXT_CONTAINER]: textContainerRule,
-  [Ci.nsIAccessibleRole.ROLE_TOGGLE_BUTTON]: interactiveRule,
-  [Ci.nsIAccessibleRole.ROLE_TOOLBAR]: toolbarRule,
+  [Ci.nsIAccessibleRole153.ROLE_GRAPHIC]: imageRule,
+  [Ci.nsIAccessibleRole153.ROLE_GROUPING]: formGroupingRule,
+  [Ci.nsIAccessibleRole153.ROLE_HEADING]: headingRule,
+  [Ci.nsIAccessibleRole153.ROLE_IMAGE_MAP]: imageRule,
+  [Ci.nsIAccessibleRole153.ROLE_INTERNAL_FRAME]: internalFrameRule,
+  [Ci.nsIAccessibleRole153.ROLE_LINK]: linkRule,
+  [Ci.nsIAccessibleRole153.ROLE_LISTBOX]: formRule,
+  [Ci.nsIAccessibleRole153.ROLE_MATHML_GLYPH]: mathmlGlyphRule,
+  [Ci.nsIAccessibleRole153.ROLE_MENUITEM]: interactiveRule,
+  [Ci.nsIAccessibleRole153.ROLE_OPTION]: interactiveRule,
+  [Ci.nsIAccessibleRole153.ROLE_OUTLINEITEM]: interactiveRule,
+  [Ci.nsIAccessibleRole153.ROLE_PAGETAB]: interactiveRule,
+  [Ci.nsIAccessibleRole153.ROLE_PASSWORD_TEXT]: formRule,
+  [Ci.nsIAccessibleRole153.ROLE_PROGRESSBAR]: formRule,
+  [Ci.nsIAccessibleRole153.ROLE_PUSHBUTTON]: interactiveRule,
+  [Ci.nsIAccessibleRole153.ROLE_RADIOBUTTON]: formRule,
+  [Ci.nsIAccessibleRole153.ROLE_RADIO_MENU_ITEM]: interactiveRule,
+  [Ci.nsIAccessibleRole153.ROLE_ROWHEADER]: interactiveRule,
+  [Ci.nsIAccessibleRole153.ROLE_SLIDER]: formRule,
+  [Ci.nsIAccessibleRole153.ROLE_SPINBUTTON]: formRule,
+  [Ci.nsIAccessibleRole153.ROLE_SWITCH]: formRule,
+  [Ci.nsIAccessibleRole153.ROLE_TEXT_CONTAINER]: textContainerRule,
+  [Ci.nsIAccessibleRole153.ROLE_TOGGLE_BUTTON]: interactiveRule,
+  [Ci.nsIAccessibleRole153.ROLE_TOOLBAR]: toolbarRule,
 };
 
 /**
@@ -441,7 +441,7 @@ const RULES = {
  *         highlighter.
  */
 function auditTextLabel(accessible) {
-  const rule = RULES[accessible.role];
+  const rule = RULES[accessible.role153];
   return rule ? rule(accessible) : null;
 }
 

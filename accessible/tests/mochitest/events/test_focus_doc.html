@@ -33,7 +33,7 @@
 
       // try to give focus to contentEditable frame twice to cover bug 512059
       let focused = waitForEvent(EVENT_FOCUS, buttonAcc);
-      buttonAcc.DOMNode.focus();
+      buttonAcc.DOMNode153.focus();
       await focused;
       testStates(buttonAcc, STATE_FOCUSED);
 
@@ -43,7 +43,7 @@
       testStates(frameDocAcc, STATE_FOCUSED);
 
       focused = waitForEvent(EVENT_FOCUS, buttonAcc);
-      buttonAcc.DOMNode.focus();
+      buttonAcc.DOMNode153.focus();
       await focused;
       testStates(buttonAcc, STATE_FOCUSED);
 
@@ -54,7 +54,7 @@
 
       // focus on not editable document
       focused = waitForEvent(EVENT_FOCUS, frame2InputAcc);
-      frame2InputAcc.DOMNode.focus();
+      frame2InputAcc.DOMNode153.focus();
       await focused;
       testStates(frame2InputAcc, STATE_FOCUSED);
 

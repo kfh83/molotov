@@ -7,13 +7,14 @@
 
 #include "mozilla/EditorForwards.h"
 
+#include "nsCOMPtr.h"
 #include "nsCycleCollectionParticipant.h"
 #include "nsISupportsImpl.h"
 #include "nsITransaction.h"
 #include "nscore.h"
 
 already_AddRefed<mozilla::EditTransactionBase>
-nsITransaction::GetAsEditTransactionBase() {
+nsITransaction153::GetAsEditTransactionBase() {
   RefPtr<mozilla::EditTransactionBase> editTransactionBase;
   return NS_SUCCEEDED(
              GetAsEditTransactionBase(getter_AddRefs(editTransactionBase)))
@@ -24,6 +25,16 @@ nsITransaction::GetAsEditTransactionBase() {
 namespace mozilla {
 class LogModule;
 
+/**
+ * Returns aTransaction's EditTransactionBase, or nullptr for transactions
+ * that aren't editor transactions (e.g. ones implemented by script).
+ */
+inline already_AddRefed<EditTransactionBase> ToEditTransactionBase(
+    nsITransaction* aTransaction) {
+  nsCOMPtr<nsITransaction153> transaction = do_QueryInterface(aTransaction);
+  return transaction ? transaction->GetAsEditTransactionBase() : nullptr;
+}
+
 #define NS_DECL_GETASTRANSACTION_BASE(aClass) \
   virtual aClass* GetAs##aClass();            \
   virtual const aClass* GetAs##aClass() const;
@@ -31,7 +42,7 @@ class LogModule;
 /**
  * Base class for all document editing transactions.
  */
-class EditTransactionBase : public nsITransaction {
+class EditTransactionBase : public nsITransaction153 {
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(EditTransactionBase, nsITransaction)

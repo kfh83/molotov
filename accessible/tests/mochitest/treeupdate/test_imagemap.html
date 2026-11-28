@@ -89,7 +89,7 @@
       // remove @name on map element
       let container = getAccessible("container");
       imageMapAcc = getAccessible("imgmap");
-      const imgNode = imageMapAcc.DOMNode;
+      const imgNode = imageMapAcc.DOMNode153;
       p = waitForEvents([[EVENT_HIDE, imageMapAcc],
                          [EVENT_SHOW, imgNode],
                          [EVENT_REORDER, container]]);
@@ -149,7 +149,7 @@
       area.setAttribute("alt", "b");
       area.setAttribute("shape", "rect");
       map.appendChild(area);
-      container.DOMNode.appendChild(map);
+      container.DOMNode153.appendChild(map);
       await p;
 
       accTree =

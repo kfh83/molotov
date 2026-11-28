@@ -25,13 +25,13 @@ add_task(async function testAutocompleteRichResult() {
   let resultsView;
   resultsView = gURLBar.view.panel.querySelector(".urlbarView-results");
   await TestUtils.waitForCondition(() =>
-    accService.getAccessibleFor(resultsView)
+    accService.getAccessibleFor153(resultsView)
   );
 
   info("Confirming that the special case is handled in XULListboxAccessible");
-  let accessible = accService.getAccessibleFor(resultsView);
+  let accessible = accService.getAccessibleFor153(resultsView);
   // XXX: See bug 2016839
-  todo_is(accessible.role, ROLE_COMBOBOX_LIST, "Right role");
+  todo_is(accessible.role153, ROLE_COMBOBOX_LIST, "Right role");
 
   BrowserTestUtils.removeTab(tab);
 });

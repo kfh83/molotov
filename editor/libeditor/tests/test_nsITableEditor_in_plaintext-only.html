@@ -241,7 +241,7 @@ SimpleTest.waitForFocus(async () => {
     getSelection().collapse(td, 0);
     const innerHTML = document.body.innerHTML;
     try {
-      tableEditor.switchTableCellHeaderType(td);
+      tableEditor.switchTableCellHeaderType153(td);
       ok(false, "switchTableCellHeaderType should fail in contenteditable=plaintext-only");
     } catch (e) {
       is(
@@ -308,7 +308,7 @@ SimpleTest.waitForFocus(async () => {
     getSelection().collapse(td, 0);
     const innerHTML = document.body.innerHTML;
     try {
-      tableEditor.normalizeTable(document.querySelector("table"));
+      tableEditor.normalizeTable153(document.querySelector("table"));
       ok(false, "normalizeTable should fail in contenteditable=plaintext-only");
     } catch (e) {
       is(
@@ -330,7 +330,7 @@ SimpleTest.waitForFocus(async () => {
     try {
       const rowIndex = {};
       const colIndex = {};
-      tableEditor.getCellIndexes(td, rowIndex, colIndex);
+      tableEditor.getCellIndexes153(td, rowIndex, colIndex);
       ok(true, "getCellIndexes should succeed even in contenteditable=plaintext-only");
     } catch (e) {
       ok(false, `getCellIndexes shouldn't fail in contenteditable=plaintext-only (${e.message})`);
@@ -348,7 +348,7 @@ SimpleTest.waitForFocus(async () => {
     try {
       const rowSize = {};
       const colSize = {};
-      tableEditor.getTableSize(td, rowSize, colSize);
+      tableEditor.getTableSize153(td, rowSize, colSize);
       ok(true, "getTableSize should succeed even in contenteditable=plaintext-only");
     } catch (e) {
       ok(false, `getTableSize shouldn't fail in contenteditable=plaintext-only (${e.message})`);
@@ -364,7 +364,7 @@ SimpleTest.waitForFocus(async () => {
     getSelection().collapse(td, 0);
     const innerHTML = document.body.innerHTML;
     try {
-      tableEditor.getCellAt(document.querySelector("table"), 0, 0);
+      tableEditor.getCellAt153(document.querySelector("table"), 0, 0);
       ok(true, "getCellAt should succeed even in contenteditable=plaintext-only");
     } catch (e) {
       ok(false, `getCellAt shouldn't fail in contenteditable=plaintext-only (${e.message})`);
@@ -385,7 +385,7 @@ SimpleTest.waitForFocus(async () => {
         rowSpan = {}, colSpan = {},
         effectiveRowSpan = {}, effectiveColSpan = {},
         isSelected = {};
-      tableEditor.getCellDataAt(
+      tableEditor.getCellDataAt153(
         document.querySelector("table"),
         0, 0,
         cellElement,
@@ -409,7 +409,7 @@ SimpleTest.waitForFocus(async () => {
     getSelection().collapse(td, 0);
     const innerHTML = document.body.innerHTML;
     try {
-      tableEditor.getFirstRow(document.querySelector("table"));
+      tableEditor.getFirstRow153(document.querySelector("table"));
       ok(true, "getFirstRow should succeed even in contenteditable=plaintext-only");
     } catch (e) {
       ok(false, `getFirstRow shouldn't fail in contenteditable=plaintext-only (${e.message})`);
@@ -426,7 +426,7 @@ SimpleTest.waitForFocus(async () => {
     const innerHTML = document.body.innerHTML;
     try {
       const tagName = {}, count = {};
-      tableEditor.getSelectedOrParentTableElement(document.querySelector("table"), tagName, count);
+      tableEditor.getSelectedOrParentTableElement153(document.querySelector("table"), tagName, count);
       ok(true, "getSelectedOrParentTableElement should succeed even in contenteditable=plaintext-only");
     } catch (e) {
       ok(false, `getSelectedOrParentTableElement shouldn't fail in contenteditable=plaintext-only (${e.message})`);
@@ -442,7 +442,7 @@ SimpleTest.waitForFocus(async () => {
     getSelection().collapse(td, 0);
     const innerHTML = document.body.innerHTML;
     try {
-      tableEditor.getSelectedCellsType(td);
+      tableEditor.getSelectedCellsType153(td);
       ok(true, "getSelectedCellsType should succeed even in contenteditable=plaintext-only");
     } catch (e) {
       ok(false, `getSelectedCellsType shouldn't fail in contenteditable=plaintext-only (${e.message})`);
@@ -459,7 +459,7 @@ SimpleTest.waitForFocus(async () => {
     const innerHTML = document.body.innerHTML;
     try {
       const rowIndex = {}, colIndex = {};
-      tableEditor.getFirstSelectedCellInTable(document.querySelector("table"), rowIndex, colIndex);
+      tableEditor.getFirstSelectedCellInTable153(document.querySelector("table"), rowIndex, colIndex);
       ok(true, "getFirstSelectedCellInTable should succeed even in contenteditable=plaintext-only");
     } catch (e) {
       ok(false, `getFirstSelectedCellInTable shouldn't fail in contenteditable=plaintext-only (${e.message})`);
@@ -492,7 +492,7 @@ function getHTMLEditor() {
   const Ci = SpecialPowers.Ci;
   const editingSession = SpecialPowers.wrap(window).docShell.editingSession;
   return editingSession.getEditorForWindow(window)
-    .QueryInterface(Ci.nsITableEditor);
+    .QueryInterface(Ci.nsITableEditor153);
 }
 </script>
 </head>

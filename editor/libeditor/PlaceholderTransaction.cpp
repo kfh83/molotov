@@ -149,7 +149,7 @@ NS_IMETHODIMP PlaceholderTransaction::Merge(nsITransaction* aOtherTransaction,
   }
 
   RefPtr<EditTransactionBase> otherTransactionBase =
-      aOtherTransaction->GetAsEditTransactionBase();
+      ToEditTransactionBase(aOtherTransaction);
   if (!otherTransactionBase) {
     MOZ_LOG(GetLogModule(), LogLevel::Debug,
             ("%p PlaceholderTransaction::%s(aOtherTransaction=%p) this={ "

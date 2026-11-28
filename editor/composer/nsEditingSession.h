@@ -39,6 +39,7 @@ class HTMLEditor;
 }  // namespace mozilla
 
 class nsEditingSession final : public nsIEditingSession,
+                               public nsIEditingSession52,
                                public nsIWebProgressListener153,
                                public nsSupportsWeakReference {
  public:
@@ -53,6 +54,29 @@ class nsEditingSession final : public nsIEditingSession,
 
   // nsIEditingSession
   NS_DECL_NSIEDITINGSESSION
+
+  // Constants both nsIEditingSession twins declare.
+  using nsIEditingSession::eEditorOK;
+  using nsIEditingSession::eEditorCreationInProgress;
+  using nsIEditingSession::eEditorErrorCantEditMimeType;
+  using nsIEditingSession::eEditorErrorFileNotFound;
+  using nsIEditingSession::eEditorErrorCantEditFramesets;
+  using nsIEditingSession::eEditorErrorUnknown;
+
+  // 52 nsIEditingSession (C++ nsIEditingSession52) members whose C++
+  // signature differs from the 153 one.  editorStatus, makeWindowEditable,
+  // windowIsEditable and tearDownEditorOnWindow serve both twins.
+  NS_IMETHOD GetEditorForWindow(mozIDOMWindowProxy* aWindow,
+                                nsIEditor52** aEditor) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
+  SetupEditorOnWindow(mozIDOMWindowProxy* aWindow) override;
+  NS_IMETHOD SetEditorOnControllers(mozIDOMWindowProxy* aWindow,
+                                    nsIEditor52* aEditor) override;
+  NS_IMETHOD DisableJSAndPlugins(mozIDOMWindowProxy* aWindow) override;
+  NS_IMETHOD RestoreJSAndPlugins(mozIDOMWindowProxy* aWindow) override;
+  NS_IMETHOD DetachFromWindow(mozIDOMWindowProxy* aWindow) override;
+  NS_IMETHOD ReattachToWindow(mozIDOMWindowProxy* aWindow) override;
+  NS_IMETHOD GetJsAndPluginsDisabled(bool* aJsAndPluginsDisabled) override;
 
   /**
    * Removes all the editor's controllers/listeners etc and makes the window

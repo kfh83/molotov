@@ -25,7 +25,8 @@ nsAccessibleRelation::nsAccessibleRelation(uint32_t aType, Relation* aRel)
 nsAccessibleRelation::~nsAccessibleRelation() = default;
 
 // nsISupports
-NS_IMPL_ISUPPORTS(nsAccessibleRelation, nsIAccessibleRelation)
+NS_IMPL_ISUPPORTS(nsAccessibleRelation, nsIAccessibleRelation,
+                  nsIAccessibleRelation153)
 
 // nsIAccessibleRelation
 NS_IMETHODIMP

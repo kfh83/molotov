@@ -8,7 +8,9 @@ import re
 
 
 def generate(relH, relIdl):
-    input = open(relIdl).read()
+    # The file declares the 52 interface first and the internal (153)
+    # relation set in nsIAccessibleRelation153; relations follow the latter.
+    input = open(relIdl).read().split("interface nsIAccessibleRelation153")[1]
     relations = re.findall(
         r"const unsigned long RELATION_([A-Z_]+) = ([x0-9a-f]+);", input
     )

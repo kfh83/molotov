@@ -49,7 +49,9 @@ class nsCaret;
 class nsIContent;
 class nsIDocumentEncoder153;
 class nsIDocumentStateListener;
+class nsIDocumentStateListener153;
 class nsIEditActionListener;
+class nsIEditActionListener52;
 class nsINode;
 class nsIPrincipal;
 class nsISupports;
@@ -94,6 +96,7 @@ struct IMEState;
  * implementation.
  */
 class EditorBase : public nsIEditor,
+                   public nsIEditor52,
                    public nsISelectionListener153,
                    public nsSupportsWeakReference {
  public:
@@ -121,6 +124,115 @@ class EditorBase : public nsIEditor,
 
   // nsIEditor methods
   NS_DECL_NSIEDITOR
+
+  // Constants and typedefs both nsIEditor twins declare.
+  using nsIEditor::EDirection;
+  using nsIEditor::EStripWrappers;
+  using nsIEditor::eNone;
+  using nsIEditor::eNext;
+  using nsIEditor::ePrevious;
+  using nsIEditor::eNextWord;
+  using nsIEditor::ePreviousWord;
+  using nsIEditor::eToBeginningOfLine;
+  using nsIEditor::eToEndOfLine;
+  using nsIEditor::eStrip;
+  using nsIEditor::eNoStrip;
+
+  // 52 nsIEditor (C++ nsIEditor52) members whose C++ signature differs from
+  // the 153 one, adapted in EditorBase52.cpp.  PostCreate() is implemented by
+  // TextEditor and HTMLEditor; FinalizeSelection() and SyncRealTimeSpell()
+  // are declared below.
+  NS_IMETHOD GetSelection(nsISelection** aSelection) override;
+  NS_IMETHOD Init(nsIDOMDocument* aDoc, nsIContent* aRoot,
+                  nsISelectionController* aSelCon, uint32_t aFlags,
+                  const nsAString& aInitialValue) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD SetAttributeOrEquivalent(
+      nsIDOMElement* aElement, const nsAString& aSourceAttrName,
+      const nsAString& aSourceAttrValue, bool aSuppressTransaction) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD RemoveAttributeOrEquivalent(
+      nsIDOMElement* aElement, const nsAString& aSourceAttrName,
+      bool aSuppressTransaction) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD PreDestroy(
+      bool aDestroyingFrames) override;
+  NS_IMETHOD GetContentsMIMEType(char** aContentsMIMEType) override;
+  NS_IMETHOD SetContentsMIMEType(const char* aContentsMIMEType) override;
+  NS_IMETHOD GetDocument(nsIDOMDocument** aDocument) override;
+  NS_IMETHOD GetRootElement(nsIDOMElement** aRootElement) override;
+  NS_IMETHOD GetTransactionManager(
+      nsITransactionManager** aTransactionManager) override;
+  NS_IMETHOD SetTransactionManager(
+      nsITransactionManager* aTransactionManager) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD DoTransaction(
+      nsITransaction* aTransaction) override;
+  NS_IMETHOD GetNumberOfUndoItems(int32_t* aNumberOfUndoItems) override;
+  NS_IMETHOD GetNumberOfRedoItems(int32_t* aNumberOfRedoItems) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD Undo(uint32_t aCount) override;
+  NS_IMETHOD CanUndo(bool* aIsEnabled, bool* aCanUndo) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD Redo(uint32_t aCount) override;
+  NS_IMETHOD CanRedo(bool* aIsEnabled, bool* aCanRedo) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD BeginPlaceHolderTransaction(
+      nsIAtom* aName) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD EndPlaceHolderTransaction() override;
+  NS_IMETHOD ShouldTxnSetSelection(bool* aResult) override;
+  NS_IMETHOD SetShouldTxnSetSelection(bool aShould) override;
+  NS_IMETHOD CanDelete(bool* aCanDelete) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD Paste(int32_t aSelectionType) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD PasteTransferable(
+      nsITransferable* aTransferable) override;
+  NS_IMETHOD CanPaste(int32_t aSelectionType, bool* aCanPaste) override;
+  NS_IMETHOD CanPasteTransferable(nsITransferable* aTransferable,
+                                  bool* aCanPaste) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD SetAttribute(
+      nsIDOMElement* aElement, const nsAString& aAttribute,
+      const nsAString& aValue) override;
+  NS_IMETHOD GetAttributeValue(nsIDOMElement* aElement,
+                               const nsAString& aAttribute,
+                               nsAString& aResultValue,
+                               bool* aResultIsSet) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD RemoveAttribute(
+      nsIDOMElement* aElement, const nsAString& aAttribute) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD CloneAttribute(
+      const nsAString& aAttribute, nsIDOMNode* aDestNode,
+      nsIDOMNode* aSourceNode) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD CloneAttributes(
+      nsIDOMNode* aDestNode, nsIDOMNode* aSourceNode) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD CreateNode(
+      const nsAString& aTag, nsIDOMNode* aParent, int32_t aPosition,
+      nsIDOMNode** aNewNode) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD InsertNode(nsIDOMNode* aNode,
+                                                    nsIDOMNode* aParent,
+                                                    int32_t aPosition) override;
+  NS_IMETHOD SplitNode(nsIDOMNode* aExistingRightNode, int32_t aOffset,
+                       nsIDOMNode** aNewLeftNode) override;
+  NS_IMETHOD JoinNodes(nsIDOMNode* aLeftNode, nsIDOMNode* aRightNode,
+                       nsIDOMNode* aParent) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD DeleteNode(nsIDOMNode* aChild) override;
+  NS_IMETHOD_(bool) OutputsMozDirty() override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD MarkNodeDirty(
+      nsIDOMNode* aNode) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD SwitchTextDirection() override;
+  NS_IMETHOD OutputToStream(nsIOutputStream* aStream,
+                            const nsAString& aFormatType,
+                            const nsACString& aCharsetOverride,
+                            uint32_t aFlags) override;
+  NS_IMETHOD AddEditorObserver(nsIEditorObserver* aObserver) override;
+  NS_IMETHOD RemoveEditorObserver(nsIEditorObserver* aObserver) override;
+  NS_IMETHOD AddEditActionListener(
+      nsIEditActionListener52* aListener) override;
+  NS_IMETHOD RemoveEditActionListener(
+      nsIEditActionListener52* aListener) override;
+  NS_IMETHOD AddDocumentStateListener(
+      nsIDocumentStateListener* aListener) override;
+  NS_IMETHOD RemoveDocumentStateListener(
+      nsIDocumentStateListener* aListener) override;
+  NS_IMETHOD DumpContentTree() override;
+  NS_IMETHOD DebugDumpContent() override;
+  NS_IMETHOD DebugUnitTests(int32_t* aOutNumTests,
+                            int32_t* aOutNumTestsFailed) override;
+  NS_IMETHOD_(bool) IsModifiableNode(nsIDOMNode* aNode) override;
+  NS_IMETHOD GetSuppressDispatchingInputEvent(bool* aSuppress) override;
+  NS_IMETHOD SetSuppressDispatchingInputEvent(bool aSuppress) override;
+  NS_IMETHOD GetIsInEditAction(bool* aIsInEditAction) override;
 
   // nsISelectionListener method
   NS_DECL_NSISELECTIONLISTENER153
@@ -305,7 +417,7 @@ class EditorBase : public nsIEditor,
   /**
    * Finalizes selection and caret for the editor.
    */
-  MOZ_CAN_RUN_SCRIPT_BOUNDARY nsresult FinalizeSelection();
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD FinalizeSelection() override;
 
   /**
    * Returns true if selection is in an editable element and both the range
@@ -630,7 +742,7 @@ class EditorBase : public nsIEditor,
    * when anything that affects spellchecking state changes, such as the
    * spellcheck attribute value.
    */
-  void SyncRealTimeSpell();
+  NS_IMETHOD SyncRealTimeSpell() override;
 
   /**
    * Do "cut".
@@ -3085,8 +3197,11 @@ class EditorBase : public nsIEditor,
   // Document state listener is currently used by FinderHighlighter and
   // BlueGriffon so that reserving only one is enough.
   using AutoDocumentStateListenerArray =
-      AutoTArray<OwningNonNull<nsIDocumentStateListener>, 1>;
+      AutoTArray<OwningNonNull<nsIDocumentStateListener153>, 1>;
   AutoDocumentStateListenerArray mDocStateListeners;
+  // 52 document state listeners (nsIDocumentStateListener), notified next to
+  // mDocStateListeners, including NotifyDocumentCreated().
+  AutoTArray<OwningNonNull<nsIDocumentStateListener>, 0> mDocStateListeners52;
 
   // Number of modifications (for undo/redo stack).
   uint32_t mModCount;

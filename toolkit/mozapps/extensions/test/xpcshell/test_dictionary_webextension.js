@@ -7,7 +7,7 @@ XPCOMUtils.defineLazyServiceGetter(
   this,
   "spellCheck",
   "@mozilla.org/spellchecker/engine;1",
-  Ci.mozISpellCheckingEngine
+  Ci.mozISpellCheckingEngine153
 );
 
 add_setup(async function setup() {
@@ -20,7 +20,7 @@ add_setup(async function setup() {
   await promiseStartupManager();
   // Sanity check, builtin dictionaries should be registered.
   Assert.deepEqual(
-    spellCheck.getDictionaryList(),
+    spellCheck.getDictionaryList153(),
     ["en-US"],
     "Expect en-US builtin dictionary to be registered"
   );
@@ -249,14 +249,14 @@ const WORD = "Flehgragh";
 add_task(async function test_registration() {
   // Sanity check, builtin dictionaries should be registered.
   Assert.deepEqual(
-    spellCheck.getDictionaryList(),
+    spellCheck.getDictionaryList153(),
     ["en-US"],
     "Expect en-US builtin dictionary to be registered"
   );
 
   spellCheck.dictionaries = ["en-US"];
 
-  ok(!spellCheck.check(WORD), "Word should not pass check before add-on loads");
+  ok(!spellCheck.check153(WORD), "Word should not pass check before add-on loads");
 
   let addon = await promiseInstallWebExtension({
     manifest: {
@@ -278,17 +278,17 @@ SFX A   0       en         [^elr]
   });
 
   ok(
-    spellCheck.check(WORD),
+    spellCheck.check153(WORD),
     "Word should pass check while add-on load is loaded"
   );
-  ok(spellCheck.check("nativen"), "Words should have correct affixes");
+  ok(spellCheck.check153("nativen"), "Words should have correct affixes");
 
   await addon.uninstall();
 
   await new Promise(executeSoon);
 
   ok(
-    !spellCheck.check(WORD),
+    !spellCheck.check153(WORD),
     "Word should not pass check after add-on unloads"
   );
 });

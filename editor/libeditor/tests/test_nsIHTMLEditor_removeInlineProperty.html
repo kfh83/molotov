@@ -106,7 +106,7 @@ SimpleTest.waitForFocus(() => {
     beforeInputEvents = [];
     inputEvents = [];
     prepare(editor.firstChild.firstChild.nextSibling);
-    getHTMLEditor().removeInlineProperty("b", "");
+    getHTMLEditor().removeInlineProperty153("b", "");
     is(editor.innerHTML, "<p>test: here is bolden text</p>",
       description + condition + ': nsIHTMLEditor.removeInlineProperty("b", "") should remove the <b> element');
     is(beforeInputEvents.length, 1,
@@ -124,7 +124,7 @@ SimpleTest.waitForFocus(() => {
     beforeInputEvents = [];
     inputEvents = [];
     prepare(editor.firstChild.firstChild.nextSibling);
-    getHTMLEditor().removeInlineProperty("b", "");
+    getHTMLEditor().removeInlineProperty153("b", "");
     is(editor.innerHTML, '<p>test: <span style="font-style: italic">here</span> is bolden text</p>',
       description + condition + ': nsIHTMLEditor.removeInlineProperty("b", "") should replace the <b> element with <span> element to keep the style');
     is(beforeInputEvents.length, 1,
@@ -142,7 +142,7 @@ SimpleTest.waitForFocus(() => {
     beforeInputEvents = [];
     inputEvents = [];
     prepare(editor.firstChild.firstChild.nextSibling);
-    getHTMLEditor().removeInlineProperty("b", "");
+    getHTMLEditor().removeInlineProperty153("b", "");
     is(editor.innerHTML, '<p>test: <span class="foo">here</span> is bolden text</p>',
       description + condition + ': nsIHTMLEditor.removeInlineProperty("b", "") should replace the <b> element with <span> element to keep the class');
     is(beforeInputEvents.length, 1,
@@ -160,7 +160,7 @@ SimpleTest.waitForFocus(() => {
     beforeInputEvents = [];
     inputEvents = [];
     prepare(editor.firstChild.firstChild.nextSibling);
-    getHTMLEditor().removeInlineProperty("b", "");
+    getHTMLEditor().removeInlineProperty153("b", "");
     is(editor.innerHTML, "<p>test: <i>here</i> is bolden and italic text</p>",
       description + condition + ': nsIHTMLEditor.removeInlineProperty("b", "") should remove only the <b> element');
     is(beforeInputEvents.length, 1,
@@ -178,7 +178,7 @@ SimpleTest.waitForFocus(() => {
     beforeInputEvents = [];
     inputEvents = [];
     prepare(editor.firstChild.firstChild.nextSibling);
-    getHTMLEditor().removeInlineProperty("i", "");
+    getHTMLEditor().removeInlineProperty153("i", "");
     is(editor.innerHTML, "<p>test: <b>here</b> is bolden and italic text</p>",
       description + condition + ': nsIHTMLEditor.removeInlineProperty("i", "") should remove only the <i> element');
     is(beforeInputEvents.length, 1,
@@ -196,7 +196,7 @@ SimpleTest.waitForFocus(() => {
     beforeInputEvents = [];
     inputEvents = [];
     prepare(editor.firstChild.firstChild.nextSibling.firstChild);
-    getHTMLEditor().removeInlineProperty("b", "");
+    getHTMLEditor().removeInlineProperty153("b", "");
     is(editor.innerHTML, "<p>test: <i>here</i> is bolden and italic text</p>",
       description + condition + ': nsIHTMLEditor.removeInlineProperty("b", "") should remove only the <b> element');
     is(beforeInputEvents.length, 1,
@@ -214,7 +214,7 @@ SimpleTest.waitForFocus(() => {
     beforeInputEvents = [];
     inputEvents = [];
     prepare(editor.firstChild.firstChild.nextSibling.firstChild);
-    getHTMLEditor().removeInlineProperty("i", "");
+    getHTMLEditor().removeInlineProperty153("i", "");
     is(editor.innerHTML, "<p>test: <b>here</b> is bolden and italic text</p>",
       description + condition + ': nsIHTMLEditor.removeInlineProperty("i", "") should remove only the <i> element');
     is(beforeInputEvents.length, 1,
@@ -232,7 +232,7 @@ SimpleTest.waitForFocus(() => {
     beforeInputEvents = [];
     inputEvents = [];
     prepare(editor.firstChild.firstChild.nextSibling.firstChild.nextSibling);
-    getHTMLEditor().removeInlineProperty("i", "");
+    getHTMLEditor().removeInlineProperty153("i", "");
     is(editor.innerHTML, "<p>test: <b>here</b> is bolden and italic text</p>",
       description + condition + ': nsIHTMLEditor.removeInlineProperty("i", "") should remove only the <i> element');
     is(beforeInputEvents.length, 1,
@@ -250,7 +250,7 @@ SimpleTest.waitForFocus(() => {
     beforeInputEvents = [];
     inputEvents = [];
     prepare(editor.firstChild.firstChild.nextSibling.firstChild.nextSibling);
-    getHTMLEditor().removeInlineProperty("b", "");
+    getHTMLEditor().removeInlineProperty153("b", "");
     is(editor.innerHTML, "<p>test: <b>h</b><i>e</i><b>re</b> is bolden and italic text</p>",
       description + condition + ': nsIHTMLEditor.removeInlineProperty("b", "") should split the <b> element');
     is(beforeInputEvents.length, 1,
@@ -268,7 +268,7 @@ SimpleTest.waitForFocus(() => {
     beforeInputEvents = [];
     inputEvents = [];
     prepare(editor.firstChild.firstChild.nextSibling);
-    getHTMLEditor().removeInlineProperty("href", "");
+    getHTMLEditor().removeInlineProperty153("href", "");
     is(editor.innerHTML, "<p>test: here is a link</p>",
       description + condition + ': nsIHTMLEditor.removeInlineProperty("href", "") should remove the <a> element');
     is(beforeInputEvents.length, 1,
@@ -287,7 +287,7 @@ SimpleTest.waitForFocus(() => {
     beforeInputEvents = [];
     inputEvents = [];
     prepare(editor.firstChild.firstChild.nextSibling);
-    getHTMLEditor().removeInlineProperty("href", "");
+    getHTMLEditor().removeInlineProperty153("href", "");
     is(editor.innerHTML, "<p>test: here is a link</p>",
       description + condition + ': nsIHTMLEditor.removeInlineProperty("href", "") should remove the <a> element');
     is(beforeInputEvents.length, 1,
@@ -305,7 +305,7 @@ SimpleTest.waitForFocus(() => {
     beforeInputEvents = [];
     inputEvents = [];
     prepare(editor.firstChild.firstChild.nextSibling);
-    getHTMLEditor().removeInlineProperty("href", "");
+    getHTMLEditor().removeInlineProperty153("href", "");
     is(editor.innerHTML, "<p>test: <a>here</a> is an anchor</p>",
       description + condition + ': nsIHTMLEditor.removeInlineProperty("href", "") should NOT remove the <a> element');
     is(beforeInputEvents.length, 1,
@@ -322,7 +322,7 @@ SimpleTest.waitForFocus(() => {
     beforeInputEvents = [];
     inputEvents = [];
     prepare(editor.firstChild.firstChild.nextSibling);
-    getHTMLEditor().removeInlineProperty("href", "");
+    getHTMLEditor().removeInlineProperty153("href", "");
     is(editor.innerHTML, '<p>test: <a name="foo">here</a> is a named anchor</p>',
       description + condition + ': nsIHTMLEditor.removeInlineProperty("href", "") should NOT remove the <a> element');
     is(beforeInputEvents.length, 1,
@@ -339,7 +339,7 @@ SimpleTest.waitForFocus(() => {
     beforeInputEvents = [];
     inputEvents = [];
     prepare(editor.firstChild.firstChild.nextSibling);
-    getHTMLEditor().removeInlineProperty("name", "");
+    getHTMLEditor().removeInlineProperty153("name", "");
     is(editor.innerHTML, "<p>test: here is a named anchor</p>",
       description + condition + ': nsIHTMLEditor.removeInlineProperty("name", "") should remove the <a> element');
     is(beforeInputEvents.length, 1,
@@ -358,7 +358,7 @@ SimpleTest.waitForFocus(() => {
     beforeInputEvents = [];
     inputEvents = [];
     prepare(editor.firstChild.firstChild.nextSibling);
-    getHTMLEditor().removeInlineProperty("name", "");
+    getHTMLEditor().removeInlineProperty153("name", "");
     is(editor.innerHTML, '<p>test: <a name="">here</a> is a named anchor</p>',
       description + condition + ': nsIHTMLEditor.removeInlineProperty("name", "") should NOT remove the <a> element');
     is(beforeInputEvents.length, 1,
@@ -375,7 +375,7 @@ SimpleTest.waitForFocus(() => {
     beforeInputEvents = [];
     inputEvents = [];
     prepare(editor.firstChild.firstChild.nextSibling);
-    getHTMLEditor().removeInlineProperty("name", "");
+    getHTMLEditor().removeInlineProperty153("name", "");
     is(editor.innerHTML, "<p>test: <a>here</a> is an anchor</p>",
       description + condition + ': nsIHTMLEditor.removeInlineProperty("name", "") should NOT remove the <a> element');
     is(beforeInputEvents.length, 1,
@@ -392,7 +392,7 @@ SimpleTest.waitForFocus(() => {
     beforeInputEvents = [];
     inputEvents = [];
     prepare(editor.firstChild.firstChild.nextSibling);
-    getHTMLEditor().removeInlineProperty("name", "");
+    getHTMLEditor().removeInlineProperty153("name", "");
     is(editor.innerHTML, '<p>test: <a href="about:blank">here</a> is a link</p>',
       description + condition + ': nsIHTMLEditor.removeInlineProperty("name", "") should NOT remove the <a> element');
     is(beforeInputEvents.length, 1,
@@ -411,7 +411,7 @@ SimpleTest.waitForFocus(() => {
 function getHTMLEditor() {
   var Ci = SpecialPowers.Ci;
   var editingSession = SpecialPowers.wrap(window).docShell.editingSession;
-  return editingSession.getEditorForWindow(window).QueryInterface(Ci.nsIHTMLEditor);
+  return editingSession.getEditorForWindow(window).QueryInterface(Ci.nsIHTMLEditor153);
 }
 
 </script>

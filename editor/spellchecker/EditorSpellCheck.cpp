@@ -17,6 +17,7 @@
 #include "mozilla/intl/OSPreferences.h"  // for mozilla::intl::OSPreferences
 #include "mozilla/Logging.h"             // for mozilla::LazyLogModule
 #include "mozilla/mozalloc.h"            // for operator delete, etc
+#include "mozIPersonalDictionary.h"
 #include "mozilla/mozSpellChecker.h"     // for mozSpellChecker
 #include "mozilla/Preferences.h"         // for Preferences
 
@@ -29,10 +30,12 @@
 #include "nsIContentPrefService2.h"   // for nsIContentPrefService2, etc
 #include "mozilla/dom/Document.h"     // for Document
 #include "nsIEditor.h"                // for nsIEditor
+#include "nsIClassInfoImpl.h"
 #include "nsILoadContext.h"
 #include "nsISupports.h"       // for nsISupports
 #include "nsISupportsUtils.h"  // for NS_ADDREF
 #include "nsIURI.h"            // for nsIURI
+#include "nsIStringEnumerator.h"
 #include "nsThreadUtils.h"     // for GetMainThreadSerialEventTarget
 #include "nsVariant.h"         // for nsIWritableVariant, etc
 #include "nsLiteralString.h"   // for NS_LITERAL_STRING, etc
@@ -284,9 +287,17 @@ static nsresult ClearCurrentDictionaries(EditorBase* aEditorBase) {
 NS_IMPL_CYCLE_COLLECTING_ADDREF(EditorSpellCheck)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(EditorSpellCheck)
 
+#define EDITORSPELLCHECK_CLASSINFO_CID \
+  {0xedc92695, 0xff29, 0x4227, {0xa0, 0xde, 0xbc, 0x59, 0x66, 0x3c, 0xba, 0xff}}
+NS_IMPL_CLASSINFO(EditorSpellCheck, nullptr, 0, EDITORSPELLCHECK_CLASSINFO_CID)
+NS_IMPL_CI_INTERFACE_GETTER(EditorSpellCheck, nsIEditorSpellCheck,
+                            nsIEditorSpellCheck153)
+
 NS_INTERFACE_MAP_BEGIN(EditorSpellCheck)
   NS_INTERFACE_MAP_ENTRY(nsIEditorSpellCheck)
+  NS_INTERFACE_MAP_ENTRY(nsIEditorSpellCheck153)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIEditorSpellCheck)
+  NS_IMPL_QUERY_CLASSINFO(EditorSpellCheck)
   NS_INTERFACE_MAP_ENTRIES_CYCLE_COLLECTION(EditorSpellCheck)
 NS_INTERFACE_MAP_END
 
@@ -555,14 +566,8 @@ EditorSpellCheck::GetCurrentDictionaries(nsTArray<nsCString>& aDictionaries) {
   return mSpellChecker->GetCurrentDictionaries(aDictionaries);
 }
 
-NS_IMETHODIMP
-EditorSpellCheck::SetCurrentDictionaries(
-    const nsTArray<nsCString>& aDictionaries, JSContext* aCx,
-    Promise** aPromise) {
-  NS_ENSURE_TRUE(mSpellChecker, NS_ERROR_NOT_INITIALIZED);
-
-  RefPtr<EditorSpellCheck> kungFuDeathGrip = this;
-
+void EditorSpellCheck::StoreUserDictionaries(
+    const nsTArray<nsCString>& aDictionaries) {
   // The purpose of mUpdateDictionaryRunning is to avoid doing all of this if
   // UpdateCurrentDictionary's helper method DictionaryFetched, which calls us,
   // is on the stack. In other words: Only do this, if the user manually
@@ -651,6 +656,16 @@ EditorSpellCheck::SetCurrentDictionaries(
       }
     }
   }
+}
+
+NS_IMETHODIMP
+EditorSpellCheck::SetCurrentDictionaries(
+    const nsTArray<nsCString>& aDictionaries, JSContext* aCx,
+    Promise** aPromise) {
+  NS_ENSURE_TRUE(mSpellChecker, NS_ERROR_NOT_INITIALIZED);
+
+  RefPtr<EditorSpellCheck> kungFuDeathGrip = this;
+  StoreUserDictionaries(aDictionaries);
 
   nsIGlobalObject* globalObject = xpc::CurrentNativeGlobal(aCx);
   if (NS_WARN_IF(!globalObject)) {
@@ -683,6 +698,8 @@ EditorSpellCheck::UninitSpellChecker() {
   DeleteSuggestedWordList();
   mDictionaryFetcherGroup++;
   mSpellChecker = nullptr;
+  mDictionaryList.Clear();
+  mDictionaryIndex = 0;
   return NS_OK;
 }
 
@@ -690,6 +707,162 @@ NS_IMETHODIMP
 EditorSpellCheck::SetFilterType(uint32_t aFilterType) {
   mTxtSrvFilterType = aFilterType;
   return NS_OK;
+}
+
+NS_IMETHODIMP
+EditorSpellCheck::GetNextMisspelledWord(char16_t** aNextMisspelledWord) {
+  nsAutoString word;
+  nsresult rv = GetNextMisspelledWord(word);
+  NS_ENSURE_SUCCESS(rv, rv);
+  *aNextMisspelledWord = ToNewUnicode(word);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+EditorSpellCheck::GetSuggestedWord(char16_t** aSuggestedWord) {
+  nsAutoString word;
+  nsresult rv = GetSuggestedWord(word);
+  NS_ENSURE_SUCCESS(rv, rv);
+  *aSuggestedWord = ToNewUnicode(word);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+EditorSpellCheck::CheckCurrentWord(const char16_t* aSuggestedWord,
+                                   bool* aIsMisspelled) {
+  return CheckCurrentWord(nsDependentString(aSuggestedWord), aIsMisspelled);
+}
+
+NS_IMETHODIMP
+EditorSpellCheck::ReplaceWord(const char16_t* aMisspelledWord,
+                              const char16_t* aReplaceWord,
+                              bool aAllOccurrences) {
+  return ReplaceWord(nsDependentString(aMisspelledWord),
+                     nsDependentString(aReplaceWord), aAllOccurrences);
+}
+
+NS_IMETHODIMP
+EditorSpellCheck::IgnoreWordAllOccurrences(const char16_t* aWord) {
+  return IgnoreWordAllOccurrences(nsDependentString(aWord));
+}
+
+NS_IMETHODIMP
+EditorSpellCheck::GetPersonalDictionary() {
+  NS_ENSURE_TRUE(mSpellChecker, NS_ERROR_NOT_INITIALIZED);
+
+  mDictionaryList.Clear();
+  mDictionaryIndex = 0;
+
+  nsCOMPtr<mozIPersonalDictionary> personalDictionary =
+      do_GetService("@mozilla.org/spellchecker/personaldictionary;1");
+  NS_ENSURE_TRUE(personalDictionary, NS_ERROR_NOT_AVAILABLE);
+
+  nsCOMPtr<nsIStringEnumerator> words;
+  nsresult rv = personalDictionary->GetWordList(getter_AddRefs(words));
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  bool hasMore;
+  nsAutoString word;
+  while (NS_SUCCEEDED(words->HasMore(&hasMore)) && hasMore) {
+    words->GetNext(word);
+    mDictionaryList.AppendElement(word);
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+EditorSpellCheck::GetPersonalDictionaryWord(char16_t** aDictionaryWord) {
+  // XXX This is buggy if mDictionaryList.Length() is over INT32_MAX.
+  if (mDictionaryIndex < static_cast<int32_t>(mDictionaryList.Length())) {
+    *aDictionaryWord = ToNewUnicode(mDictionaryList[mDictionaryIndex]);
+    mDictionaryIndex++;
+  } else {
+    // A blank string signals that there are no more strings
+    *aDictionaryWord = ToNewUnicode(u""_ns);
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+EditorSpellCheck::AddWordToDictionary(const char16_t* aWord) {
+  return AddWordToDictionary(nsDependentString(aWord));
+}
+
+NS_IMETHODIMP
+EditorSpellCheck::RemoveWordFromDictionary(const char16_t* aWord) {
+  return RemoveWordFromDictionary(nsDependentString(aWord));
+}
+
+NS_IMETHODIMP
+EditorSpellCheck::GetDictionaryList(char16_t*** aDictionaryList,
+                                    uint32_t* aCount) {
+  NS_ENSURE_TRUE(mSpellChecker, NS_ERROR_NOT_INITIALIZED);
+  NS_ENSURE_ARG_POINTER(aDictionaryList);
+  NS_ENSURE_ARG_POINTER(aCount);
+
+  *aDictionaryList = nullptr;
+  *aCount = 0;
+
+  nsTArray<nsCString> list;
+  nsresult rv = GetDictionaryList(list);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  char16_t** dictionaries = static_cast<char16_t**>(
+      moz_xmalloc(sizeof(char16_t*) * std::max<size_t>(list.Length(), 1)));
+  for (uint32_t i = 0; i < list.Length(); ++i) {
+    dictionaries[i] = ToNewUnicode(NS_ConvertUTF8toUTF16(list[i]));
+  }
+  *aDictionaryList = dictionaries;
+  *aCount = list.Length();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+EditorSpellCheck::GetCurrentDictionary(nsAString& aDictionary) {
+  NS_ENSURE_TRUE(mSpellChecker, NS_ERROR_NOT_INITIALIZED);
+
+  aDictionary.Truncate();
+  nsTArray<nsCString> dictionaries;
+  nsresult rv = mSpellChecker->GetCurrentDictionaries(dictionaries);
+  NS_ENSURE_SUCCESS(rv, rv);
+  if (!dictionaries.IsEmpty()) {
+    CopyUTF8toUTF16(dictionaries[0], aDictionary);
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+EditorSpellCheck::SetCurrentDictionary(const nsAString& aDictionary) {
+  NS_ENSURE_TRUE(mSpellChecker, NS_ERROR_NOT_INITIALIZED);
+
+  RefPtr<EditorSpellCheck> kungFuDeathGrip = this;
+
+  AutoTArray<nsCString, 1> dictionaries;
+  if (!aDictionary.IsEmpty()) {
+    dictionaries.AppendElement(NS_ConvertUTF16toUTF8(aDictionary));
+  }
+  StoreUserDictionaries(dictionaries);
+
+  RefPtr<mozSpellChecker> spellChecker(mSpellChecker);
+  return spellChecker->SetCurrentDictionary(
+      NS_ConvertUTF16toUTF8(aDictionary));
+}
+
+NS_IMETHODIMP
+EditorSpellCheck::SetFilter(nsITextServicesFilter* aFilter) {
+  // The 52 filters (nsITextServicesFilter) are gone; any filter object is
+  // treated as the normal one.
+  mTxtSrvFilterType = aFilter ? nsIEditorSpellCheck153::FILTERTYPE_NORMAL : 0;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+EditorSpellCheck::CheckCurrentWordNoSuggest(const char16_t* aSuggestedWord,
+                                            bool* aIsMisspelled) {
+  NS_ENSURE_TRUE(mSpellChecker, NS_ERROR_NOT_INITIALIZED);
+
+  return mSpellChecker->CheckWord(nsDependentString(aSuggestedWord),
+                                  aIsMisspelled, nullptr);
 }
 
 nsresult EditorSpellCheck::DeleteSuggestedWordList() {

@@ -44,7 +44,9 @@ interface nsIChannel;
 interface nsIPolicyContainer;
 interface nsIDocumentViewer;
 interface nsIEditor;
+interface nsIEditor153;
 interface nsIEditingSession;
+interface nsIEditingSession153;
 interface nsIInputStream;
 interface nsIRequest;
 interface nsISHEntry;
@@ -1670,7 +1672,7 @@ interface nsIDocShell153 : nsIDocShellTreeItem153
    */
   [infallible] readonly attribute boolean mayEnableCharacterEncodingMenu;
 
-           attribute  nsIEditor editor;
+           attribute  nsIEditor153 editor;
   readonly attribute  boolean   editable;             /* this docShell is editable */
   readonly attribute  boolean   hasEditingSession;    /* this docShell has an editing session */
 
@@ -1740,7 +1742,7 @@ interface nsIDocShell153 : nsIDocShellTreeItem153
   /**
    * The editing session for this docshell.
    */
-  readonly attribute nsIEditingSession editingSession;
+  readonly attribute nsIEditingSession153 editingSession;
 
   /**
    * The browser child for this docshell.

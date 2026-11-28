@@ -102,7 +102,7 @@ SimpleTest.waitForFocus(() => {
 
     let editor = SpecialPowers.wrap(editableElement).editor;
     is(
-      editor.canUndo,
+      editor.canUndo153,
       true,
       `${editableElement.tagName}: Initially, the editor should have undo transactions`
     );
@@ -116,7 +116,7 @@ SimpleTest.waitForFocus(() => {
        `No "input" event should be fired when setting value of <${editableElement.tagName.toLowerCase()}> element`);
 
     is(
-      editor.canUndo,
+      editor.canUndo153,
       false,
       `${editableElement.tagName}: After setting value, the editor should not have undo transactions`
     );
@@ -146,13 +146,13 @@ SimpleTest.waitForFocus(() => {
     // Disable undo/redo.
     editor.enableUndo(false);
     is(
-      editor.canUndo,
+      editor.canUndo153,
       false,
       `${editableElement.tagName}: After calling enableUndo(false), the editor should not have undo transactions`
     );
     editableElement.value = "hij";
     is(
-      editor.canUndo,
+      editor.canUndo153,
       false,
       `${editableElement.tagName}: After calling enableUndo(false), the editor should not create undo transaction for setting value`
     );

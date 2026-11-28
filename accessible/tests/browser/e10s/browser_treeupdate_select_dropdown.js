@@ -36,7 +36,7 @@ addAccessibleTask(
     // Note that the dropdown is rendered in the parent process.
     let focused = waitForEvent(
       EVENT_FOCUS,
-      event => event.accessible.role == ROLE_COMBOBOX_OPTION,
+      event => event.accessible.role153 == ROLE_COMBOBOX_OPTION,
       "Dropdown item focused after select expanded"
     );
     await invokeContentTask(browser, [], () => {

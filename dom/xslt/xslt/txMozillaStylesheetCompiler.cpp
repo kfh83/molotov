@@ -57,6 +57,7 @@ static void getSpec(nsIChannel* aChannel, nsAString& aSpec) {
 
 class txStylesheetSink final : public nsIXMLContentSink,
                                public nsIExpatSink,
+                               public nsIExpatSink153,
                                public nsIStreamListener153,
                                public nsIStreamListener,
                                public nsIInterfaceRequestor {
@@ -64,7 +65,10 @@ class txStylesheetSink final : public nsIXMLContentSink,
   txStylesheetSink(txStylesheetCompiler* aCompiler, nsParser* aParser);
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIEXPATSINK
+  NS_DECL_NSIEXPATSINK153
+  NS_IMETHOD HandleStartElement(const char16_t* aName, const char16_t** aAtts,
+                                uint32_t aAttsCount,
+                                uint32_t aLineNumber) override;
   NS_DECL_NSISTREAMLISTENER153
   NS_DECL_NSIREQUESTOBSERVER153
   NS_DECL_NSISTREAMLISTENER_52_ADAPTER
@@ -102,9 +106,16 @@ txStylesheetSink::txStylesheetSink(txStylesheetCompiler* aCompiler,
       mCheckedForXML(false) {}
 
 NS_IMPL_ISUPPORTS(txStylesheetSink, nsIXMLContentSink, nsIContentSink,
-                  nsIExpatSink, nsIStreamListener153, nsIRequestObserver153,
+                  nsIExpatSink, nsIExpatSink153, nsIStreamListener153, nsIRequestObserver153,
                   nsIInterfaceRequestor, nsIStreamListener,
                   nsIRequestObserver)
+
+NS_IMETHODIMP
+txStylesheetSink::HandleStartElement(const char16_t* aName,
+                                     const char16_t** aAtts,
+                                     uint32_t aAttsCount, uint32_t aLineNumber) {
+  return HandleStartElement(aName, aAtts, aAttsCount, aLineNumber, 0);
+}
 
 NS_IMETHODIMP
 txStylesheetSink::HandleStartElement(const char16_t* aName,

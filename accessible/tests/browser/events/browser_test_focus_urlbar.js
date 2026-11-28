@@ -23,22 +23,23 @@ ChromeUtils.defineESModuleGetters(this, {
 
 function isEventForAutocompleteItem(event) {
   // XXX: See bug 2016839
-  return event.accessible.role == ROLE_OPTION;
+  return event.accessible.role153 == ROLE_OPTION;
 }
 
 function isEventForMenuPopup(event) {
-  return event.accessible.role == ROLE_MENUPOPUP;
+  return event.accessible.role153 == ROLE_MENUPOPUP;
 }
 
 function isEventForMenuItem(event) {
-  return event.accessible.role == ROLE_MENUITEM;
+  return event.accessible.role153 == ROLE_MENUITEM;
 }
 
 function isEventForResultButton(event) {
   let parent = event.accessible.parent;
   // XXX: See bug 2016839
   return (
-    event.accessible.role == ROLE_PUSHBUTTON && parent?.role == ROLE_LISTBOX
+    event.accessible.role153 == ROLE_PUSHBUTTON &&
+    parent?.role153 == ROLE_LISTBOX
   );
 }
 
@@ -94,7 +95,7 @@ async function runTests() {
   // XXX: See bug 2016839
   let focused = waitForEvent(
     EVENT_FOCUS,
-    event => event.accessible.role == ROLE_EDITCOMBOBOX
+    event => event.accessible.role153 == ROLE_EDITCOMBOBOX
   );
   gURLBar.focus();
   let event = await focused;
@@ -348,7 +349,7 @@ async function runTipTests() {
   // XXX: See bug 2016839
   let focused = waitForEvent(
     EVENT_FOCUS,
-    event => event.accessible.role == ROLE_EDITCOMBOBOX
+    event => event.accessible.role153 == ROLE_EDITCOMBOBOX
   );
   gURLBar.focus();
   let event = await focused;

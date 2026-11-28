@@ -31,7 +31,7 @@
       enableLogging("docload");
 
       let loaded = waitForEvent(EVENT_DOCUMENT_LOAD_COMPLETE,
-                                e => e.DOMNode == currentTabDocument());
+                                e => e.DOMNode153 == currentTabDocument());
       tabBrowser().loadURI(Services.io.newURI("about:robots"), {
         triggeringPrincipal:
           Services.scriptSecurityManager.getSystemPrincipal(),
@@ -41,7 +41,7 @@
                    getAccessible(currentTabDocument()));
 
       loaded = waitForEvent(EVENT_DOCUMENT_LOAD_COMPLETE,
-                            e => e.DOMNode == currentTabDocument());
+                            e => e.DOMNode153 == currentTabDocument());
       tabBrowser().addTab("about:mozilla", {
         referrerURI: null,
         charset: null,

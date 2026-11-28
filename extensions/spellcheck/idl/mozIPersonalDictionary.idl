@@ -6,10 +6,12 @@
 
 interface nsIStringEnumerator;
 
+[scriptable, uuid(7EF52EAF-B7E1-462B-87E2-5D1DBACA9048)]
+
 /**
  * This interface represents a Personal Dictionary.
  */
-[scriptable, uuid(7EF52EAF-B7E1-462B-87E2-5D1DBACA9048)]
+
 interface mozIPersonalDictionary : nsISupports {
 
   /**
@@ -30,22 +32,89 @@ interface mozIPersonalDictionary : nsISupports {
   /**
    * Check a unicode string
    */
-  boolean check(in AString word);
+  boolean check(in wstring word, in wstring lang);
 
   /**
    * Add a word to the personal dictionary
    */
-  void addWord(in AString word);
+  void addWord(in wstring word, in wstring lang);
 
   /**
    * Remove a word from the personal dictionary
    */
-  void removeWord(in AString word);
+  void removeWord(in wstring word, in wstring lang);
 
   /**
    * Add a word to the ignore all list
    */
-  void ignoreWord(in AString word);
+  void ignoreWord(in wstring word);
+
+  /**
+   * Clear the ignore list
+   */
+  void endSession();
+
+  /** 
+   * These three functions are here in case we want to store previous 
+   * misspellings and return them at the head of the misspell list.
+   */
+ 
+  /**
+   * Add a misspelling to the list of corrections
+   */
+  void addCorrection(in wstring word,in wstring correction, in wstring lang);
+
+  /**
+   * Remove a misspelling from the list of corrections
+   */
+  void removeCorrection(in wstring word,in wstring correction, in wstring lang);
+
+  /**
+   * Get a list of previous corrections for the word
+   */
+  void getCorrection(in wstring word, [array, size_is(count)] out wstring words, out uint32_t count);
+};
+
+/**
+ * mozIPersonalDictionary as later versions declare it, with AString words and no language or corrections.
+ */
+[scriptable, uuid(74ccb5cf-35bf-4f3c-a16b-7854bd19a6b0)]
+interface mozIPersonalDictionary153 : nsISupports {
+
+  /**
+   * Load the dictionary
+   */
+  void load();
+
+  /**
+   * Save the dictionary
+   */
+  void save();
+
+  /**
+   * Get the (lexicographically sorted) list of words
+   */
+  readonly attribute nsIStringEnumerator wordList;
+
+  /**
+   * Check a unicode string
+   */
+  [binaryname(Check)] boolean check153(in AString word);
+
+  /**
+   * Add a word to the personal dictionary
+   */
+  [binaryname(AddWord)] void addWord153(in AString word);
+
+  /**
+   * Remove a word from the personal dictionary
+   */
+  [binaryname(RemoveWord)] void removeWord153(in AString word);
+
+  /**
+   * Add a word to the ignore all list
+   */
+  [binaryname(IgnoreWord)] void ignoreWord153(in AString word);
 
   /**
    * Clear the ignore list

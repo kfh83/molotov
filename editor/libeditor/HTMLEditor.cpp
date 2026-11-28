@@ -342,12 +342,18 @@ NS_IMPL_RELEASE_INHERITED(HTMLEditor, EditorBase)
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(HTMLEditor)
   NS_INTERFACE_MAP_ENTRY(nsIHTMLEditor)
+  NS_INTERFACE_MAP_ENTRY(nsIHTMLEditor153)
   NS_INTERFACE_MAP_ENTRY(nsIHTMLObjectResizer)
+  NS_INTERFACE_MAP_ENTRY(nsIHTMLObjectResizer153)
   NS_INTERFACE_MAP_ENTRY(nsIHTMLAbsPosEditor)
+  NS_INTERFACE_MAP_ENTRY(nsIHTMLAbsPosEditor153)
   NS_INTERFACE_MAP_ENTRY(nsIHTMLInlineTableEditor)
+  NS_INTERFACE_MAP_ENTRY(nsIHTMLInlineTableEditor153)
   NS_INTERFACE_MAP_ENTRY(nsITableEditor)
+  NS_INTERFACE_MAP_ENTRY(nsITableEditor153)
   NS_INTERFACE_MAP_ENTRY(nsIMutationObserver)
   NS_INTERFACE_MAP_ENTRY(nsIEditorMailSupport)
+  NS_INTERFACE_MAP_ENTRY(nsIEditorMailSupport153)
 NS_INTERFACE_MAP_END_INHERITING(EditorBase)
 
 nsresult HTMLEditor::Init(Document& aDocument,
@@ -431,13 +437,16 @@ nsresult HTMLEditor::Init(Document& aDocument,
   return NS_OK;
 }
 
-nsresult HTMLEditor::PostCreate() {
+NS_IMETHODIMP HTMLEditor::PostCreate() {
   AutoEditActionDataSetter editActionData(*this, EditAction::eNotEditing);
   if (NS_WARN_IF(!editActionData.CanHandle())) {
     return NS_ERROR_NOT_INITIALIZED;
   }
 
-  nsresult rv = PostCreateInternal();
+  // PostCreate() also overrides the 52 nsIEditor member, which isn't marked
+  // can_run_script; keep this instance alive while notifying listeners.
+  const RefPtr<HTMLEditor> kungFuDeathGrip(this);
+  nsresult rv = kungFuDeathGrip->PostCreateInternal();
   NS_WARNING_ASSERTION(NS_SUCCEEDED(rv),
                        "EditorBase::PostCreatInternal() failed");
   return rv;
@@ -2468,8 +2477,8 @@ NS_IMETHODIMP HTMLEditor::GetParagraphState(bool* aMixed,
   return NS_OK;
 }
 
-nsresult HTMLEditor::GetBackgroundColorState(bool* aMixed,
-                                             nsAString& aOutColor) {
+NS_IMETHODIMP HTMLEditor::GetBackgroundColorState(bool* aMixed,
+                                                  nsAString& aOutColor) {
   if (NS_WARN_IF(!aMixed)) {
     return NS_ERROR_INVALID_ARG;
   }

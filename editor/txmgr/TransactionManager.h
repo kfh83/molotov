@@ -21,6 +21,7 @@ class nsITransaction;
 namespace mozilla {
 
 class TransactionManager final : public nsITransactionManager,
+                                 public nsITransactionManager153,
                                  public nsSupportsWeakReference {
  public:
   explicit TransactionManager(int32_t aMaxTransactionCount = -1);
@@ -29,7 +30,11 @@ class TransactionManager final : public nsITransactionManager,
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(TransactionManager,
                                            nsITransactionManager)
 
-  NS_DECL_NSITRANSACTIONMANAGER
+  NS_DECL_NSITRANSACTIONMANAGER153
+  NS_IMETHOD GetUndoList(nsITransactionList** aUndoList) override;
+  NS_IMETHOD GetRedoList(nsITransactionList** aRedoList) override;
+  NS_IMETHOD AddListener(nsITransactionListener* aListener) override;
+  NS_IMETHOD RemoveListener(nsITransactionListener* aListener) override;
 
   already_AddRefed<nsITransaction> PeekUndoStack();
   already_AddRefed<nsITransaction> PeekRedoStack();
@@ -91,7 +96,7 @@ class TransactionManager final : public nsITransactionManager,
 
 }  // namespace mozilla
 
-mozilla::TransactionManager* nsITransactionManager::AsTransactionManager() {
+mozilla::TransactionManager* nsITransactionManager153::AsTransactionManager() {
   return static_cast<mozilla::TransactionManager*>(this);
 }
 

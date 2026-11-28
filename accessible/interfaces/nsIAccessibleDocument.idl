@@ -1,3 +1,4 @@
+/* -*- Mode: C++; tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*-
 /* This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -5,6 +6,7 @@
 #include "nsISupports.idl"
 
 interface nsIAccessiblePivot;
+interface nsIDOMDocument;
 interface mozIDOMWindowProxy;
 
 webidl BrowsingContext;
@@ -44,9 +46,76 @@ interface nsIAccessibleDocument : nsISupports
   readonly attribute AString docType;
 
   /**
+   * The nsIDOMDocument interface associated with this document.
+   */
+  readonly attribute nsIDOMDocument DOMDocument;
+
+  /**
+   * The nsIDOMWindow that the document resides in.
+   */
+  readonly attribute mozIDOMWindowProxy window;
+
+  /**
+   * Return the parent document accessible.
+   */
+  readonly attribute nsIAccessibleDocument parentDocument;
+
+  /**
+   * Return the count of child document accessibles.
+   */
+  readonly attribute unsigned long childDocumentCount;
+
+  /**
+   * The virtual cursor pivot this document manages.
+   */
+  readonly attribute nsIAccessiblePivot virtualCursor;
+
+  /**
+   * Return the child document accessible at the given index.
+   */
+  nsIAccessibleDocument getChildDocumentAt(in unsigned long index);
+};
+
+/**
+ * An interface for in-process accessibility clients
+ * that wish to retrieve information about a document.
+ * When accessibility is turned on in Gecko,
+ * there is an nsIAccessibleDocument for each document
+ * whether it is XUL, HTML or whatever.
+ * You can QueryInterface to nsIAccessibleDocument from the nsIAccessible for
+ * the root node of a document or you can get one from
+ * nsIAccessible::GetDocument().
+ *
+ * The later (Firefox 153) declaration of nsIAccessibleDocument.
+ */
+[scriptable, builtinclass, uuid(5c1c8b76-97b2-4fb7-ac19-6c863a60876b)]
+interface nsIAccessibleDocument153 : nsISupports
+{
+  /**
+   * The URL of the document
+   */
+  readonly attribute AString URL;
+
+  /**
+   * The title of the document, as specified in the document.
+   */
+  readonly attribute AString title;
+
+  /**
+   * The mime type of the document
+   */
+  readonly attribute AString mimeType;
+
+  /**
+   * The doc type of the document, as specified in the document.
+   */
+  readonly attribute AString docType;
+
+  /**
    * The Document interface associated with this document.
    */
-  readonly attribute Document DOMDocument;
+  [binaryname(DOMDocument)]
+  readonly attribute Document DOMDocument153;
 
   /**
    * The nsIDOMWindow that the document resides in.

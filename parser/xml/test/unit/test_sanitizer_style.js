@@ -108,7 +108,7 @@ function run_test() {
   }
 
   var ParserUtils = Cc["@mozilla.org/parserutils;1"].getService(
-    Ci.nsIParserUtils
+    Ci.nsIParserUtils153
   );
   var sanitizeFlags =
     ParserUtils.SanitizerDropForms |

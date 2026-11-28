@@ -9,9 +9,7 @@ add_task(async function () {
     "wait for vsync to be disabled at the start of the test"
   );
   Assert.ok(!ChromeUtils.vsyncEnabled(), "vsync should be disabled");
-  Cc["@mozilla.org/accessibilityService;1"].getService(
-    Ci.nsIAccessibilityService
-  );
+  Cc["@mozilla.org/accessibilityService;1"].getService(Ci.nsIAccessibilityService153);
   await TestUtils.waitForCondition(
     () => !ChromeUtils.vsyncEnabled(),
     "wait for vsync to be disabled after initializing the accessibility service"

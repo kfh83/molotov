@@ -4,12 +4,24 @@
 
 #include "nsISupports.idl"
 
+[scriptable, uuid(050cdc00-3b8e-11d3-9ce4-a458f454fcbc)]
+interface nsIDocumentStateListener : nsISupports
+{
+
+	void        NotifyDocumentCreated();
+	void        NotifyDocumentWillBeDestroyed();
+	void        NotifyDocumentStateChanged(in boolean nowDirty);
+
+};
+
 /**
+ * nsIDocumentStateListener as later versions declare it, without NotifyDocumentCreated.
+ *
  * Due to the historical reason, this listener interface says "document state",
  * but this listener listens to HTML editor state.
  */
-[scriptable, uuid(050cdc00-3b8e-11d3-9ce4-a458f454fcbc)]
-interface nsIDocumentStateListener : nsISupports
+[scriptable, uuid(6141990a-630a-434a-be3b-e836d7e9ca71)]
+interface nsIDocumentStateListener153 : nsISupports
 {
   /**
    * NotifyDocumentWillBeDestroyed() is called when HTML editor instance is

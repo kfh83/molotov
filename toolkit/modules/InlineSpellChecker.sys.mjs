@@ -278,7 +278,7 @@ InlineSpellChecker.prototype = {
       curlangs = new Set(this.mRemote.currentDictionaries);
     } else if (this.mInlineSpellChecker) {
       let spellchecker = this.mInlineSpellChecker.spellChecker;
-      list = spellchecker.GetDictionaryList();
+      list = spellchecker.GetDictionaryList153();
       try {
         curlangs = new Set(spellchecker.getCurrentDictionaries());
       } catch (e) {}
@@ -597,22 +597,22 @@ RemoteSpellChecker.prototype = {
 
     let dictionary = Cc[
       "@mozilla.org/spellchecker/personaldictionary;1"
-    ].getService(Ci.mozIPersonalDictionary);
-    dictionary.addWord(this._spellInfo.misspelling);
+    ].getService(Ci.mozIPersonalDictionary153);
+    dictionary.addWord153(this._spellInfo.misspelling);
     this._actor.recheckSpelling();
   },
   undoAddToDictionary(word) {
     let dictionary = Cc[
       "@mozilla.org/spellchecker/personaldictionary;1"
-    ].getService(Ci.mozIPersonalDictionary);
-    dictionary.removeWord(word);
+    ].getService(Ci.mozIPersonalDictionary153);
+    dictionary.removeWord153(word);
     this._actor.recheckSpelling();
   },
   ignoreWord() {
     let dictionary = Cc[
       "@mozilla.org/spellchecker/personaldictionary;1"
-    ].getService(Ci.mozIPersonalDictionary);
-    dictionary.ignoreWord(this._spellInfo.misspelling);
+    ].getService(Ci.mozIPersonalDictionary153);
+    dictionary.ignoreWord153(this._spellInfo.misspelling);
     this._actor.recheckSpelling();
   },
   uninit() {

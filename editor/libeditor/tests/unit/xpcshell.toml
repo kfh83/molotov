@@ -1,0 +1,8 @@
+[DEFAULT]
+head = ""
+
+["test_nsIEditor_52.js"]
+
+["test_nsIHTMLEditor_52.js"]
+
+["test_spellcheck_txmgr_52.js"]

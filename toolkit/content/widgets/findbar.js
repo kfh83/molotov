@@ -321,7 +321,10 @@
 
       // Watch out for lazy editor init
       if (this._findField.editor) {
-        return this._findField.editor.canUndo || this._findField.editor.canRedo;
+        return (
+          this._findField.editor.canUndo153 ||
+          this._findField.editor.canRedo153
+        );
       }
       return false;
     }

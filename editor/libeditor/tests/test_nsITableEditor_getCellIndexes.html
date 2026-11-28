@@ -21,21 +21,21 @@ SimpleTest.waitForFocus(function() {
   let rowIndex = {}, columnIndex = {};
 
   try {
-    getTableEditor().getCellIndexes(undefined, rowIndex, columnIndex);
+    getTableEditor().getCellIndexes153(undefined, rowIndex, columnIndex);
     ok(false, "nsITableEditor.getCellIndexes(undefined) should cause throwing an exception");
   } catch (e) {
     ok(true, "nsITableEditor.getCellIndexes(undefined) should cause throwing an exception");
   }
 
   try {
-    getTableEditor().getCellIndexes(null, rowIndex, columnIndex);
+    getTableEditor().getCellIndexes153(null, rowIndex, columnIndex);
     ok(false, "nsITableEditor.getCellIndexes(null) should cause throwing an exception");
   } catch (e) {
     ok(true, "nsITableEditor.getCellIndexes(null) should cause throwing an exception");
   }
 
   try {
-    getTableEditor().getCellIndexes(editor, rowIndex, columnIndex);
+    getTableEditor().getCellIndexes153(editor, rowIndex, columnIndex);
     ok(false, "nsITableEditor.getCellIndexes() should cause throwing an exception if given node is not a <td> nor a <th>");
   } catch (e) {
     ok(true, "nsITableEditor.getCellIndexes() should cause throwing an exception if given node is not a <td> nor a <th>");
@@ -67,11 +67,11 @@ SimpleTest.waitForFocus(function() {
   for (const kTest of kTests) {
     editor.innerHTML = kTest;
     let cell = document.getElementById("test");
-    getTableEditor().getCellIndexes(cell, rowIndex, columnIndex);
+    getTableEditor().getCellIndexes153(cell, rowIndex, columnIndex);
     is(rowIndex.value.toString(10), cell.getAttribute("data-row"), `Specified cell element directly, row Index value of ${kTest}`);
     is(columnIndex.value.toString(10), cell.getAttribute("data-col"), `Specified cell element directly, column Index value of ${kTest}`);
     selection.collapse(cell.firstChild, 0);
-    getTableEditor().getCellIndexes(null, rowIndex, columnIndex);
+    getTableEditor().getCellIndexes153(null, rowIndex, columnIndex);
     is(rowIndex.value.toString(10), cell.getAttribute("data-row"), `Selection is collapsed in the cell element, row Index value of ${kTest}`);
     is(columnIndex.value.toString(10), cell.getAttribute("data-col"), `Selection is collapsed in the cell element, column Index value of ${kTest}`);
   }
@@ -82,7 +82,7 @@ SimpleTest.waitForFocus(function() {
 function getTableEditor() {
   var Ci = SpecialPowers.Ci;
   var editingSession = SpecialPowers.wrap(window).docShell.editingSession;
-  return editingSession.getEditorForWindow(window).QueryInterface(Ci.nsITableEditor);
+  return editingSession.getEditorForWindow(window).QueryInterface(Ci.nsITableEditor153);
 }
 
 </script>

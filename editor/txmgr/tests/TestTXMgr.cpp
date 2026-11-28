@@ -246,10 +246,6 @@ class TestTransaction : public nsITransaction {
   TestTransaction() {}
 
   NS_DECL_ISUPPORTS
-
-  NS_IMETHOD GetAsEditTransactionBase(EditTransactionBase**) final {
-    return NS_ERROR_NOT_IMPLEMENTED;
-  }
 };
 
 NS_IMPL_ISUPPORTS(TestTransaction, nsITransaction)

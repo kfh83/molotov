@@ -31,7 +31,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=830600
           t.focus();
           t.value = "";
           var editor = SpecialPowers.wrap(t).editor;
-          editor.newlineHandling = Ci.nsIEditor.eNewlinesStripSurroundingWhitespace;
+          editor.newlineHandling = Ci.nsIEditor153.eNewlinesStripSurroundingWhitespace;
           SimpleTest.waitForClipboard(str,
             function() {
               SpecialPowers.Cc["@mozilla.org/widget/clipboardhelper;1"]

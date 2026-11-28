@@ -113,7 +113,7 @@ function getChildAtPoint(aIdentifier, aX, aY, aFindDeepestChild) {
     return null;
   }
 
-  var [screenX, screenY] = getBoundsForDOMElm(acc.DOMNode);
+  var [screenX, screenY] = getBoundsForDOMElm(acc.DOMNode153);
 
   var x = screenX + aX;
   var y = screenY + aY;

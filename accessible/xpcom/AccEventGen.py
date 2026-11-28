@@ -54,8 +54,95 @@ def firstCap(str):
     return str[0].upper() + str[1:]
 
 
+def attributeKey(a):
+    return firstCap(a.binaryname or a.name)
+
+
 def writeAttributeParams(a):
-    return "%s a%s" % (a.realtype.nativeType("in"), firstCap(a.name))
+    return "%s a%s" % (a.realtype.nativeType("in"), attributeKey(a))
+
+
+# Getters of restored Firefox 52 attributes whose 153 twin has another name or
+# type; the event stores the 153 value.
+ADAPTERS_52 = {
+    "eventType": [
+        "*aEventType = mozilla::a11y::ToEventType52(mEventType153);",
+        "return NS_OK;",
+    ],
+    "DOMNode": [
+        "*aDOMNode = nullptr;",
+        "if (!mDOMNode) {",
+        "  return NS_OK;",
+        "}",
+        "return CallQueryInterface(mDOMNode.get(), aDOMNode);",
+    ],
+    "changedAttribute": ["return NS_ERROR_NOT_IMPLEMENTED;"],
+}
+
+
+def findInterface(idl, name):
+    if not idl.hasName(name):
+        return None
+    iface = idl.getName(xpidl.TypeId(name), None)
+    return iface if getattr(iface, "kind", None) == "interface" else None
+
+
+def eventChains(idl, eventname):
+    """Return the Firefox 52 and 153 interface chains an event implements."""
+    leaf = findInterface(idl, "nsIAccessible%s" % eventname)
+    leaf153 = findInterface(idl, leaf.name + "153")
+    chain = interfaces(leaf)
+    if leaf153:
+        return chain, interfaces(leaf153)
+    twins = [i for i in chain if i.name.endswith("153")]
+    if twins:
+        return interfaces(findInterface(idl, twins[-1].name[:-3])), chain
+    return chain, [findInterface(idl, i.name + "153") or i for i in chain]
+
+
+def chainAttributes(chain):
+    attributes = []
+    for i in chain:
+        attributes.extend(m for m in i.members if isinstance(m, xpidl.Attribute))
+    return attributes
+
+
+def eventClass(idl, eventname):
+    """Return the base interfaces, all interfaces, the stored 153 attributes and
+    the 52 attributes needing an adapter of an event class."""
+    chain52, chain153 = eventChains(idl, eventname)
+    needed = []
+    for i in chain52 + chain153:
+        if i.name != "nsISupports" and i not in needed:
+            needed.append(i)
+    ancestors = set()
+    for i in needed:
+        ancestors.update(a.name for a in interfaces(i)[:-1])
+    bases = [i for i in needed if i.name not in ancestors]
+
+    attributes = chainAttributes(chain153)
+    stored = {(a.name, a.realtype.nativeType("in")) for a in attributes}
+    adapters = []
+    for a in chainAttributes(chain52):
+        if (a.name, a.realtype.nativeType("in")) in stored:
+            continue
+        if a.name not in ADAPTERS_52:
+            raise BaseException(
+                "No Firefox 52 adapter for %s.%s" % (eventname, a.name)
+            )
+        adapters.append(a)
+    return bases, needed, attributes, adapters
+
+
+def getterParams(a):
+    nativeType = a.realtype.nativeType("in")
+    if nativeType.endswith("*"):
+        return "%s** a%s" % (nativeType.strip("* "), attributeKey(a))
+    if nativeType.count("nsAString"):
+        return "nsAString& a%s" % attributeKey(a)
+    if nativeType.count("nsACString"):
+        return "nsACString& a%s" % attributeKey(a)
+    return "%s*a%s" % (nativeType, attributeKey(a))
 
 
 def print_header_file(fd, conf, incdirs):
@@ -75,70 +162,62 @@ def print_header_file(fd, conf, incdirs):
     for e in conf.simple_events:
         idl, idl_path = loadEventIDL(p, incdirs, e)
         idl_paths.add(idl_path)
-        for iface in filter(lambda p: p.kind == "interface", idl.productions):
-            classname = "xpcAcc%s" % e
-            baseinterfaces = interfaces(iface)
+        classname = "xpcAcc%s" % e
+        bases, needed, attributes, adapters = eventClass(idl, e)
+        baseNames = [xpidl.cxxName(i.name) for i in bases]
 
-            fd.write("\nclass %s final : public %s\n" % (classname, iface.name))
-            fd.write("{\n")
-            fd.write("public:\n")
+        fd.write(
+            "\nclass %s final : %s\n"
+            % (classname, ", ".join("public %s" % b for b in baseNames))
+        )
+        fd.write("{\n")
+        fd.write("public:\n")
 
-            attributes = allAttributes(iface)
-            args = map(writeAttributeParams, attributes)
-            fd.write("  %s(%s) :\n" % (classname, ", ".join(args)))
+        args = map(writeAttributeParams, attributes)
+        fd.write("  %s(%s) :\n" % (classname, ", ".join(args)))
 
-            initializers = []
-            for a in attributes:
-                initializers.append("m%s(a%s)" % (firstCap(a.name), firstCap(a.name)))
-            fd.write("  %s\n  {}\n\n" % ", ".join(initializers))
-            fd.write("  NS_DECL_CYCLE_COLLECTING_ISUPPORTS\n")
-            fd.write("  NS_DECL_CYCLE_COLLECTION_CLASS(%s)\n" % (classname))
+        initializers = []
+        for a in attributes:
+            initializers.append("m%s(a%s)" % (attributeKey(a), attributeKey(a)))
+        fd.write("  %s\n  {}\n\n" % ", ".join(initializers))
+        fd.write("  NS_DECL_CYCLE_COLLECTING_ISUPPORTS\n")
+        fd.write(
+            "  NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(%s, %s)\n\n"
+            % (classname, baseNames[0])
+        )
 
-            for iface in filter(lambda i: i.name != "nsISupports", baseinterfaces):
-                fd.write("  NS_DECL_%s\n" % iface.name.upper())
+        for a in attributes + adapters:
+            fd.write("  NS_IMETHOD Get%s(%s) override;\n" % (attributeKey(a), getterParams(a)))
 
-            fd.write("\nprivate:\n")
-            fd.write("  ~%s() =default;\n\n" % classname)
-            for a in attributes:
-                fd.write("  %s\n" % attributeVariableTypeAndName(a))
-            fd.write("};\n\n")
+        fd.write("\nprivate:\n")
+        fd.write("  ~%s() =default;\n\n" % classname)
+        for a in attributes:
+            fd.write("  %s\n" % attributeVariableTypeAndName(a))
+        fd.write("};\n\n")
 
     fd.write("#endif\n")
 
     return idl_paths
 
 
-def interfaceAttributeTypes(idl):
-    ifaces = filter(lambda p: p.kind == "interface", idl.productions)
-    attributes = []
-    for i in ifaces:
-        ifaceAttributes = allAttributes(i)
-        attributes.extend(ifaceAttributes)
+def interfaceAttributeTypes(idl, eventname):
+    attributes = eventClass(idl, eventname)[2]
     ifaceAttrs = filter(lambda a: a.realtype.nativeType("in").endswith("*"), attributes)
     return map(lambda a: a.realtype.nativeType("in").strip(" *"), ifaceAttrs)
-
-
-def print_cpp(idl, fd, conf, eventname):
-    for p in idl.productions:
-        if p.kind == "interface":
-            write_cpp(eventname, p, fd)
 
 
 def print_cpp_file(fd, conf, incdirs):
     idl_paths = set()
     fd.write("/* THIS FILE IS AUTOGENERATED - DO NOT EDIT */\n\n")
     fd.write('#include "xpcAccEvents.h"\n')
-
-    includes = []
-    for e in conf.simple_events:
-        if e not in includes:
-            includes.append("nsIAccessible%s" % e)
+    fd.write('#include "xpcAccessible52.h"\n')
+    fd.write('#include "nsIDOMNode.h"\n')
 
     types = []
     for e in conf.simple_events:
         idl, idl_path = loadEventIDL(p, incdirs, e)
         idl_paths.add(idl_path)
-        types.extend(interfaceAttributeTypes(idl))
+        types.extend(interfaceAttributeTypes(idl, e))
 
     for c in types:
         fd.write('#include "%s.h"\n' % c)
@@ -147,7 +226,7 @@ def print_cpp_file(fd, conf, incdirs):
     for e in conf.simple_events:
         idl, idl_path = loadEventIDL(p, incdirs, e)
         idl_paths.add(idl_path)
-        print_cpp(idl, fd, conf, e)
+        write_cpp(e, idl, fd)
 
     return idl_paths
 
@@ -156,41 +235,39 @@ def attributeVariableTypeAndName(a):
     if a.realtype.nativeType("in").endswith("*"):
         l = [
             "nsCOMPtr<%s> m%s;"
-            % (a.realtype.nativeType("in").strip("* "), firstCap(a.name))
+            % (a.realtype.nativeType("in").strip("* "), attributeKey(a))
         ]
     elif a.realtype.nativeType("in").count("nsAString"):
-        l = ["nsString m%s;" % firstCap(a.name)]
+        l = ["nsString m%s;" % attributeKey(a)]
     elif a.realtype.nativeType("in").count("nsACString"):
-        l = ["nsCString m%s;" % firstCap(a.name)]
+        l = ["nsCString m%s;" % attributeKey(a)]
     else:
-        l = ["%sm%s;" % (a.realtype.nativeType("in"), firstCap(a.name))]
+        l = ["%sm%s;" % (a.realtype.nativeType("in"), attributeKey(a))]
     return ", ".join(l)
 
 
 def writeAttributeGetter(fd, classname, a):
     fd.write("NS_IMETHODIMP\n")
-    fd.write("%s::Get%s(" % (classname, firstCap(a.name)))
-    if a.realtype.nativeType("in").endswith("*"):
-        fd.write(
-            "%s** a%s" % (a.realtype.nativeType("in").strip("* "), firstCap(a.name))
-        )
-    elif a.realtype.nativeType("in").count("nsAString"):
-        fd.write("nsAString& a%s" % firstCap(a.name))
-    elif a.realtype.nativeType("in").count("nsACString"):
-        fd.write("nsACString& a%s" % firstCap(a.name))
-    else:
-        fd.write("%s*a%s" % (a.realtype.nativeType("in"), firstCap(a.name)))
-    fd.write(")\n")
+    fd.write("%s::Get%s(%s)\n" % (classname, attributeKey(a), getterParams(a)))
     fd.write("{\n")
     if a.realtype.nativeType("in").endswith("*"):
-        fd.write("  NS_IF_ADDREF(*a%s = m%s);\n" % (firstCap(a.name), firstCap(a.name)))
+        fd.write("  NS_IF_ADDREF(*a%s = m%s);\n" % (attributeKey(a), attributeKey(a)))
     elif a.realtype.nativeType("in").count("nsAString"):
-        fd.write("  a%s = m%s;\n" % (firstCap(a.name), firstCap(a.name)))
+        fd.write("  a%s = m%s;\n" % (attributeKey(a), attributeKey(a)))
     elif a.realtype.nativeType("in").count("nsACString"):
-        fd.write("  a%s = m%s;\n" % (firstCap(a.name), firstCap(a.name)))
+        fd.write("  a%s = m%s;\n" % (attributeKey(a), attributeKey(a)))
     else:
-        fd.write("  *a%s = m%s;\n" % (firstCap(a.name), firstCap(a.name)))
+        fd.write("  *a%s = m%s;\n" % (attributeKey(a), attributeKey(a)))
     fd.write("  return NS_OK;\n")
+    fd.write("}\n\n")
+
+
+def writeAdapterGetter(fd, classname, a):
+    fd.write("NS_IMETHODIMP\n")
+    fd.write("%s::Get%s(%s)\n" % (classname, attributeKey(a), getterParams(a)))
+    fd.write("{\n")
+    for line in ADAPTERS_52[a.name]:
+        fd.write("  %s\n" % line)
     fd.write("}\n\n")
 
 
@@ -204,36 +281,33 @@ def interfaces(iface):
     return interfaces
 
 
-def allAttributes(iface):
-    attributes = []
-    for i in interfaces(iface):
-        attrs = filter(lambda m: isinstance(m, xpidl.Attribute), i.members)
-        attributes.extend(attrs)
-
-    return attributes
-
-
-def write_cpp(eventname, iface, fd):
+def write_cpp(eventname, idl, fd):
     classname = "xpcAcc%s" % eventname
-    attributes = allAttributes(iface)
+    bases, needed, attributes, adapters = eventClass(idl, eventname)
     ccattributes = filter(
         lambda m: m.realtype.nativeType("in").endswith("*"), attributes
     )
     fd.write("NS_IMPL_CYCLE_COLLECTION(%s" % classname)
     for c in ccattributes:
-        fd.write(", m%s" % firstCap(c.name))
+        fd.write(", m%s" % attributeKey(c))
     fd.write(")\n\n")
 
     fd.write("NS_IMPL_CYCLE_COLLECTING_ADDREF(%s)\n" % classname)
     fd.write("NS_IMPL_CYCLE_COLLECTING_RELEASE(%s)\n\n" % classname)
 
     fd.write("NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(%s)\n" % classname)
-    for baseiface in interfaces(iface):
-        fd.write("  NS_INTERFACE_MAP_ENTRY(%s)\n" % baseiface.name)
+    for baseiface in needed:
+        fd.write("  NS_INTERFACE_MAP_ENTRY(%s)\n" % xpidl.cxxName(baseiface.name))
+    fd.write(
+        "  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, %s)\n"
+        % xpidl.cxxName(bases[0].name)
+    )
     fd.write("NS_INTERFACE_MAP_END\n\n")
 
     for a in attributes:
         writeAttributeGetter(fd, classname, a)
+    for a in adapters:
+        writeAdapterGetter(fd, classname, a)
 
 
 def get_conf(conf_file):

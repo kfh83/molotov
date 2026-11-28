@@ -17,6 +17,7 @@ namespace a11y {
 
 class xpcAccessibleHyperText : public xpcAccessibleGeneric,
                                public nsIAccessibleText,
+                               public nsIAccessibleText153,
                                public nsIAccessibleEditableText,
                                public nsIAccessibleHyperText {
  public:
@@ -31,6 +32,8 @@ class xpcAccessibleHyperText : public xpcAccessibleGeneric,
   NS_DECL_ISUPPORTS_INHERITED
 
   NS_DECL_NSIACCESSIBLETEXT
+  NS_IMETHOD GetCaretRect(int32_t* aX, int32_t* aY, int32_t* aWidth,
+                          int32_t* aHeight) override;
   NS_DECL_NSIACCESSIBLEHYPERTEXT
   NS_DECL_NSIACCESSIBLEEDITABLETEXT
 

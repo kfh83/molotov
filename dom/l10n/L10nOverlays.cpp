@@ -528,7 +528,7 @@ void L10nOverlays::TranslateElement(Element& aElement,
       // We supply the flags here because otherwise the parsing of HTML can
       // trip DEBUG-only crashes, see bug 1809902 for details.
       auto sanitizationFlags = nsIParserUtils::SanitizerDropForms |
-                               nsIParserUtils::SanitizerLogRemovals;
+                               nsIParserUtils153::SanitizerLogRemovals;
       nsContentUtils::ParseFragmentHTML(
           NS_ConvertUTF8toUTF16(aTranslation.mValue), fragment,
           nsGkAtoms::_template, kNameSpaceID_XHTML, false, true,

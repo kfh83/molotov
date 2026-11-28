@@ -4490,7 +4490,8 @@ NS_IMETHODIMP HTMLEditor::GetFontFaceState(bool* aMixed, nsAString& outFace) {
   return NS_OK;
 }
 
-nsresult HTMLEditor::GetFontColorState(bool* aMixed, nsAString& aOutColor) {
+NS_IMETHODIMP HTMLEditor::GetFontColorState(bool* aMixed,
+                                            nsAString& aOutColor) {
   if (NS_WARN_IF(!aMixed)) {
     return NS_ERROR_INVALID_ARG;
   }

@@ -149,7 +149,7 @@
       let events = waitForOrderedEvents(
         [[EVENT_HIDE, "b3"],
           // b3 show event coalesced into its new container
-         [EVENT_SHOW, evt => evt.DOMNode.classList.contains('intermediate')],
+         [EVENT_SHOW, evt => evt.DOMNode153.classList.contains('intermediate')],
          [EVENT_REORDER, "c7"]], msg);
       document.body.offsetTop; // Flush layout.
       document.querySelector("#c7 > div").style.display = "block";
@@ -296,8 +296,8 @@
 
       let events = waitForOrderedEvents([
           [EVENT_HIDE, evt => evt.accessible.name == "before"],
-          [EVENT_TEXT_REMOVED, evt => evt.accessible.role == ROLE_PUSHBUTTON],
-          [EVENT_SHOW, evt => evt.DOMNode.tagName == "HR"],
+          [EVENT_TEXT_REMOVED, evt => evt.accessible.role153 == ROLE_PUSHBUTTON],
+          [EVENT_SHOW, evt => evt.DOMNode153.tagName == "HR"],
           [EVENT_REORDER, "c13"],
         ], msg);
       getNode("b13").click();

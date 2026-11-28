@@ -61,7 +61,7 @@ function doTest(aEditingHost, aHTMLEditor, aDeleteSelection) {
     getSelection().collapse(aEditingHost.firstChild, 0);
     const p = document.createElement("p");
     p.appendChild(document.createElement("br"));
-    aHTMLEditor.insertElementAtSelection(p, aDeleteSelection);
+    aHTMLEditor.insertElementAtSelection153(p, aDeleteSelection);
     is(
       aEditingHost.innerHTML,
       "<p><br></p>abc",
@@ -79,7 +79,7 @@ function doTest(aEditingHost, aHTMLEditor, aDeleteSelection) {
     getSelection().collapse(aEditingHost.firstChild, 1);
     const p = document.createElement("p");
     p.appendChild(document.createElement("br"));
-    aHTMLEditor.insertElementAtSelection(p, aDeleteSelection);
+    aHTMLEditor.insertElementAtSelection153(p, aDeleteSelection);
     is(
       aEditingHost.innerHTML,
       "a<p><br></p>bc",
@@ -97,7 +97,7 @@ function doTest(aEditingHost, aHTMLEditor, aDeleteSelection) {
     getSelection().collapse(aEditingHost.firstChild, 3);
     const p = document.createElement("p");
     p.appendChild(document.createElement("br"));
-    aHTMLEditor.insertElementAtSelection(p, aDeleteSelection);
+    aHTMLEditor.insertElementAtSelection153(p, aDeleteSelection);
     is(
       aEditingHost.innerHTML,
       "abc<p><br></p>",
@@ -115,7 +115,7 @@ function doTest(aEditingHost, aHTMLEditor, aDeleteSelection) {
     getSelection().setBaseAndExtent(aEditingHost.firstChild, 0, aEditingHost.firstChild, 1);
     const p = document.createElement("p");
     p.appendChild(document.createElement("br"));
-    aHTMLEditor.insertElementAtSelection(p, aDeleteSelection);
+    aHTMLEditor.insertElementAtSelection153(p, aDeleteSelection);
     is(
       aEditingHost.innerHTML,
       aDeleteSelection ? "<p><br></p>bc" : "a<p><br></p>bc",
@@ -133,7 +133,7 @@ function doTest(aEditingHost, aHTMLEditor, aDeleteSelection) {
     getSelection().setBaseAndExtent(aEditingHost.firstChild, 1, aEditingHost.firstChild, 2);
     const p = document.createElement("p");
     p.appendChild(document.createElement("br"));
-    aHTMLEditor.insertElementAtSelection(p, aDeleteSelection);
+    aHTMLEditor.insertElementAtSelection153(p, aDeleteSelection);
     is(
       aEditingHost.innerHTML,
       aDeleteSelection ? "a<p><br></p>c" : "ab<p><br></p>c",
@@ -151,7 +151,7 @@ function doTest(aEditingHost, aHTMLEditor, aDeleteSelection) {
     getSelection().setBaseAndExtent(aEditingHost.firstChild, 2, aEditingHost.firstChild, 3);
     const p = document.createElement("p");
     p.appendChild(document.createElement("br"));
-    aHTMLEditor.insertElementAtSelection(p, aDeleteSelection);
+    aHTMLEditor.insertElementAtSelection153(p, aDeleteSelection);
     is(
       aEditingHost.innerHTML,
       aDeleteSelection ? "ab<p><br></p>" : "abc<p><br></p>",
@@ -175,7 +175,7 @@ async function runTests() {
       docShell.
       editingSession.
       getEditorForWindow(window).
-      QueryInterface(SpecialPowers.Ci.nsIHTMLEditor);
+      QueryInterface(SpecialPowers.Ci.nsIHTMLEditor153);
   doTest(editingHost, editor, true);
   doTest(editingHost, editor, false);
   SimpleTest.finish();

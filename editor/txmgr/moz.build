@@ -11,6 +11,10 @@ XPIDL_SOURCES += [
     "nsITransactionManager.idl",
 ]
 
+XPCOM_MANIFESTS += [
+    "components.conf",
+]
+
 XPIDL_MODULE = "txmgr"
 
 EXPORTS += [
